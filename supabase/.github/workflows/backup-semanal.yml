@@ -1,0 +1,39 @@
+# CGD - copia de seguranca semanal do banco de dados
+# Salvar em: .github/workflows/backup-semanal.yml
+name: CGD - copia de seguranca semanal
+
+on:
+  schedule:
+    - cron: "0 6 * * 0" # todo domingo as 03:00 (horario de Brasilia)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Buscar o repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar a ferramenta do Postgres
+        run: sudo apt-get update -y && sudo apt-get install -y postgresql-client
+
+      - name: Gerar o arquivo da copia
+        run: |
+          mkdir -p backups
+          data_hoje="$(date -u +%Y-%m-%d)"
+          pg_dump "${{ secrets.SUPABASE_DB_URL }}" --no-owner --no-privileges --format=plain \
+            > "backups/cgd-${data_hoje}.sql"
+
+      - name: Apagar copias com mais de 90 dias
+        run: find backups -name "cgd-*.sql" -mtime +90 -delete
+
+      - name: Guardar a copia no repositorio
+        run: |
+          git config user.name "CGD - rotina automatica"
+          git config user.email "actions@users.noreply.github.com"
+          git add backups
+          git diff --cached --quiet || git commit -m "Copia de seguranca semanal"
+          git push

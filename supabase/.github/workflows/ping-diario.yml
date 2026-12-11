@@ -1,0 +1,25 @@
+# CGD - consulta diaria contra a pausa do Supabase
+# Salvar em: .github/workflows/ping-diario.yml
+name: CGD - consulta diaria
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # todo dia as 09:00 (horario de Brasilia)
+  workflow_dispatch: {}
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o banco (mantem o projeto ativo)
+        run: |
+          curl -sf -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/ping" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}"
+
+      - name: Gerar avisos de remessa parada ha mais de 24 horas
+        run: |
+          curl -sf -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/gerar_avisos_remessa_pendente" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json"
