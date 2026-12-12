@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1f3a5f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,687 +12,1033 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--papel:#f4efe4;--folha:#fffdf8;--tinta:#1f3a5f;--tinta-esc:#16293f;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--margem:#c9473d;--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--teste:#bf360c;--r:14px}
-*{box-sizing:border-box}
+:root{--papel:#f4efe4;--folha:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--margem:#c9473d;--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--info:#1f3a5f;--info-bg:#e6edf7;--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--papel) repeating-linear-gradient(to bottom,transparent 0 31px,rgba(31,58,95,.07) 31px 32px)}
 body.travado{overflow:hidden}
-.pagina{position:relative;max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:16px 16px 150px 28px}
-.pagina::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:1px;background:rgba(201,71,61,.45)}
-h1{margin:6px 0 14px;font:600 24px/1.2 Georgia,"Iowan Old Style",serif;color:var(--tinta)}
-h2{margin:0;font:600 20px/1.2 Georgia,"Iowan Old Style",serif;color:var(--tinta)}
+h1,h2,h3{margin:0;line-height:1.2;font-family:Georgia,"Iowan Old Style",serif;color:var(--tinta)}
+h2{font-size:25px;margin-bottom:4px}h3{font-size:18px}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
-label,.rot{display:block;margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
-input,select,textarea{font:inherit;color:inherit;width:100%;min-height:52px;padding:10px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
-input[type=radio]{width:auto;min-height:0}
-.marca{margin:0;font:600 12px/1.2 Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--margem)}
-.lead{margin:0 0 18px;color:var(--suave)}
-.vazio{padding:18px 4px;color:var(--suave)}
-.ajuda{margin:8px 0 0;font-size:14px;color:var(--suave)}
-.dica{min-height:22px;margin:8px 0 0;font-size:14px;color:var(--suave)}
-.dica.erro{color:var(--erro);font-weight:600}
-.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:15px}
-.msg.erro{background:var(--erro-bg);color:var(--erro)}
-.msg[hidden]{display:none}
-
-/* ambiente de teste */
-.faixa-teste{position:sticky;top:0;z-index:6;margin:-16px -16px 12px -28px;padding:10px 16px 10px 28px;background:repeating-linear-gradient(135deg,#bf360c 0 14px,#a52f0a 14px 28px);color:#fff;border-bottom:3px solid #ffd000}
-.faixa-teste[hidden]{display:none}
-.faixa-teste strong{display:block;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
-.faixa-teste span{display:block;font-size:13.5px;line-height:1.35}
-body.modo-teste::after{content:"";position:fixed;inset:0;z-index:40;border:6px solid var(--teste);pointer-events:none}
-body.modo-teste .nav{border-top-color:var(--teste)}
-body.modo-teste .aba[aria-current=page]{color:var(--teste);border-top-color:var(--teste)}
-body.modo-teste .primario{background:var(--teste)}
-body.modo-teste .primario:disabled{background:#c9a79b}
-
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:18px;height:18px}
+.muted{color:var(--suave)}.small{font-size:13.5px}
+.lead{color:var(--suave);margin:0 0 18px}
+.sec-h{font-size:17px;margin:24px 0 10px}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin:0 0 6px}
+.in{font:inherit;color:inherit;width:100%;min-height:50px;padding:10px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:12px}
+textarea.in{min-height:76px;resize:vertical}
+.field{margin-bottom:14px;min-width:0}
+.err{color:var(--erro);font-size:14px;margin:8px 0;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;min-height:46px;font-weight:700;background:var(--tinta);color:#fff}
+.btn:hover{background:var(--tinta-d)}
+.btn.sec{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta)}
+.btn.sec:hover{background:var(--info-bg)}
+.btn.warn{background:var(--erro)}
+.btn.ghost{background:transparent;color:var(--tinta);padding:8px 10px;min-height:38px}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--folha);border:1px solid var(--linha);border-radius:var(--r);box-shadow:var(--sombra)}
+.pad{padding:16px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#e8e3d3;color:#4a4636}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.baixo{background:var(--alerta-bg);color:var(--alerta)}
+.pill.zero{background:var(--erro-bg);color:var(--erro)}.pill.info{background:var(--info-bg);color:var(--info)}
+.chips,.seg{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+.chip,.seg button{flex:none;border:1.5px solid var(--linha);background:var(--folha);border-radius:999px;padding:8px 16px;font-weight:700;min-height:40px;color:var(--texto)}
+.seg button{border-radius:12px;min-height:46px}
+.chip.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.seg button.on{background:var(--tinta-d);border-color:var(--tinta-d);color:#fff}
+.empty{text-align:center;color:var(--suave);padding:26px 10px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--linha)}.kv:last-child{border:0}
+.aviso{display:flex;gap:12px;padding:14px;border-radius:12px;background:var(--folha);border:1px solid var(--linha);border-left:5px solid var(--alerta);margin-bottom:8px}
+.aviso.r{border-left-color:var(--erro)}.aviso.i{border-left-color:var(--info)}
+.aviso b{display:block}.aviso .grow{flex:1}
+.foot{text-align:center;color:var(--suave);font-size:12.5px;margin:22px 0 4px}.foot b{color:var(--texto)}
+/* faixa de teste */
+.faixa-teste{position:sticky;top:0;z-index:60;padding:8px 14px;background:repeating-linear-gradient(135deg,#bf360c 0 14px,#a52f0a 14px 28px);color:#fff;border-bottom:3px solid #ffd000;text-align:center}
+.faixa-teste strong{letter-spacing:.08em;text-transform:uppercase;font-size:14px}.faixa-teste span{display:block;font-size:13px}
+body.modo-teste::after{content:"";position:fixed;inset:0;z-index:70;border:6px solid var(--teste);pointer-events:none}
+body.modo-teste .btn:not(.sec):not(.ghost):not(.warn){background:var(--teste)}
+body.modo-teste .m-tabs button.on,body.modo-teste .nav.on{color:var(--teste)}
 /* entrada */
-.login{max-width:440px;margin:0 auto;padding-top:28px}
-.marca-grande{display:flex;gap:14px;align-items:center;margin-bottom:12px}
-.marca-grande h1{margin:2px 0 0;font-size:28px}
-.logo{width:56px;height:56px;flex:none}
-.form{padding:6px 16px 18px}
-.senha{position:relative}
-.senha input{padding-right:92px}
-.texto{position:absolute;right:4px;top:4px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--tinta);font-weight:700}
-.credito-fixo{margin:28px auto 0;max-width:440px;text-align:center;font-size:12.5px;color:var(--suave)}
-
-/* botões */
-.primario{width:100%;min-height:56px;margin-top:16px;border:0;border-radius:var(--r);background:var(--tinta);color:#fff;font-weight:700;font-size:17px}
-.primario:disabled{background:#9aa6b8;cursor:not-allowed}
-.secundario{min-height:52px;margin-top:16px;padding:0 16px;border:1.5px solid var(--tinta);border-radius:var(--r);background:transparent;color:var(--tinta);font-weight:700}
-.icone{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--tinta)}
-.sair{min-height:44px;padding:0 14px;border:1.5px solid var(--linha);border-radius:10px;background:var(--folha);color:var(--tinta);font-weight:700}
-
-/* topo */
-.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.escola{margin:2px 0 0;font:600 17px/1.25 Georgia,serif;color:var(--tinta)}
-.usuario{margin:4px 0 8px;font-size:14px;color:var(--suave)}
-.seletor{display:block;margin-bottom:6px}
-.titulo-linha{display:flex;justify-content:space-between;align-items:center}
-
-/* retirada */
-.campo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;margin-bottom:12px;padding:10px 16px;text-align:left;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r);color:var(--texto)}
-.campo .rot{margin:0 0 2px}
-.campo .val{display:block;font-size:18px;font-weight:700}
-.campo .val.vazio{color:#8a93a1;font-weight:500}
-.campo .sub{display:block;font-size:14px;color:var(--suave)}
-.campo svg{flex:none;color:var(--suave)}
-.salas{margin:0 0 12px;padding:0;border:0}
-.salas legend{padding:0;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
-.sala{display:flex;align-items:center;gap:10px;min-height:52px;margin:0 0 8px;padding:8px 14px;font-size:16px;letter-spacing:0;text-transform:none;color:var(--texto);background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
-.sala span{flex:1}
-.sala.on{border-color:var(--tinta);background:#eaf0f8}
-.sala-unica{margin:-4px 0 8px 4px}
-.stepper{display:grid;grid-template-columns:64px 1fr 64px;gap:8px}
-.stepper button{min-height:56px;border:1.5px solid var(--tinta);border-radius:var(--r);background:var(--folha);color:var(--tinta);font-size:28px;line-height:1}
-.stepper input{min-height:56px;text-align:center;font-size:24px;font-weight:700}
-.mais{margin-top:14px;padding:4px 14px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
-.mais summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--tinta)}
-
-/* listas */
-.cartao{margin-bottom:10px;padding:12px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
-.cartao-topo{display:flex;justify-content:space-between;gap:10px}
-.meta{margin:2px 0 0;font-size:14px;color:var(--suave)}
-.chip{display:inline-block;margin:6px 6px 0 0;padding:1px 9px;border-radius:99px;background:#e8e3d3;color:#4a4636;font-size:12px;font-weight:700}
-.chip.ok{background:var(--ok-bg);color:var(--ok)}
-.chip.alerta{background:var(--alerta-bg);color:var(--alerta)}
-.chip.erro{background:var(--erro-bg);color:var(--erro)}
-.acoes{display:flex;gap:8px;margin-top:10px}
-.acoes button{flex:1;width:auto;min-height:46px;margin-top:0}
-.filtros{display:flex;gap:8px;margin:10px 0;padding-bottom:4px;overflow-x:auto}
-.filtro{flex:0 0 auto;min-height:40px;padding:0 14px;border:1.5px solid var(--linha);border-radius:99px;background:var(--folha);color:var(--texto)}
-.filtro[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
-.item-est summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;list-style:none;cursor:pointer}
-.item-est summary::-webkit-details-marker{display:none}
-.ie-nome{font-weight:700}
-.ie-nome small{display:block;font-weight:400;font-size:13px;color:var(--suave)}
-.ie-saldo{display:flex;align-items:center;gap:8px;font-size:18px}
-.ie-saldo .chip{margin:0}
-.salas-lista{margin:8px 0 0;padding:8px 0 0;list-style:none;border-top:1px solid var(--linha)}
-.salas-lista li{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
-.resumo-baixo{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:var(--alerta-bg);color:var(--alerta);font-weight:600;font-size:14px}
-
-/* navegação */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--folha);border-top:1.5px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
-.nav-in{max-width:560px;margin:0 auto}
-.abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-.aba{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:7px 4px 5px;border:0;border-top:3px solid transparent;background:transparent;color:var(--suave);font-size:13px;font-weight:700}
-.aba[aria-current=page]{color:var(--tinta);border-top-color:var(--tinta)}
-.credito{margin:0;padding:4px 8px 6px;text-align:center;font-size:11.5px;color:var(--suave);border-top:1px solid var(--linha)}
-
-/* folha (janela inferior) */
-#camada[hidden]{display:none}
-.fundo{position:fixed;inset:0;z-index:20;background:rgba(22,41,63,.5)}
-.folha{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;max-height:90vh;max-height:90dvh;margin:0 auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:var(--folha);border-radius:20px 20px 0 0}
-.folha-topo{display:flex;justify-content:space-between;align-items:center}
-.lista{flex:1;margin-top:10px;overflow:auto;-webkit-overflow-scrolling:touch}
-.opcao{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 6px;border:0;border-bottom:1px solid var(--linha);background:transparent;text-align:left;color:var(--texto)}
-.opcao b{display:block}
-.opcao small{display:block;color:var(--suave);font-size:14px}
-.o-dir{flex:none;font-weight:700;color:var(--tinta)}
-
-.toast{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;max-width:536px;margin:0 auto;padding:12px 14px;border-radius:12px;background:var(--ok);color:#fff;font-weight:500}
-.toast.erro{background:var(--erro)}
-.toast[hidden]{display:none}
+.login{min-height:100vh;display:flex;justify-content:center;padding:28px 18px 24px}
+.login .wrap{width:100%;max-width:440px}
+.logos{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:16px}
+.logos img{height:72px;width:auto;object-fit:contain}
+.login h1{font-size:28px;text-align:center}
+.login .sub{text-align:center;color:var(--suave);margin:6px 0 20px}
+.senha{position:relative}.senha .in{padding-right:92px}
+.senha button{position:absolute;right:4px;top:3px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--tinta);font-weight:700}
+.credit{text-align:center;color:var(--suave);font-size:13px;margin-top:22px}.credit b{color:var(--texto)}
+/* celular (escola) */
+.m-shell{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative}
+.m-shell::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:rgba(201,71,61,.4)}
+.m-top{background:var(--tinta);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.m-top .lg{background:#fff;border-radius:10px;padding:3px 5px;display:flex;gap:6px;align-items:center}
+.m-top .lg img{height:40px;width:auto}
+.m-top .t1{font-weight:700;font-size:16px;line-height:1.15}.m-top .t2{font-size:13px;opacity:.92}
+.m-main{padding:16px 16px 16px 24px}
+.m-tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--folha);border-top:1.5px solid var(--linha);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.m-tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:#6b7a8f;position:relative}
+.m-tabs button.on{color:var(--tinta)}
+.m-tabs button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--erro);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:center}
+.search{position:relative;margin:10px 0}.search .ic{position:absolute;left:14px;top:14px;color:var(--suave)}.search .in{padding-left:44px;min-height:52px}
+.lista{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;min-height:64px;color:var(--texto)}
+.tile:hover{border-color:var(--tinta)}.tile[disabled]{opacity:.5}
+.tile .nm{font-weight:700}.tile .sd{font-size:13px;color:var(--suave)}
+.tile .qt{margin-left:auto;text-align:right;font-weight:700;font-size:18px;white-space:nowrap}.tile .qt small{display:block;font-size:12px;color:var(--suave);font-weight:400}
+.cart{margin:14px 0;border:2px solid var(--tinta);border-radius:var(--r);background:var(--folha);overflow:hidden}
+.cart h3{background:var(--info-bg);padding:10px 14px;font-size:15px}
+.crow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--linha)}.crow:first-of-type{border-top:0}
+.crow .nm{flex:1;font-weight:700;font-size:15px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--tinta);background:var(--folha);color:var(--tinta);display:flex;align-items:center;justify-content:center}
+.step input{width:64px;text-align:center;border:1.5px solid var(--linha);border-radius:10px;height:42px;font-size:18px;font-weight:700;background:var(--folha)}
+.rm{border:0;background:none;color:var(--suave);padding:6px}
+.sticky{position:sticky;bottom:72px;padding:10px 0}
+.menu-i{display:flex;align-items:center;gap:14px;width:100%;background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:14px;margin-bottom:8px;text-align:left;font-weight:700;color:var(--texto)}
+.menu-i .ic{color:var(--tinta)}.menu-i .chev{margin-left:auto;color:var(--suave)}
+/* computador (secretaria / nutricionista) */
+.d-shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--folha);border-right:1.5px solid var(--linha);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{text-align:center;padding:4px 6px 14px;border-bottom:1px solid var(--linha);margin-bottom:8px}
+.side .brand img{height:70px;width:auto;max-width:100%}
+.side .brand div{font-family:Georgia,serif;font-weight:700;color:var(--tinta);font-size:15px;margin-top:6px}
+.nav{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:10px;font-weight:700;color:#3b4a60;text-align:left;width:100%}
+.nav:hover{background:var(--info-bg)}.nav.on{background:var(--tinta);color:#fff}
+.nav .n{margin-left:auto;background:var(--erro);color:#fff;border-radius:999px;font-size:12px;padding:0 8px;min-width:22px;text-align:center}
+.side .who{margin-top:auto;border-top:1px solid var(--linha);padding-top:12px;font-size:14px}
+.d-main{padding:26px 30px 40px;min-width:0;max-width:1240px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.stat{padding:16px}.stat .v{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px;color:var(--tinta)}.stat .l{color:var(--suave);font-size:14px}.stat.alert .v{color:var(--erro)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar .in{width:auto;min-width:160px}.bar .grow{flex:1}
+.tw{overflow-x:auto;border:1px solid var(--linha);border-radius:var(--r);background:var(--folha);box-shadow:var(--sombra)}
+table.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{text-align:left;background:#efe9d9;padding:10px 12px;font-size:13px;color:#3b4a60;white-space:nowrap}
+.tb td{padding:10px 12px;border-top:1px solid var(--linha);vertical-align:middle}
+.tb .num{text-align:right}.tb tr.off td{color:#8a93a1;background:#faf7ef}
+.printhead{display:none}
+/* janela */
+.ov{position:fixed;inset:0;background:rgba(22,41,63,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--folha);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px 22px}
+.sheet h3{font-size:21px;margin-bottom:12px}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.acts .btn{flex:1}
+@media(min-width:900px){.ov{align-items:center}.sheet{border-radius:18px}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tinta-d);color:#fff;padding:12px 18px;border-radius:12px;z-index:200;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast.err{background:var(--erro)}
+.ok-big{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px 0 4px}
+.ok-big .c{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;justify-content:center}
+.ok-big .c .ic{width:34px;height:34px;stroke-width:2.4}
+.pw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:1px;background:var(--info-bg);padding:12px;border-radius:10px;text-align:center;margin:8px 0;user-select:all}
+.linha-it{display:flex;gap:8px;margin:8px 0;align-items:center}
+@media(max-width:899px){.d-shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px}.side .brand,.side .who{display:none}.nav{width:auto;padding:9px 12px}.d-main{padding:18px 14px 40px}.two{grid-template-columns:1fr}}
+@media print{.side,.noprint,.m-tabs,.m-top,.toast,.faixa-teste{display:none!important}body{background:#fff}body.modo-teste::after{display:none}.d-shell{display:block}.d-main{padding:0;max-width:none}.printhead{display:flex;align-items:center;gap:14px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}.printhead img{height:56px}.tw{box-shadow:none;border:0}.tb{font-size:11px}.tb th{background:#eee!important;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<div id="app" class="pagina"></div>
-<div id="camada" hidden></div>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-retirar" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></symbol>
+<symbol id="i-receber" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></symbol>
+<symbol id="i-estoque" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.8 4 4.5"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 8h-3"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M4 20h16"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></symbol>
+<symbol id="i-attach" viewBox="0 0 24 24"><path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+</defs></svg>
+<div id="faixa"></div>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
 <noscript><p style="padding:16px">Este sistema precisa de JavaScript ativado no navegador.</p></noscript>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 'use strict';
-/* Chave PÚBLICA do projeto (publishable). Nunca coloque aqui a service_role ou a chave secret. */
-const CGD_URL = 'https://aeqqvrgeoknlijjbwzia.supabase.co';
-const CGD_CHAVE = 'sb_publishable_TlmknsuDcEmm5tuiBHcz1A_v81scAXk';
+/* Chave PÚBLICA (publishable). Nunca coloque aqui a service_role ou a chave secret. */
+const CGD_URL='https://aeqqvrgeoknlijjbwzia.supabase.co';
+const CGD_CHAVE='sb_publishable_TlmknsuDcEmm5tuiBHcz1A_v81scAXk';
+const DOMINIO='@cgd.local',FUSO='America/Sao_Paulo',PREFIXO_TESTE='[TESTE]';
+const CATS={alimentacao:'Alimentação',limpeza:'Limpeza',pedagogico:'Pedagógico',uso_secretaria_escola:'Uso da secretaria'};
+const PERFIS={secretaria:'Secretaria',nutricionista:'Nutricionista',direcao:'Direção',vice_direcao:'Vice-direção',auxiliar_secretaria:'Auxiliar de secretaria',merendeira:'Merendeira'};
+const TIPOS={entrada:'Entrada',retirada:'Retirada',devolucao:'Devolução',perda:'Perda',avaria:'Avaria',vencimento:'Vencimento',ajuste_inventario:'Ajuste de inventário',estorno:'Estorno'};
+const LOCAIS=['Curral de Dentro','Maristela','Zona rural'];
+const RECURSOS={PNAE:'PNAE',PDDE:'PDDE',recurso_proprio:'Recurso próprio',outro:'Outro'};
+const SITR={pendente:['Pendente','baixo'],recebida:['Recebida','ok'],recebida_com_diferenca:['Recebida com diferença','zero'],recusada:['Recusada','info'],cancelada:['Cancelada','info']};
+const DESK=['secretaria','nutricionista'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:3});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hojeISO=()=>new Intl.DateTimeFormat('en-CA',{timeZone:FUSO}).format(new Date());
+const D=o=>{const [y,m,d]=hojeISO().split('-').map(Number);return new Date(Date.UTC(y,m-1,d+o)).toISOString().slice(0,10)};
+const br=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
+const hora=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:FUSO});
+const dh=ts=>ts?br(new Date(ts).toLocaleDateString('en-CA',{timeZone:FUSO}))+' '+hora(ts):'';
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ic=(n,c)=>'<svg class="ic '+(c||'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const num=v=>{const t=String(v==null?'':v).trim();if(!t)return NaN;const n=t.includes(',')?Number(t.replace(/\./g,'').replace(',','.')):Number(t);return Number.isFinite(n)?Math.round(n*1000)/1000:NaN};
+const ehTeste=e=>!!e&&String(e.nome||'').startsWith(PREFIXO_TESTE);
+const semTeste=n=>String(n||'').replace(PREFIXO_TESTE,'').trim();
+const setPath=(o,p,v)=>{const k=p.split('.');let c=o;for(let i=0;i<k.length-1;i++)c=c[k[i]];c[k[k.length-1]]=v};
+const csvTxt=rows=>'﻿'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+function baixar(nome,txt,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
+const senhaTemp=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';crypto.getRandomValues(new Uint8Array(10)).forEach(x=>s+=a[x%a.length]);return s};
+const LOGOS='<img src="brasao.webp" alt="Brasão da Prefeitura de Curral de Dentro"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><img src="emear.webp" alt="Escola Municipal Epaminondas Alves da Rocha">';
+const CREDITO='Sistema desenvolvido por <b>Stephen Barreto</b>';
 
-const DOMINIO = '@cgd.local';
-const FUSO = 'America/Sao_Paulo';
-const PREFIXO_TESTE = '[TESTE]';
-const CATEG = { alimentacao:'Alimentação', limpeza:'Limpeza', pedagogico:'Pedagógico', uso_secretaria_escola:'Secretaria da escola' };
-const PERFIL = { secretaria:'Secretaria', nutricionista:'Nutrição', direcao:'Direção', vice_direcao:'Vice-direção', auxiliar_secretaria:'Auxiliar de secretaria', merendeira:'Merendeira' };
-const TIPO = { retirada:'Retirada', perda:'Perda', avaria:'Avaria', vencimento:'Vencimento' };
-const PODE_RETIRAR = ['direcao','vice_direcao','auxiliar_secretaria','merendeira'];
-const PODE_DEVOLVER = ['direcao','vice_direcao','auxiliar_secretaria'];
-const PODE_ESTORNAR = ['secretaria','direcao','vice_direcao'];
+const temLib=typeof supabase!=='undefined';
+const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 
-const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICON = {
-  retirada: svg('<path d="M12 14V3M8 7l4-4 4 4"/><path d="M5 13v7h14v-7"/>'),
-  recentes: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  estoque:  svg('<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>'),
-  chev:     svg('<path d="M9 6l6 6-6 6"/>'),
-  x:        svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-  atualizar:svg('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>')
-};
-const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="4" width="32" height="40" rx="4" fill="#1f3a5f"/><path d="M14 14h20M14 22h20M14 30h10" stroke="#f4efe4" stroke-width="2.5" stroke-linecap="round"/><path d="M26 34l4 4 7-8" fill="none" stroke="#7fc08f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* ---------- estado ---------- */
+const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],loading:false};
+const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{}},
+  rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
+  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:''});
+const G={ui:novoUi(),M:null};
+const me=()=>S.user;
+const ehDesk=u=>DESK.includes(u.perfil);
+const podeGerir=u=>u.perfil==='direcao'||u.perfil==='vice_direcao';
+const mapa=a=>{const m=new Map();a.forEach(x=>m.set(x.id,x));return m};
+const nItem=id=>(S.itens.find(i=>i.id===id)||{nome:'(item)',unidade:'',categoria:''});
+const nEscola=id=>(S.escolas.find(e=>e.id===id)||{nome:'—'}).nome;
+const nSala=id=>(S.salas.find(s=>s.id===id)||{nome:'—'}).nome;
+const nFunc=id=>(S.funcs.find(f=>f.id===id)||{nome:'—'}).nome;
+const nUser=id=>(S.nomes.find(u=>u.id===id)||{nome:'—'}).nome;
 
-const $ = (s, r = document) => r.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const fmt = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
-const hojeISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: FUSO }).format(new Date());
-const somarDias = (iso, d) => { const [y, m, dd] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + d)).toISOString().slice(0, 10); };
-const dataBR = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
-const horaBR = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone: FUSO });
-function lerQtd(v) {
-  const t = String(v ?? '').trim();
-  const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t);
-  return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : NaN;
+/* ---------- mensagens e janelas ---------- */
+let tT;
+function toast(msg,err){const t=$('#toast');t.innerHTML='<div class="toast '+(err?'err':'')+'" role="status">'+esc(msg)+'</div>';clearTimeout(tT);tT=setTimeout(()=>{t.innerHTML=''},err?7000:3500)}
+function msgErro(e){
+  const m=String((e&&e.message)||e||'');
+  if(/failed to fetch|networkerror|load failed|network request/i.test(m))return 'Sem conexão. Confira se o lançamento já aparece no histórico antes de repetir. Sem sinal, anote no caderno e registre depois, com a data real.';
+  if(/row-level security|permission denied/i.test(m))return 'Seu perfil não tem permissão para esta ação.';
+  if(/jwt|not authenticated/i.test(m))return 'Sua sessão expirou. Entre novamente.';
+  if(e&&e.code==='23505')return 'Já existe um registro igual a este.';
+  return m||'Erro inesperado. Tente novamente.';
 }
-const melhorSala = it => [...it.salas].sort((a, b) => b.saldo - a.saldo)[0]?.id || null;
-const ehTeste = e => !!e && String(e.nome || '').startsWith(PREFIXO_TESTE);
-
-const biblioteca = typeof supabase !== 'undefined';
-const configurado = !!CGD_CHAVE && !CGD_CHAVE.startsWith('COLE_');
-const sb = (biblioteca && configurado)
-  ? supabase.createClient(CGD_URL, CGD_CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
-  : null;
-
-const novoForm = () => ({ func:null, item:null, salaId:null, qtd:'', data:hojeISO(), dataAuto:true, obs:'' });
-const novoEstado = () => ({ tela:'', user:null, escola:null, escolas:[], est:[], estItem:[], func:[], salas:[], recentes:[],
-  mapaItens:new Map(), itensRet:[], aba:'retirada', cat:'todas', buscaEst:'', form:novoForm(), busy:false, avisoLogin:'' });
-let S = novoEstado();
-
-/* ---------- ambiente de teste ---------- */
-function marcarTeste() {
-  const t = ehTeste(S.escola);
-  document.body.classList.toggle('modo-teste', t);
-  const f = $('#faixa-teste'); if (f) f.hidden = !t;
-  const m = $('meta[name=theme-color]'); if (m) m.content = t ? '#bf360c' : '#1f3a5f';
-}
-
-/* ---------- mensagens ---------- */
-let tToast;
-function toast(msg, tipo = 'ok') {
-  const t = $('#toast');
-  t.textContent = msg; t.className = 'toast' + (tipo === 'erro' ? ' erro' : ''); t.hidden = false;
-  clearTimeout(tToast); tToast = setTimeout(() => { t.hidden = true; }, tipo === 'erro' ? 8000 : 4500);
-}
-function msgErro(e) {
-  const m = String(e?.message || e || '');
-  if (/failed to fetch|networkerror|load failed|network request/i.test(m))
-    return 'Sem conexão. Confira em Recentes se o lançamento já aparece antes de repetir. Sem sinal, anote no caderno e registre depois, com a data real.';
-  if (/row-level security|permission denied/i.test(m)) return 'Seu perfil não tem permissão para esta ação.';
-  if (/jwt|not authenticated/i.test(m)) return 'Sua sessão expirou. Entre novamente.';
-  if (['23514', '23503', '23505'].includes(e?.code)) return 'Não foi possível registrar. Confira os dados e tente novamente.';
-  return m || 'Erro inesperado. Tente novamente.';
-}
-
-/* ---------- janelas inferiores ---------- */
-function abrirFolha(titulo, corpo) {
-  const c = $('#camada');
-  c.innerHTML = `<div class="fundo" data-acao="fechar"></div><div class="folha" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="folha-topo"><h2>${esc(titulo)}</h2><button type="button" class="icone" data-acao="fechar" aria-label="Fechar">${ICON.x}</button></div>${corpo}</div>`;
-  c.hidden = false; document.body.classList.add('travado');
-}
-function fechar() {
-  const c = $('#camada'); if (!c) return;
-  c.hidden = true; c.innerHTML = ''; document.body.classList.remove('travado');
-}
-function erroFolha(msg) {
-  const e = $('#erro-folha');
-  if (e) { e.textContent = msg; e.hidden = false; } else toast(msg, 'erro');
-}
-function abrirPicker({ titulo, opcoes, vazio, aoEscolher }) {
-  abrirFolha(titulo, '<input id="busca-picker" class="busca" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar"><div id="lista-picker" class="lista"></div>');
-  opcoes.forEach((o, i) => { o.idx = i; });
-  const lista = $('#lista-picker');
-  const pintar = t => {
-    const q = norm(t);
-    const ops = opcoes.filter(o => !q || norm(o.rotulo + ' ' + (o.sub || '')).includes(q));
-    lista.innerHTML = ops.length
-      ? ops.map(o => `<button type="button" class="opcao" data-i="${o.idx}"><span><b>${esc(o.rotulo)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${o.dir ? `<span class="o-dir">${esc(o.dir)}</span>` : ''}</button>`).join('')
-      : `<p class="vazio">${esc(vazio || 'Nada encontrado.')}</p>`;
-  };
-  pintar('');
-  $('#busca-picker').addEventListener('input', e => pintar(e.target.value));
-  lista.addEventListener('click', e => {
-    const b = e.target.closest('.opcao'); if (!b) return;
-    const o = opcoes[Number(b.dataset.i)]; fechar(); aoEscolher(o);
-  });
-}
+async function q(p){const r=await p;if(r.error)throw r.error;return r.data}
+async function lerTudo(montar){const out=[];for(let de=0;;de+=1000){const d=await q(montar(de,de+999));out.push(...d);if(d.length<1000)break}return out}
+function abrirM(o){G.M=o;$('#modal').innerHTML=vModal();document.body.classList.add('travado')}
+function fecharM(){G.M=null;$('#modal').innerHTML='';document.body.classList.remove('travado')}
+function erroM(m){if(G.M)G.M.erro=m;$('#modal').innerHTML=vModal()}
+const bloco=(t,body)=>'<div class="ov" data-act="ovfechar"><div class="sheet" role="dialog" aria-modal="true">'+(t?'<h3>'+t+'</h3>':'')+body+'</div></div>';
+const botoesM=(ok,rot,cls)=>'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn '+(cls||'')+'" data-act="'+ok+'" type="button">'+rot+'</button></div>';
+const erroHtml=m=>m.erro?'<div class="err" role="alert">'+esc(m.erro)+'</div>':'';
+function okM(titulo,linhas){abrirM({kind:'ok',titulo,linhas:linhas||[]})}
+const campo=(id,rot,html)=>'<div class="field"><label for="'+id+'">'+rot+'</label>'+html+'</div>';
+const inp=(id,bind,val,extra)=>'<input class="in" id="'+id+'" data-bind="'+bind+'" value="'+esc(val==null?'':val)+'" '+(extra||'')+'>';
+const sel=(id,bind,opts,cur,extra)=>'<select class="in" id="'+id+'" data-bind="'+bind+'" '+(extra||'')+'>'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(cur)===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>';
 
 /* ---------- entrada ---------- */
-function rodape() { return '<footer class="credito-fixo">Caderno de Gestão Digital · Desenvolvido por Stephen Barreto</footer>'; }
-function telaLogin() {
-  S.tela = 'login'; fechar(); marcarTeste();
-  let aviso = S.avisoLogin;
-  if (!biblioteca) aviso = 'Não foi possível carregar o componente de acesso. Verifique a conexão com a internet e recarregue a página.';
-  else if (!configurado) aviso = 'Configuração pendente: informe a chave pública do Supabase no início do arquivo index.html.';
-  $('#app').innerHTML = `
-  <main class="login">
-    <div class="marca-grande">${LOGO}<div><p class="marca">Rede municipal de educação</p><h1>Caderno de Gestão Digital</h1></div></div>
-    <p class="lead">Registro de remessas, estoque e retirada de material das escolas.</p>
-    <form id="form-login" class="cartao form" novalidate>
-      <label for="numero">Telefone ou número de usuário</label>
-      <input id="numero" name="username" inputmode="numeric" autocomplete="username" autocapitalize="off" placeholder="Somente números">
-      <label for="senha">Senha</label>
-      <div class="senha"><input id="senha" name="password" type="password" autocomplete="current-password"><button type="button" class="texto" data-acao="ver-senha" aria-pressed="false">Mostrar</button></div>
-      <p id="erro-login" class="msg erro" role="alert" ${aviso ? '' : 'hidden'}>${esc(aviso)}</p>
-      <button id="btn-entrar" class="primario" type="submit">Entrar</button>
-      <p class="ajuda">Esqueceu a senha? Procure a Secretaria Municipal de Educação para redefinir.</p>
-    </form>
-  </main>${rodape()}`;
+function vLogin(){
+  const L=G.ui.login;
+  return '<div class="login"><div class="wrap"><div class="logos">'+LOGOS+'</div><h1>Caderno de Gestão Digital</h1><p class="sub">Controle de material das escolas municipais</p>'
+  +'<form id="form-login" class="card pad" novalidate>'
+  +campo('lg-num','Telefone ou número de usuário','<input class="in" id="lg-num" name="username" inputmode="numeric" autocomplete="username" data-bind="ui.login.num" value="'+esc(L.num)+'" placeholder="Somente números">')
+  +campo('lg-pw','Senha','<div class="senha"><input class="in" id="lg-pw" name="password" type="password" autocomplete="current-password" data-bind="ui.login.pw" value="'+esc(L.pw)+'"><button type="button" data-act="verSenha">Mostrar</button></div>')
+  +(L.erro?'<div class="err" role="alert">'+esc(L.erro)+'</div>':'')
+  +'<button class="btn big" type="submit" id="btn-entrar">Entrar</button><p class="small muted" style="margin:12px 0 0">Esqueceu a senha? Procure a Secretaria Municipal de Educação.</p></form>'
+  +'<p class="credit">'+CREDITO+'<br>Escola Municipal Epaminondas Alves da Rocha</p></div></div>';
 }
-function erroLogin(msg) {
-  const e = $('#erro-login'); if (e) { e.textContent = msg; e.hidden = false; }
-  const b = $('#btn-entrar'); if (b) { b.disabled = false; b.textContent = 'Entrar'; }
-}
-async function aoLogin() {
-  if (!sb || S.busy) return;
-  const num = ($('#numero').value || '').replace(/\D/g, '');
-  const senha = $('#senha').value || '';
-  S.avisoLogin = '';
-  if (!/^[0-9]{4,15}$/.test(num)) return erroLogin('Informe o telefone ou número de usuário, só com números (de 4 a 15 dígitos).');
-  if (!senha) return erroLogin('Informe a senha.');
-  const b = $('#btn-entrar'); b.disabled = true; b.textContent = 'Entrando...';
-  const { error } = await sb.auth.signInWithPassword({ email: num + DOMINIO, password: senha });
-  if (error) {
-    const m = String(error.message || '');
-    return erroLogin(/invalid login/i.test(m) ? 'Número ou senha incorreto. Se esqueceu a senha, procure a Secretaria.'
-      : /banned/i.test(m) ? 'Este acesso está desativado. Procure a Secretaria.' : msgErro(error));
-  }
+async function aoLogin(){
+  const L=G.ui.login;const n=String(L.num||'').replace(/\D/g,'');
+  if(!/^[0-9]{4,15}$/.test(n)){L.erro='Informe o telefone ou número de usuário, só com números.';return render()}
+  if(!L.pw){L.erro='Informe a senha.';return render()}
+  const b=$('#btn-entrar');if(b){b.disabled=true;b.textContent='Entrando...'}
+  const {error}=await sb.auth.signInWithPassword({email:n+DOMINIO,password:L.pw});
+  if(error){const m=String(error.message||'');L.erro=/invalid login/i.test(m)?'Número ou senha incorreto. Se esqueceu a senha, procure a Secretaria.':/banned/i.test(m)?'Este acesso está desativado. Procure a Secretaria.':msgErro(error);L.pw='';return render()}
   await entrar();
 }
-async function sair() {
-  if (sb) await sb.auth.signOut();
-  S = novoEstado(); telaLogin();
+async function sair(){try{await sb.auth.signOut()}catch(e){}resetar()}
+function resetar(av){S.user=null;S.escola=null;G.ui=novoUi();G.ui.login.erro=av||'';fecharM();render()}
+async function entrar(){
+  S.loading=true;S.erroCarga=null;render();
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){S.loading=false;return render()}
+    const p=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').eq('id',session.user.id).maybeSingle());
+    if(!p||!p.ativo){await sb.auth.signOut();S.loading=false;return resetar('Seu acesso não está ativo. Procure a Secretaria Municipal de Educação.')}
+    S.user=p;G.ui=novoUi();
+    await carregarBase();
+    S.escola=ehDesk(p)?null:S.escolas.find(e=>e.id===p.escola_id)||null;
+    G.ui.eEsc=G.ui.cEsc=(S.escolas[0]||{}).id||null;
+    G.ui.tab=ehDesk(p)?'painel':(p.perfil==='merendeira'||p.perfil==='auxiliar_secretaria'?'retirar':'retirar');
+    S.loading=false;
+    await abrirAba(G.ui.tab,true);
+  }catch(e){S.loading=false;S.erroCarga=msgErro(e);render()}
 }
-
-/* ---------- dados ---------- */
-async function lerTudo(montar) {
-  const out = []; let de = 0;
-  for (;;) {
-    const { data, error } = await montar(de, de + 999);
-    if (error) throw error;
-    out.push(...data);
-    if (data.length < 1000) break;
-    de += 1000;
-  }
-  return out;
+async function carregarBase(){
+  const [es,it,sa,fu,no]=await Promise.all([
+    q(sb.from('escolas').select('id,nome,localidade,ativa').order('nome')),
+    lerTudo((a,b)=>sb.from('itens').select('id,nome,unidade,categoria,ativo').order('nome').order('id').range(a,b)),
+    lerTudo((a,b)=>sb.from('salas').select('id,escola_id,nome,ativa').order('nome').order('id').range(a,b)),
+    lerTudo((a,b)=>sb.from('funcionarios').select('id,escola_id,nome,funcao,ativo').order('nome').order('id').range(a,b)),
+    lerTudo((a,b)=>sb.from('usuarios_nomes').select('id,nome,perfil,escola_id').order('id').range(a,b))]);
+  es.sort((a,b)=>(ehTeste(a)-ehTeste(b))||a.nome.localeCompare(b.nome,'pt'));
+  S.escolas=es;S.itens=it;S.salas=sa;S.funcs=fu;S.nomes=no;
 }
-function indexarEstoque() {
-  const m = new Map();
-  for (const r of S.est) {
-    const s = Number(r.saldo);
-    let it = m.get(r.item_id);
-    if (!it) { it = { id:r.item_id, nome:r.item, unidade:r.unidade, categoria:r.categoria, salas:[], total:0 }; m.set(r.item_id, it); }
-    if (s > 0) { it.salas.push({ id:r.sala_id, nome:r.sala, saldo:s }); it.total = Math.round((it.total + s) * 1000) / 1000; }
-  }
-  S.mapaItens = m;
-  S.itensRet = [...m.values()].filter(i => i.total > 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+/* ---------- tela e navegação ---------- */
+function ctxEscola(){
+  const u=me();if(!u)return null;
+  if(!ehDesk(u))return S.escola;
+  const t=G.ui.tab;
+  const id=t==='estoque'?G.ui.eEsc:t==='cadastros'?G.ui.cEsc:(t==='mov'&&G.ui.fil.escola!=='todas'?G.ui.fil.escola:null);
+  return S.escolas.find(e=>e.id===id)||null;
 }
-function revalidarForm() {
-  const f = S.form; if (!f.item) return;
-  const novo = S.mapaItens.get(f.item.id);
-  if (!novo || novo.total <= 0) { f.item = null; f.salaId = null; return; }
-  f.item = novo;
-  if (!novo.salas.some(s => s.id === f.salaId)) f.salaId = melhorSala(novo);
+function marcarTeste(){
+  const t=ehTeste(ctxEscola());
+  document.body.classList.toggle('modo-teste',t);
+  $('#faixa').innerHTML=t?'<div class="faixa-teste" role="note"><strong>Ambiente de teste</strong><span>Nada aqui vale como registro oficial. Estes dados serão apagados.</span></div>':'';
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t?'#bf360c':'#1f3a5f';
 }
-async function buscarEstoque(eid) {
-  const [est, estItem, rec] = await Promise.all([
-    lerTudo((a, b) => sb.from('v_estoque').select('sala_id,sala,item_id,item,unidade,categoria,saldo').eq('escola_id', eid).order('item').order('item_id').order('sala_id').range(a, b)),
-    lerTudo((a, b) => sb.from('v_estoque_item_escola').select('item_id,item,unidade,categoria,saldo,estoque_baixo').eq('escola_id', eid).order('item').order('item_id').range(a, b)),
-    sb.from('v_saidas').select('id,tipo,data_fato,registrado_em,sala,item_id,item,unidade,quantidade,funcionario_id,funcionario,funcao,consumo_merenda,motivo,lancado_por,devolvido,estornada').eq('escola_id', eid).order('registrado_em', { ascending:false }).limit(30)
-  ]);
-  if (rec.error) throw rec.error;
-  S.est = est; S.estItem = estItem; S.recentes = rec.data;
-  indexarEstoque(); revalidarForm();
-}
-async function carregarDados() {
-  const eid = S.escola?.id;
-  if (!eid) { S.est = []; S.estItem = []; S.func = []; S.salas = []; S.recentes = []; indexarEstoque(); return; }
-  const [func, salas] = await Promise.all([
-    lerTudo((a, b) => sb.from('funcionarios').select('id,nome,funcao').eq('escola_id', eid).eq('ativo', true).order('nome').order('id').range(a, b)),
-    sb.from('salas').select('id,nome').eq('escola_id', eid).order('nome'),
-    buscarEstoque(eid)
-  ]);
-  if (salas.error) throw salas.error;
-  S.func = func; S.salas = salas.data;
-}
-async function recarregarEstoque() {
-  const eid = S.escola?.id; if (!eid) return false;
-  try { await buscarEstoque(eid); return true; }
-  catch (e) { toast('Não foi possível atualizar os dados. ' + msgErro(e), 'erro'); return false; }
-}
-
-async function entrar() {
-  $('#app').innerHTML = '<main class="login"><p class="lead">Carregando seus dados...</p></main>' + rodape();
-  try {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) return telaLogin();
-    const { data: perfil, error } = await sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').eq('id', session.user.id).maybeSingle();
-    if (error) throw error;
-    if (!perfil || !perfil.ativo) {
-      S.avisoLogin = 'Seu acesso não está ativo. Procure a Secretaria Municipal de Educação.';
-      await sb.auth.signOut(); telaLogin(); return;
-    }
-    S.user = perfil;
-    if (perfil.escola_id) {
-      const { data: e, error: e1 } = await sb.from('escolas').select('id,nome').eq('id', perfil.escola_id).single();
-      if (e1) throw e1;
-      S.escola = e; S.escolas = [e];
-    } else {
-      const { data: es, error: e2 } = await sb.from('escolas').select('id,nome').eq('ativa', true);
-      if (e2) throw e2;
-      es.sort((a, b) => (ehTeste(a) - ehTeste(b)) || a.nome.localeCompare(b.nome, 'pt-BR'));
-      S.escolas = es; S.escola = es[0] || null;
-    }
-    S.aba = PODE_RETIRAR.includes(perfil.perfil) ? 'retirada' : 'estoque';
-    S.form = novoForm();
-    await carregarDados();
-    telaApp();
-  } catch (e) {
-    $('#app').innerHTML = `<main class="login"><p class="msg erro" role="alert">${esc(msgErro(e))}</p><button class="primario" data-acao="tentar">Tentar novamente</button><button class="secundario" data-acao="sair" style="width:100%">Sair</button></main>${rodape()}`;
-  }
-}
-
-/* ---------- estrutura do aplicativo ---------- */
-function telaApp() {
-  S.tela = 'app';
-  const u = S.user, rede = !u.escola_id;
-  const abas = [];
-  if (PODE_RETIRAR.includes(u.perfil)) abas.push(['retirada', 'Retirada', ICON.retirada]);
-  abas.push(['recentes', 'Recentes', ICON.recentes], ['estoque', 'Estoque', ICON.estoque]);
-  $('#app').innerHTML = `
-  <div id="faixa-teste" class="faixa-teste" role="note" hidden><strong>Ambiente de teste</strong><span>Nada aqui vale como registro oficial. Estes dados serão apagados.</span></div>
-  <header class="topo">
-    <div><p class="marca">Caderno de Gestão Digital</p><p class="escola">${esc(S.escola?.nome || 'Rede municipal')}</p></div>
-    <button type="button" class="sair" data-acao="sair">Sair</button>
-  </header>
-  <p class="usuario">${esc(u.nome)} · ${esc(PERFIL[u.perfil] || u.perfil)}</p>
-  ${rede ? `<label class="seletor" for="sel-escola">Escola</label><select id="sel-escola">${S.escolas.map(e => `<option value="${esc(e.id)}" ${e.id === S.escola?.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>` : ''}
-  <main id="conteudo"></main>
-  <nav class="nav" aria-label="Seções"><div class="nav-in">
-    <div class="abas">${abas.map(([id, nome, ic]) => `<button type="button" class="aba" data-acao="aba" data-id="${id}" data-aba="${id}">${ic}<span>${nome}</span></button>`).join('')}</div>
-    <p class="credito">Caderno de Gestão Digital · Desenvolvido por Stephen Barreto</p>
-  </div></nav>`;
+function render(){
+  const u=me(),y=window.scrollY;
+  if(!temLib){$('#app').innerHTML='<div class="login"><div class="wrap"><p class="err">Não foi possível carregar o componente de acesso. Verifique a internet e recarregue a página.</p></div></div>';return}
+  if(S.loading){$('#app').innerHTML='<div class="login"><div class="wrap"><div class="logos">'+LOGOS+'</div><p class="sub">Carregando seus dados...</p></div></div>';return}
+  if(S.erroCarga){const m=S.erroCarga;$('#app').innerHTML='<div class="login"><div class="wrap"><div class="logos">'+LOGOS+'</div><p class="err" role="alert">'+esc(m)+'</p><button class="btn big" data-act="tentar" type="button">Tentar novamente</button><button class="btn sec big" style="margin-top:10px" data-act="sair" type="button">Sair</button></div></div>';return}
   marcarTeste();
-  renderAba();
+  if(!u){$('#app').innerHTML=vLogin();$('#modal').innerHTML='';return}
+  $('#app').innerHTML=ehDesk(u)?vDesk(u):vMobile(u);
+  $('#modal').innerHTML=vModal();
+  if(G.reset){window.scrollTo(0,0);G.reset=false}else window.scrollTo(0,y);
 }
-function renderAba() {
-  document.querySelectorAll('.aba').forEach(b => b.setAttribute('aria-current', b.dataset.aba === S.aba ? 'page' : 'false'));
-  const c = $('#conteudo'); if (!c) return;
-  if (!S.escola) { c.innerHTML = '<p class="vazio">Nenhuma escola cadastrada.</p>'; return; }
-  c.innerHTML = S.aba === 'retirada' ? htmlRetirada() : S.aba === 'recentes' ? htmlRecentes() : htmlEstoque();
-  if (S.aba === 'retirada') atualizarEstadoRetirada();
-  if (S.aba === 'estoque') pintarEstoque();
+async function contarAvisos(){
+  try{const {count}=await sb.from('avisos').select('id',{count:'exact',head:true}).eq('lido',false);S.nAv=count||0}catch(e){S.nAv=0}
 }
-function trocarAba(id) {
-  S.aba = id; renderAba(); window.scrollTo(0, 0);
-  if (id !== 'retirada') recarregarEstoque().then(ok => { if (ok && S.aba === id) renderAba(); });
+async function abrirAba(tab,primeira){
+  const u=me();G.ui.tab=tab;G.ui.sub=null;G.reset=true;
+  if(!primeira){S.loading=false}
+  try{
+    await carregarAba(u,tab);
+  }catch(e){toast(msgErro(e),true)}
+  contarAvisos().then(()=>{if(G.ui.tab===tab&&!G.M)render()});
+  render();
 }
-async function atualizarTela() {
-  const ok = await recarregarEstoque();
-  if (ok) toast('Dados atualizados.');
-  renderAba();
-}
-
-/* ---------- retirada rápida ---------- */
-function saldoSel() {
-  const f = S.form; if (!f.item || !f.salaId) return 0;
-  return f.item.salas.find(s => s.id === f.salaId)?.saldo || 0;
-}
-function htmlRetirada() {
-  const f = S.form, it = f.item, merenda = S.user.perfil === 'merendeira';
-  const campoFunc = merenda ? '' : `<button type="button" class="campo" data-acao="pick-func"><span><span class="rot">Quem retirou</span>${f.func ? `<span class="val">${esc(f.func.nome)}</span><span class="sub">${esc(f.func.funcao)}</span>` : '<span class="val vazio">Escolher funcionário</span>'}</span>${ICON.chev}</button>`;
-  const campoItem = `<button type="button" class="campo" data-acao="pick-item"><span><span class="rot">${merenda ? 'Alimento consumido' : 'Material'}</span>${it ? `<span class="val">${esc(it.nome)}</span><span class="sub">${esc(CATEG[it.categoria] || '')} · saldo total ${fmt(it.total)} ${esc(it.unidade)}</span>` : '<span class="val vazio">Escolher material</span>'}</span>${ICON.chev}</button>`;
-  let salas = '';
-  if (it && it.salas.length > 1) {
-    salas = `<fieldset class="salas"><legend>Sala de onde sai</legend>${it.salas.map(s => `<label class="sala ${s.id === f.salaId ? 'on' : ''}"><input type="radio" name="sala" value="${esc(s.id)}" ${s.id === f.salaId ? 'checked' : ''}><span>${esc(s.nome)}</span><b>${fmt(s.saldo)}</b></label>`).join('')}</fieldset>`;
-  } else if (it && it.salas.length === 1) {
-    salas = `<p class="meta sala-unica">Sai da sala: <b>${esc(it.salas[0].nome)}</b></p>`;
+async function carregarAba(u,tab){
+  const eid=S.escola&&S.escola.id;
+  if(ehDesk(u)){
+    if(tab==='painel')await loadPainel(u);
+    else if(tab==='remessas')await loadRemessas();
+    else if(tab==='estoque')await loadEstoque(G.ui.eEsc);
+    else if(tab==='mov')await loadMov(G.ui.fil.escola,G.ui.fil);
+    else if(tab==='usuarios')S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));
+    else if(tab==='copia')await loadCopia();
+    return;
   }
-  const hoje = hojeISO(), aberto = (!f.dataAuto || f.obs) ? 'open' : '';
-  return `
-  <h1>${merenda ? 'Consumo da merenda' : 'Retirada de material'}</h1>
-  ${campoFunc}${campoItem}${salas}
-  <label for="qtd">Quantidade${it ? ' (' + esc(it.unidade) + ')' : ''}</label>
-  <div class="stepper">
-    <button type="button" data-acao="menos" aria-label="Diminuir">−</button>
-    <input id="qtd" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(f.qtd)}">
-    <button type="button" data-acao="mais" aria-label="Aumentar">+</button>
-  </div>
-  <p id="dica" class="dica" aria-live="polite"></p>
-  <details class="mais" ${aberto}><summary>Mais opções</summary>
-    <label for="data">Data em que o material saiu</label>
-    <input id="data" type="date" min="${somarDias(hoje, -7)}" max="${hoje}" value="${esc(f.data)}">
-    <p class="ajuda">Altere só se a retirada ficou anotada no caderno. Limite de 7 dias.</p>
-    <label for="obs">Observação (opcional)</label>
-    <input id="obs" maxlength="200" autocomplete="off" value="${esc(f.obs)}">
-  </details>
-  <button id="btn-registrar" type="button" class="primario" data-acao="registrar" disabled>${merenda ? 'Registrar consumo' : 'Registrar retirada'}</button>`;
+  if(tab==='retirar'){await Promise.all([loadEstoque(eid),loadRecentes(eid)])}
+  else if(tab==='estoque')await loadEstoque(eid);
+  else if(tab==='receber')await loadRemessasEscola(eid);
+  else if(tab==='avisos')await loadAvisos();
+  else if(tab==='mais'){}
 }
-function validarRetirada() {
-  const f = S.form, merenda = S.user.perfil === 'merendeira';
-  if (f.dataAuto) f.data = hojeISO();
-  if (!merenda && !f.func) return { ok:false };
-  if (!f.item) return { ok:false };
-  const q = lerQtd(f.qtd);
-  if (!(q > 0)) return { ok:false };
-  const saldo = saldoSel();
-  if (q > saldo) return { ok:false, erro:true, msg:`Quantidade maior que o saldo da sala (${fmt(saldo)} ${f.item.unidade}).` };
-  const hoje = hojeISO();
-  if (!f.data || f.data > hoje || f.data < somarDias(hoje, -7)) return { ok:false, erro:true, msg:'A data deve estar entre hoje e os 7 dias anteriores.' };
-  return { ok:true, q };
+async function loadEstoque(eid){
+  if(!eid){S.est=[];S.estItem=[];return}
+  const [a,b]=await Promise.all([
+    lerTudo((x,y)=>sb.from('v_estoque').select('sala_id,sala,item_id,item,unidade,categoria,saldo').eq('escola_id',eid).order('item').order('sala_id').range(x,y)),
+    lerTudo((x,y)=>sb.from('v_estoque_item_escola').select('item_id,item,unidade,categoria,saldo,referencia,percentual_alerta,limite,estoque_baixo').eq('escola_id',eid).order('item').order('item_id').range(x,y))]);
+  S.est=a;S.estItem=b;
 }
-function atualizarEstadoRetirada() {
-  const b = $('#btn-registrar'), d = $('#dica'); if (!b || !d) return;
-  const v = validarRetirada(), it = S.form.item;
-  b.disabled = !v.ok || S.busy;
-  d.className = 'dica' + (v.erro ? ' erro' : '');
-  if (v.erro) d.textContent = v.msg;
-  else if (it) d.textContent = `Saldo na sala: ${fmt(saldoSel())} ${it.unidade}.` + (v.ok ? ` Após a retirada: ${fmt(Math.round((saldoSel() - v.q) * 1000) / 1000)}.` : '');
-  else d.textContent = '';
+async function loadRecentes(eid){
+  if(!eid)return;
+  S.rec30=await q(sb.from('movimentacoes').select('id,tipo,escola_id,sala_id,item_id,quantidade,funcionario_id,consumo_merenda,data_fato,registrado_em,origem_id').in('tipo',['retirada','devolucao']).eq('escola_id',eid).gte('data_fato',D(-30)).order('registrado_em',{ascending:false}).limit(300));
+  const ids=S.rec30.map(m=>m.id);S.estornos=new Set();
+  if(ids.length){const e=await q(sb.from('movimentacoes').select('estorna_id').in('estorna_id',ids.slice(0,200)));e.forEach(x=>S.estornos.add(x.estorna_id))}
 }
-function passo(d) {
-  const q = lerQtd(S.form.qtd), base = Number.isFinite(q) ? q : 0;
-  let n = Math.max(0, Math.round((base + d) * 1000) / 1000);
-  if (S.form.item && n > saldoSel()) n = saldoSel();
-  S.form.qtd = n ? String(n).replace('.', ',') : '';
-  const i = $('#qtd'); if (i) i.value = S.form.qtd;
-  atualizarEstadoRetirada();
+async function loadMov(escId,F){
+  let qy=sb.from('movimentacoes').select('id,tipo,sinal,escola_id,sala_id,item_id,quantidade,funcionario_id,consumo_merenda,data_fato,registrado_em,registrado_por,motivo,origem_id,estorna_id').gte('data_fato',F.de).lte('data_fato',F.ate).order('registrado_em',{ascending:false}).limit(200);
+  if(escId&&escId!=='todas')qy=qy.eq('escola_id',escId);
+  if(F.tipo!=='todos')qy=qy.eq('tipo',F.tipo);
+  if(F.func==='__none')qy=qy.is('funcionario_id',null);else if(F.func!=='todos')qy=qy.eq('funcionario_id',F.func);
+  if(F.merenda)qy=qy.eq('consumo_merenda',true);
+  S.mov=await q(qy);S.estornosMov=new Set();
+  const ids=S.mov.map(m=>m.id);
+  if(ids.length){const e=await q(sb.from('movimentacoes').select('estorna_id').in('estorna_id',ids));e.forEach(x=>S.estornosMov.add(x.estorna_id))}
 }
-function escolherFuncionario() {
-  abrirPicker({
-    titulo:'Quem retirou',
-    opcoes:S.func.map(f => ({ rotulo:f.nome, sub:f.funcao, valor:f })),
-    vazio:'Nenhum funcionário cadastrado nesta escola. A direção precisa cadastrá-lo.',
-    aoEscolher:o => { S.form.func = o.valor; renderAba(); }
-  });
+async function loadAvisos(){S.avisos=await q(sb.from('avisos').select('id,escola_id,destino,tipo,item_id,remessa_id,mensagem,criado_em,lido,lido_em').order('criado_em',{ascending:false}).limit(100))}
+async function loadRemessasEscola(eid){
+  const r=await q(sb.from('remessas').select('id,numero,origem,situacao,data_remessa,recurso,local_compra,entregue_por,recebida_em,nota_path,criada_em').eq('escola_id',eid).order('criada_em',{ascending:false}).limit(40));
+  S.remessas=r;S.pend=r.filter(x=>x.origem==='remessa'&&x.situacao==='pendente');
 }
-function escolherItem() {
-  const merenda = S.user.perfil === 'merendeira';
-  abrirPicker({
-    titulo:merenda ? 'Alimento consumido' : 'Material',
-    opcoes:S.itensRet.map(i => ({ rotulo:i.nome, sub:`${CATEG[i.categoria] || ''} · ${i.salas.length > 1 ? i.salas.length + ' salas' : i.salas[0].nome}`, dir:`${fmt(i.total)} ${i.unidade}`, valor:i })),
-    vazio:'Nenhum material com saldo nesta escola.',
-    aoEscolher:o => { S.form.item = o.valor; S.form.salaId = melhorSala(o.valor); S.form.qtd = ''; renderAba(); setTimeout(() => $('#qtd')?.focus(), 60); }
-  });
+/* ---------- casca do celular ---------- */
+function abasDe(u){
+  const t=[['retirar','retirar','Retirar']];
+  if(podeGerir(u))t.push(['receber','receber','Receber']);
+  t.push(['estoque','estoque','Estoque'],['avisos','bell','Avisos'],['mais','menu','Mais']);
+  return t;
 }
-async function registrar() {
-  if (S.busy) return;
-  const v = validarRetirada();
-  if (!v.ok) return toast(v.msg || 'Preencha todos os campos.', 'erro');
-  const f = S.form, merenda = S.user.perfil === 'merendeira', item = f.item, func = f.func;
-  const linha = { tipo:'retirada', sala_id:f.salaId, item_id:item.id, quantidade:v.q, data_fato:f.data };
-  if (!merenda) linha.funcionario_id = func.id;
-  if (f.obs.trim()) linha.motivo = f.obs.trim();
-  S.busy = true;
-  const b = $('#btn-registrar'); b.disabled = true; b.textContent = 'Registrando...';
-  try {
-    const { error } = await sb.from('movimentacoes').insert(linha);
-    if (error) throw error;
-    S.form.item = null; S.form.salaId = null; S.form.qtd = ''; S.form.obs = '';
-    await recarregarEstoque();
-    const resta = S.mapaItens.get(item.id)?.total ?? 0;
-    toast(`Registrado: ${fmt(v.q)} ${item.unidade} de ${item.nome}${merenda ? '' : ' para ' + func.nome}. Saldo atual: ${fmt(resta)} ${item.unidade}.`);
-  } catch (e) {
-    toast(msgErro(e), 'erro');
-  } finally {
-    S.busy = false; renderAba();
+function vMobile(u){
+  const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&S.nAv?'<span class="badge">'+S.nAv+'</span>':'')+'</button>').join('');
+  const tb=G.ui.tab;
+  const body=tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
+  return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt=""><img src="emear.webp" alt=""></div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
+  +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'</nav></div>';
+}
+/* ---------- Retirar / devolver / perda ---------- */
+function tiposRet(u){
+  if(u.perfil==='merendeira')return [['retirada','Consumo da merenda']];
+  if(u.perfil==='auxiliar_secretaria')return [['retirada','Retirada'],['devolucao','Devolução']];
+  return [['retirada','Retirada'],['devolucao','Devolução'],['perda','Perda'],['avaria','Avaria'],['vencimento','Vencimento']];
+}
+const semFunc=(u,t)=>(u.perfil==='merendeira'&&t==='retirada')||['perda','avaria','vencimento'].includes(t);
+const kEst=(s,i)=>s+'|'+i;
+function devolviveis(){
+  const dev={};(S.rec30||[]).forEach(m=>{if(m.tipo==='devolucao'&&!S.estornos.has(m.id))dev[m.origem_id]=(dev[m.origem_id]||0)+Number(m.quantidade)});
+  return (S.rec30||[]).filter(m=>m.tipo==='retirada'&&m.funcionario_id&&!S.estornos.has(m.id)).map(m=>Object.assign({},m,{resta:Math.round((Number(m.quantidade)-(dev[m.id]||0))*1000)/1000})).filter(m=>m.resta>0);
+}
+function listaRetirar(){
+  const R=G.ui.ret;let L=S.est.filter(e=>Number(e.saldo)>0);
+  if(R.cat!=='todos')L=L.filter(e=>e.categoria===R.cat);
+  if(R.q)L=L.filter(e=>norm(e.item).includes(norm(R.q)));
+  if(!L.length)return '<div class="empty">Nenhum item com saldo encontrado.</div>';
+  return L.map(e=>{const k=kEst(e.sala_id,e.item_id),no=R.cart.some(c=>c.k===k);
+    return '<button class="tile" data-act="add" data-k="'+k+'" type="button"><div><div class="nm">'+esc(e.item)+'</div><div class="sd">'+esc(e.sala)+(no?' · <b style="color:var(--tinta)">na lista</b>':'')+'</div></div><div class="qt">'+fmt(e.saldo)+'<small>'+esc(e.unidade)+'</small></div></button>'}).join('');
+}
+function vRetirar(u){
+  const R=G.ui.ret,T=tiposRet(u);if(!T.some(t=>t[0]===R.tipo))R.tipo='retirada';
+  const nome=T.find(t=>t[0]===R.tipo)[1],merenda=u.perfil==='merendeira';
+  const cab='<h2>'+(merenda?'Consumo da merenda':'Retirada rápida')+'</h2><div class="muted">Toque no item, ajuste a quantidade e confirme.</div>'
+   +(T.length>1?'<div class="seg" role="tablist">'+T.map(t=>'<button class="'+(R.tipo===t[0]?'on':'')+'" data-act="tipo" data-t="'+t[0]+'" type="button">'+t[1]+'</button>').join('')+'</div>':'');
+  if(R.tipo==='devolucao'){
+    const L=devolviveis();
+    return cab+'<div class="lista">'+(L.length?L.map(m=>'<button class="tile" data-act="devolver" data-id="'+m.id+'" type="button"><div><div class="nm">'+esc(nItem(m.item_id).nome)+'</div><div class="sd">'+esc(nFunc(m.funcionario_id))+' · '+br(m.data_fato)+' · retirado '+fmt(m.quantidade)+'</div></div><div class="qt">'+fmt(m.resta)+'<small>a devolver · '+esc(nItem(m.item_id).unidade)+'</small></div></button>').join(''):'<div class="empty">Nenhuma retirada dos últimos 30 dias com saldo a devolver.</div>')+'</div>';
+  }
+  const cats=[['todos','Todos']].concat(Object.entries(CATS).filter(c=>S.est.some(e=>e.categoria===c[0])));
+  const cart=R.cart.length?'<div class="cart"><h3>Itens desta '+(merenda?'saída':nome.toLowerCase())+'</h3>'+R.cart.map((c,ix)=>{const it=nItem(c.item_id);const e=S.est.find(x=>x.sala_id===c.sala_id&&x.item_id===c.item_id)||{saldo:0};
+    return '<div class="crow"><div class="nm">'+esc(it.nome)+'<div class="small muted" style="font-weight:400">'+esc(nSala(c.sala_id))+' · saldo '+fmt(e.saldo)+' '+esc(it.unidade)+'</div></div><div class="step"><button data-act="dec" data-x="'+ix+'" type="button" aria-label="Diminuir">'+ic('minus')+'</button><input inputmode="decimal" data-qty="'+ix+'" value="'+fmt(c.qtd)+'" aria-label="Quantidade"><button data-act="inc" data-x="'+ix+'" type="button" aria-label="Aumentar">'+ic('plus')+'</button></div><button class="rm" data-act="del" data-x="'+ix+'" type="button" aria-label="Remover">'+ic('x')+'</button></div>'}).join('')+'</div>':'';
+  const fs=S.funcs.filter(f=>f.escola_id===u.escola_id&&f.ativo).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  const obsObrig=['perda','avaria','vencimento'].includes(R.tipo);
+  const extra=cart?'<div class="card pad">'
+    +(semFunc(u,R.tipo)?(merenda?'<p class="small muted" style="margin:0 0 12px">Consumo da merenda: lançado sem funcionário.</p>':''):campo('f-fn','Quem retira?',sel('f-fn','ui.ret.func',[['','Selecione o funcionário']].concat(fs.map(f=>[f.id,f.nome+' — '+f.funcao])),R.func)))
+    +campo('f-dt','Data','<input class="in" id="f-dt" type="date" min="'+D(-7)+'" max="'+D(0)+'" data-bind="ui.ret.data" value="'+R.data+'"><span class="small muted">Lançamento retroativo: no máximo 7 dias.</span>')
+    +'<div class="field" style="margin:0"><label for="f-ob">Observação'+(obsObrig?' (obrigatória)':' (opcional)')+'</label><textarea class="in" id="f-ob" data-bind="ui.ret.obs">'+esc(R.obs)+'</textarea></div></div>'
+    +(R.erro?'<div class="err" role="alert">'+esc(R.erro)+'</div>':'')
+    +'<div class="sticky"><button class="btn big" data-act="confirmar" type="button">'+ic('check')+' Confirmar '+nome.toLowerCase()+' ('+R.cart.length+(R.cart.length>1?' itens':' item')+')</button></div>':'';
+  return cab+cart+extra+'<div class="search">'+ic('search')+'<input class="in" id="q-ret" type="search" placeholder="Buscar item (ex.: arroz, caderno)" data-search="ret" value="'+esc(R.q)+'" aria-label="Buscar item"></div>'
+   +'<div class="chips">'+cats.map(c=>'<button class="chip '+(R.cat===c[0]?'on':'')+'" data-act="cat" data-c="'+c[0]+'" type="button">'+c[1]+'</button>').join('')+'</div><div class="lista" id="res-ret">'+listaRetirar()+'</div>';
+}
+function addCart(k){
+  const R=G.ui.ret,[s,i]=k.split('|'),ex=R.cart.find(c=>c.k===k);
+  if(ex)return toast('Este item já está na lista.');
+  R.cart.push({k,sala_id:s,item_id:i,qtd:nItem(i).unidade==='kg'?0.5:1});render();
+}
+function passoCart(ix,d){
+  const c=G.ui.ret.cart[ix],e=S.est.find(x=>x.sala_id===c.sala_id&&x.item_id===c.item_id)||{saldo:0},st=nItem(c.item_id).unidade==='kg'?0.5:1;
+  c.qtd=Math.min(Number(e.saldo),Math.max(st,Math.round((c.qtd+d*st)*1000)/1000));render();
+}
+async function confirmarRet(u){
+  const R=G.ui.ret;R.erro='';
+  if(!R.cart.length){R.erro='Escolha ao menos um item.';return render()}
+  const sf=semFunc(u,R.tipo);
+  if(!sf&&!R.func){R.erro='Selecione o funcionário.';return render()}
+  if(['perda','avaria','vencimento'].includes(R.tipo)&&R.obs.trim().length<3){R.erro='Explique o que aconteceu no campo de observação.';return render()}
+  if(!R.data||R.data>D(0)||R.data<D(-7)){R.erro='A data deve estar nos últimos 7 dias.';return render()}
+  for(const c of R.cart){const e=S.est.find(x=>x.sala_id===c.sala_id&&x.item_id===c.item_id)||{saldo:0};
+    if(!(c.qtd>0)){R.erro='Informe a quantidade de '+nItem(c.item_id).nome+'.';return render()}
+    if(c.qtd>Number(e.saldo)+1e-9){R.erro='Saldo insuficiente de '+nItem(c.item_id).nome+' (disponível: '+fmt(e.saldo)+').';return render()}}
+  const rows=R.cart.map(c=>({tipo:R.tipo,sala_id:c.sala_id,item_id:c.item_id,quantidade:c.qtd,data_fato:R.data,funcionario_id:sf?null:R.func,motivo:R.obs.trim()||null}));
+  try{
+    await q(sb.from('movimentacoes').insert(rows));
+    const lin=R.cart.map(c=>fmt(c.qtd)+' '+nItem(c.item_id).unidade+' · '+nItem(c.item_id).nome);
+    const fn=sf?'':nFunc(R.func);
+    G.ui.ret=Object.assign(novoUi().ret,{tipo:R.tipo,func:R.func});
+    await Promise.all([loadEstoque(S.escola.id),loadRecentes(S.escola.id)]);
+    abrirM({kind:'ok',titulo:TIPOS[R.tipo]+' registrada',linhas:lin,func:fn});
+    contarAvisos().then(()=>render());
+  }catch(e){R.erro=msgErro(e);render()}
+  render();
+}
+function folhaDevolver(id){
+  const m=devolviveis().find(x=>x.id===id);if(!m)return;
+  abrirM({kind:'devolver',id,m,qtd:String(m.resta).replace('.',','),erro:''});
+}
+async function confirmarDevolucao(){
+  const M=G.M,m=M.m,qd=num(M.qtd);
+  if(!(qd>0)||qd>m.resta+1e-9)return erroM('Informe uma quantidade maior que zero e de até '+fmt(m.resta)+'.');
+  try{
+    await q(sb.from('movimentacoes').insert({tipo:'devolucao',sala_id:m.sala_id,item_id:m.item_id,quantidade:qd,origem_id:m.id,data_fato:D(0)}));
+    await Promise.all([loadEstoque(S.escola.id),loadRecentes(S.escola.id)]);
+    okM('Devolução registrada',[fmt(qd)+' '+nItem(m.item_id).unidade+' · '+nItem(m.item_id).nome]);render();
+  }catch(e){erroM(msgErro(e))}
+}
+/* ---------- janelas (registro) ---------- */
+const MV={};
+function vModal(){const M=G.M;if(!M||!MV[M.kind])return '';return MV[M.kind](M)}
+MV.ok=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><div style="margin:12px 0">'+M.linhas.map(l=>'<div class="kv"><span>'+esc(l)+'</span></div>').join('')+(M.func?'<div class="kv"><span class="muted">Funcionário</span><b>'+esc(M.func)+'</b></div>':'')+'</div><div class="acts"><button class="btn" data-act="fechar" type="button">Pronto</button></div>');
+MV.devolver=M=>bloco('Devolver material','<p class="muted small" style="margin-top:-6px">'+esc(nItem(M.m.item_id).nome)+' · retirado por '+esc(nFunc(M.m.funcionario_id))+' em '+br(M.m.data_fato)+'</p>'
+  +campo('dv-q','Quantidade devolvida ('+esc(nItem(M.m.item_id).unidade)+')',inp('dv-q','M.qtd',M.qtd,'inputmode="decimal"')+'<span class="small muted">Pode devolver até '+fmt(M.m.resta)+'.</span>')+erroHtml(M)+botoesM('okDevolver','Confirmar devolução'));
+MV.texto=M=>bloco(esc(M.titulo),(M.aviso?'<p class="muted small" style="margin-top:-6px">'+esc(M.aviso)+'</p>':'')+M.campos.map(c=>campo('tx-'+c.k,c.l,c.sel?sel('tx-'+c.k,'M.v.'+c.k,c.sel,M.v[c.k]):inp('tx-'+c.k,'M.v.'+c.k,M.v[c.k],c.extra))).join('')+erroHtml(M)+botoesM('okTexto','Salvar'));
+
+/* ---------- Receber ---------- */
+const salasDe=eid=>S.salas.filter(s=>s.escola_id===eid&&s.ativa);
+function vReceber(u){
+  if(G.ui.rec.id)return vReceberDet(u);
+  const H=S.remessas.filter(r=>r.situacao!=='pendente').slice(0,8);
+  return '<h2>Receber material</h2><div class="muted">Remessas enviadas pela Secretaria de Educação.</div><div class="lista" style="margin-top:14px">'
+   +(S.pend.length?S.pend.map(r=>{const d=Math.round((new Date(hojeISO())-new Date(String(r.criada_em).slice(0,10)))/864e5);
+     return '<button class="tile" data-act="abrirRem" data-id="'+r.id+'" type="button"><div>'+ic('truck')+'</div><div><div class="nm">Remessa nº '+r.numero+'</div><div class="sd">'+br(r.data_remessa)+' · '+esc(RECURSOS[r.recurso]||r.recurso)+' · '+esc(r.local_compra)+(d>=1?' · <b style="color:var(--erro)">aguardando há '+d+' dia(s)</b>':'')+'</div></div><div class="qt">'+ic('chev')+'</div></button>'}).join(''):'<div class="empty">Nenhuma remessa pendente.</div>')+'</div>'
+   +'<button class="btn sec big" style="margin-top:14px" data-act="semRemessa" type="button">'+ic('plus')+' Lançar entrada sem remessa</button>'
+   +(H.length?'<h3 class="sec-h">Recebidas recentemente</h3>'+H.map(r=>'<div class="aviso i"><div class="grow"><b>Remessa nº '+r.numero+(r.origem==='sem_remessa'?' (sem remessa prévia)':'')+'</b><span class="small muted">'+br(r.data_remessa)+' · '+esc(r.local_compra)+'</span></div><span class="pill '+SITR[r.situacao][1]+'">'+SITR[r.situacao][0]+'</span></div>').join(''):'');
+}
+async function abrirRem(id){
+  const ri=await q(sb.from('remessa_itens').select('id,item_id,qtd_enviada,qtd_enviada_original').eq('remessa_id',id));
+  const sl=salasDe(S.escola.id),vals={};
+  ri.forEach(x=>{vals[x.id]={qtd:'',sala:sl.length===1?sl[0].id:'',rec:false,motivo:''}});
+  G.ui.rec={id,itens:ri,vals,data:D(0),acomp:'',nota:null,erro:''};G.reset=true;render();
+}
+const pillRec=x=>{const v=(G.ui.rec.vals[x.id]||{}),n=num(v.qtd);
+  return v.rec?'<span class="pill zero">Recusado</span>':(v.qtd===''||isNaN(n))?'<span class="pill">Conferir</span>':n!==Number(x.qtd_enviada)?'<span class="pill zero">Diferença</span>':'<span class="pill ok">Confere</span>'};
+function vReceberDet(u){
+  const R=G.ui.rec,r=S.remessas.find(x=>x.id===R.id)||{numero:'',data_remessa:''},sl=salasDe(S.escola.id);
+  const mix=R.itens.some(x=>nItem(x.item_id).categoria==='alimentacao')&&R.itens.some(x=>nItem(x.item_id).categoria!=='alimentacao');
+  return '<button class="btn ghost" data-act="voltarRem" type="button">'+ic('back','sm')+' Voltar</button><h2>Remessa nº '+r.numero+'</h2><div class="muted">'+br(r.data_remessa)+' · '+esc(r.local_compra||'')+'. Confira cada item e informe o que chegou. Não há recebimento parcial.</div>'
+  +'<div class="bar noprint" style="margin-top:12px"><button class="btn sec sm" data-act="tudoConfere" type="button">'+ic('check','sm')+' Tudo confere</button></div><div class="lista">'
+  +R.itens.map(x=>{const it=nItem(x.item_id),v=R.vals[x.id];
+    return '<div class="card pad"><div style="display:flex;gap:10px;justify-content:space-between"><div><b>'+esc(it.nome)+'</b><div class="small muted">Enviado: '+fmt(x.qtd_enviada)+' '+esc(it.unidade)+(Number(x.qtd_enviada)!==Number(x.qtd_enviada_original)?' (original: '+fmt(x.qtd_enviada_original)+')':'')+'</div></div><span id="pl-'+x.id+'">'+pillRec(x)+'</span></div>'
+    +(v.rec?'':'<div style="display:flex;gap:10px;margin-top:10px"><div class="field" style="flex:1;margin:0"><label for="rq-'+x.id+'">Chegou</label><input class="in" id="rq-'+x.id+'" inputmode="decimal" data-bind="ui.rec.vals.'+x.id+'.qtd" data-pill="'+x.id+'" value="'+esc(v.qtd)+'"></div>'
+      +'<div class="field" style="flex:1.4;margin:0"><label for="rs-'+x.id+'">Guardar em</label>'+sel('rs-'+x.id,'ui.rec.vals.'+x.id+'.sala',[['','Selecione a sala']].concat(sl.map(s=>[s.id,s.nome])),v.sala)+'</div></div>')
+    +'<label style="display:flex;gap:8px;align-items:center;margin:12px 0 0;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" data-bind="ui.rec.vals.'+x.id+'.rec" data-chk="1" data-re="1" '+(v.rec?'checked':'')+'> Recusar este item (não aceito)</label>'
+    +(v.rec?campo('rm-'+x.id,'Motivo da recusa',inp('rm-'+x.id,'ui.rec.vals.'+x.id+'.motivo',v.motivo)):'')+'</div>'}).join('')+'</div>'
+  +'<div class="card pad" style="margin-top:12px">'+campo('rc-dt','Data do recebimento','<input class="in" id="rc-dt" type="date" min="'+D(-7)+'" max="'+D(0)+'" data-bind="ui.rec.data" value="'+R.data+'">')
+  +(mix?campo('rc-ac','Quem acompanhou a conferência (obrigatório: alimentação e outros materiais)',inp('rc-ac','ui.rec.acomp',R.acomp)):'')
+  +'<div class="field" style="margin:0"><label>Nota fiscal (foto ou PDF, opcional agora)</label><label class="btn sec" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:16px">'+ic('attach')+' <span id="nf-nome">'+(R.nota?esc(R.nota.name):'Anexar arquivo')+'</span><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-nota style="display:none"></label></div></div>'
+  +(R.erro?'<div class="err" role="alert">'+esc(R.erro)+'</div>':'')
+  +'<div class="sticky"><button class="btn big" data-act="confirmarRec" type="button">'+ic('check')+' Confirmar recebimento</button></div>';
+}
+function tudoConfere(){const R=G.ui.rec;R.itens.forEach(x=>{if(!R.vals[x.id].rec)R.vals[x.id].qtd=String(x.qtd_enviada).replace('.',',')});render()}
+async function enviarNota(remessaId,file){
+  if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type))throw new Error('Formato não aceito. Use foto JPG, PNG ou WEBP, ou arquivo PDF.');
+  if(file.size>10485760)throw new Error('O arquivo passa de 10 MB.');
+  const path=remessaId+'/'+Date.now()+'-'+file.name.replace(/[^A-Za-z0-9._-]/g,'_').slice(-80);
+  const up=await sb.storage.from('notas-fiscais').upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error)throw up.error;
+  await q(sb.rpc('anexar_nota',{p_remessa_id:remessaId,p_path:path}));
+}
+async function confirmarRec(u){
+  const R=G.ui.rec;R.erro='';
+  if(!R.data||R.data>D(0)||R.data<D(-7)){R.erro='A data deve estar nos últimos 7 dias.';return render()}
+  const itens=[];
+  for(const x of R.itens){const v=R.vals[x.id],nm=nItem(x.item_id).nome;
+    if(v.rec){if(!v.motivo.trim()){R.erro='Informe o motivo da recusa de '+nm+'.';return render()}itens.push({remessa_item_id:x.id,recusado:true,motivo:v.motivo.trim()});continue}
+    const n=num(v.qtd);if(isNaN(n)||n<0){R.erro='Informe a quantidade recebida de '+nm+' (use 0 se não chegou).';return render()}
+    if(n>0&&!v.sala){R.erro='Escolha a sala onde '+nm+' será guardado.';return render()}
+    itens.push({remessa_item_id:x.id,qtd_recebida:n,sala_id:v.sala||null,recusado:false,motivo:null})}
+  try{
+    const r=await q(sb.rpc('confirmar_recebimento',{p_remessa_id:R.id,p_itens:itens,p_acompanhante:R.acomp.trim()||null,p_data_fato:R.data}));
+    let aviso='';
+    if(R.nota){try{await enviarNota(R.id,R.nota)}catch(e){aviso='A nota fiscal não foi anexada: '+msgErro(e)}}
+    G.ui.rec={id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''};
+    await loadRemessasEscola(S.escola.id);
+    okM('Recebimento registrado',[(SITR[r.situacao]||[r.situacao])[0]].concat(aviso?[aviso]:[]));contarAvisos().then(()=>render());
+  }catch(e){R.erro=msgErro(e)}
+  render();
+}
+/* ---------- entrada sem remessa ---------- */
+const linhaIt=()=>({item:'',qtd:'',sala:''});
+function abrirSemRem(){abrirM({kind:'semrem',recurso:'recurso_proprio',outro:'',local:'',dataRem:D(0),entregue:'',acomp:'',dataFato:D(0),itens:[linhaIt()],erro:''})}
+MV.semrem=M=>{const sl=salasDe(S.escola.id),its=S.itens.filter(i=>i.ativo);
+  return bloco('Entrada sem remessa','<p class="muted small" style="margin-top:-6px">Material que chegou sem remessa prévia (compra da escola, doação). Soma ao estoque agora e a Secretaria valida depois.</p>'
+  +campo('sr-rc','Recurso',sel('sr-rc','M.recurso',Object.entries(RECURSOS),M.recurso,'data-re="1"'))
+  +(M.recurso==='outro'?campo('sr-ro','Qual recurso?',inp('sr-ro','M.outro',M.outro)):'')
+  +campo('sr-lc','Local da compra ou origem',inp('sr-lc','M.local',M.local,'placeholder="Ex.: Mercado do Zé, doação da comunidade"'))
+  +campo('sr-en','Entregue por',inp('sr-en','M.entregue',M.entregue))
+  +'<div style="display:flex;gap:10px"><div style="flex:1">'+campo('sr-dr','Data da compra/remessa','<input class="in" id="sr-dr" type="date" max="'+D(0)+'" data-bind="M.dataRem" value="'+M.dataRem+'">')+'</div><div style="flex:1">'+campo('sr-df','Data da entrada','<input class="in" id="sr-df" type="date" min="'+D(-7)+'" max="'+D(0)+'" data-bind="M.dataFato" value="'+M.dataFato+'">')+'</div></div>'
+  +'<label>Itens</label>'+M.itens.map((x,i)=>'<div class="card pad" style="margin-bottom:8px">'+sel('si-'+i,'M.itens.'+i+'.item',[['','Item']].concat(its.map(t=>[t.id,t.nome+' ('+t.unidade+')'])),x.item)+'<div class="linha-it"><input class="in" style="width:110px" inputmode="decimal" placeholder="Qtd." data-bind="M.itens.'+i+'.qtd" value="'+esc(x.qtd)+'" aria-label="Quantidade">'+sel('ss-'+i,'M.itens.'+i+'.sala',[['','Sala']].concat(sl.map(s=>[s.id,s.nome])),x.sala)+(M.itens.length>1?'<button class="rm" data-act="rmLinhaM" data-x="'+i+'" type="button" aria-label="Remover">'+ic('x')+'</button>':'')+'</div></div>').join('')
+  +'<button class="btn sec sm" data-act="addLinhaM" type="button">'+ic('plus','sm')+' Adicionar item</button>'
+  +'<div style="margin-top:12px">'+campo('sr-ac','Quem acompanhou a conferência (obrigatório se misturar alimentação e outros materiais)',inp('sr-ac','M.acomp',M.acomp))+'</div>'+erroHtml(M)+botoesM('okSemRem','Registrar entrada'))};
+async function okSemRem(){
+  const M=G.M;
+  if(!M.local.trim()||!M.entregue.trim())return erroM('Informe o local da compra e quem entregou.');
+  if(M.recurso==='outro'&&!M.outro.trim())return erroM('Informe qual é o recurso.');
+  const its=[];
+  for(const x of M.itens){const n=num(x.qtd);if(!x.item||!(n>0)||!x.sala)return erroM('Cada linha precisa de item, quantidade maior que zero e sala.');its.push({item_id:x.item,quantidade:n,sala_id:x.sala})}
+  try{
+    const r=await q(sb.rpc('lancar_entrada_sem_remessa',{p_escola_id:S.escola.id,p_recurso:M.recurso,p_recurso_outro:M.recurso==='outro'?M.outro.trim():null,p_local_compra:M.local.trim(),p_data_remessa:M.dataRem,p_entregue_por:M.entregue.trim(),p_itens:its,p_acompanhante:M.acomp.trim()||null,p_data_fato:M.dataFato}));
+    await Promise.all([loadRemessasEscola(S.escola.id),loadEstoque(S.escola.id)]);
+    okM('Entrada registrada',['Nº '+r.numero+' · aguardando validação da Secretaria']);render();
+  }catch(e){erroM(msgErro(e))}
+}
+/* ---------- Estoque (celular) ---------- */
+const sitEst=e=>Number(e.saldo)<=0?['zero','Zerado']:e.estoque_baixo?['baixo','Baixo']:['ok','Normal'];
+function vEstoqueM(u){
+  const E=G.ui.est,nB=S.estItem.filter(e=>sitEst(e)[0]!=='ok').length;
+  const cats=[['todos','Todos']].concat(Object.entries(CATS).filter(c=>S.estItem.some(e=>e.categoria===c[0])));
+  return '<h2>Estoque</h2><div class="muted">'+esc(semTeste((S.escola||{}).nome))+'</div>'
+  +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar item" data-search="est" value="'+esc(E.q)+'" aria-label="Buscar item"></div>'
+  +'<div class="chips">'+cats.map(c=>'<button class="chip '+(E.cat===c[0]?'on':'')+'" data-act="ecat" data-c="'+c[0]+'" type="button">'+c[1]+'</button>').join('')+'<button class="chip '+(E.baixo?'on':'')+'" data-act="ebaixo" type="button">Só baixo ou zerado ('+nB+')</button></div>'
+  +'<div class="lista" id="res-est">'+listaEst(u)+'</div>';
+}
+function listaEst(u){
+  const E=G.ui.est;let L=S.estItem.filter(e=>(E.cat==='todos'||e.categoria===E.cat)&&(!E.baixo||sitEst(e)[0]!=='ok')&&(!E.q||norm(e.item).includes(norm(E.q))));
+  L=L.slice().sort((a,b)=>(sitEst(a)[0]==='ok')-(sitEst(b)[0]==='ok')||a.item.localeCompare(b.item,'pt'));
+  if(!L.length)return '<div class="empty">Nenhum item encontrado.</div>';
+  return L.map(e=>{const s=sitEst(e),sa=S.est.filter(x=>x.item_id===e.item_id&&Number(x.saldo)>0),ab=E.exp[e.item_id];
+    return '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>'+esc(e.item)+'</b><div class="small muted">Aviso em '+fmt(e.limite||0)+' '+esc(e.unidade)+' ('+fmt(e.percentual_alerta)+'% de '+fmt(e.referencia||0)+')</div></div><div style="text-align:right"><b style="font-size:20px">'+fmt(e.saldo)+'</b> <span class="small muted">'+esc(e.unidade)+'</span><br><span class="pill '+s[0]+'">'+s[1]+'</span></div></div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost sm" data-act="expEst" data-i="'+e.item_id+'" type="button">'+(ab?'Ocultar salas':'Ver por sala')+'</button>'+(podeGerir(u)?'<button class="btn ghost sm" data-act="limite" data-i="'+e.item_id+'" type="button">'+ic('sliders','sm')+' Ajustar limite</button>':'')+'</div>'
+    +(ab?'<div style="margin-top:6px">'+(sa.length?sa.map(x=>'<div class="kv"><span>'+esc(x.sala)+'</span><b>'+fmt(x.saldo)+'</b></div>').join(''):'<div class="small muted">Sem saldo em nenhuma sala.</div>')+'</div>':'')+'</div>'}).join('');
+}
+function abrirLimite(i){
+  const e=S.estItem.find(x=>x.item_id===i);if(!e)return;
+  abrirM({kind:'limite',i,nome:e.item,un:e.unidade,pct:String(e.percentual_alerta).replace('.',','),ref:e.referencia==null?'':String(e.referencia).replace('.',','),erro:''});
+}
+MV.limite=M=>bloco('Limite de estoque baixo','<p class="muted small" style="margin-top:-6px">'+esc(M.nome)+'. O aviso aparece quando o saldo chegar a esta porcentagem da quantidade de referência.</p>'
+  +campo('lm-p','Porcentagem do aviso (1 a 100)',inp('lm-p','M.pct',M.pct,'inputmode="decimal"'))
+  +campo('lm-r','Quantidade de referência ('+esc(M.un)+')',inp('lm-r','M.ref',M.ref,'inputmode="decimal" placeholder="Em branco: maior saldo desde o último inventário"'))+erroHtml(M)+botoesM('okLimite','Salvar'));
+async function okLimite(){
+  const M=G.M,p=num(M.pct),r=M.ref.trim()===''?null:num(M.ref);
+  if(!(p>=1&&p<=100))return erroM('A porcentagem deve estar entre 1 e 100.');
+  if(r!==null&&!(r>=0))return erroM('Quantidade de referência inválida.');
+  try{
+    const ex=await q(sb.from('limites_estoque').select('id').eq('escola_id',S.escola.id).eq('item_id',M.i).maybeSingle());
+    if(ex)await q(sb.from('limites_estoque').update({referencia:r,percentual_alerta:p,atualizado_em:new Date().toISOString()}).eq('id',ex.id));
+    else await q(sb.from('limites_estoque').insert({escola_id:S.escola.id,item_id:M.i,referencia:r,percentual_alerta:p}));
+    await loadEstoque(S.escola.id);fecharM();toast('Limite salvo.');render();
+  }catch(e){erroM(msgErro(e))}
+}
+/* ---------- Avisos ---------- */
+const TAV={estoque_baixo:['alert','a'],remessa_pendente:['truck','r'],diferenca_recebimento:['clip','i'],entrada_sem_remessa:['receber','i']};
+function cartaoAviso(a){const t=TAV[a.tipo]||['bell','a'];
+  return '<div class="aviso '+(a.lido?'i':t[1])+'" style="'+(a.lido?'opacity:.65':'')+'">'+ic(t[0])+'<div class="grow"><b>'+esc(a.mensagem)+'</b><span class="small muted">'+dh(a.criado_em)+(a.escola_id&&ehDesk(me())?' · '+esc(semTeste(nEscola(a.escola_id))):'')+'</span></div>'+(a.lido?'':'<button class="btn sec sm" data-act="lerAviso" data-id="'+a.id+'" type="button">Marcar como lido</button>')+'</div>'}
+function vAvisosM(u){
+  const L=S.avisos.filter(a=>G.ui.avLidos||!a.lido);
+  return '<h2>Avisos</h2><div class="muted" style="margin-bottom:12px">O que precisa da sua atenção.</div><div class="chips"><button class="chip '+(G.ui.avLidos?'on':'')+'" data-act="avLidos" type="button">Mostrar também os lidos</button></div>'
+  +(L.length?L.map(cartaoAviso).join(''):'<div class="empty">Nenhum aviso no momento.</div>');
+}
+async function lerAviso(id){try{await q(sb.from('avisos').update({lido:true}).eq('id',id));await loadAvisos();await contarAvisos();render()}catch(e){toast(msgErro(e),true)}}
+/* ---------- Mais ---------- */
+function vMais(u){
+  const sub=G.ui.sub;
+  if(sub==='hist')return vHistM(u);if(sub==='inv')return vInv(u);if(sub==='cad')return vCadastros(S.escola.id,'sub');if(sub==='copia')return vCopiaEscola(u);
+  const mi=(k,i,t,d)=>'<button class="menu-i" data-act="sub" data-s="'+k+'" type="button">'+ic(i)+'<span>'+t+'<br><span class="small muted" style="font-weight:400">'+d+'</span></span>'+ic('chev','chev')+'</button>';
+  return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
+  +mi('hist','hist','Histórico','Tudo que entrou e saiu, com opção de estorno')
+  +(podeGerir(u)?mi('inv','clip','Inventário','Contar o que existe e acertar o estoque')+mi('cad','sliders','Cadastros da escola','Funcionários e salas')+mi('copia','db','Cópia de dados','Baixar uma cópia de segurança da escola'):'')
+  +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
+}
+/* ---------- Histórico ---------- */
+function movLinha(m,pode){
+  const it=nItem(m.item_id),est=(S.estornosMov||new Set()).has(m.id),ent=m.sinal>0;
+  return '<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(it.nome)+'</b><b style="color:'+(ent?'var(--ok)':'var(--erro)')+'">'+(ent?'+':'−')+fmt(m.quantidade)+' '+esc(it.unidade)+'</b></div>'
+  +'<div class="small muted">'+br(m.data_fato)+' · '+TIPOS[m.tipo]+(m.consumo_merenda?' (merenda)':'')+(m.funcionario_id?' · '+esc(nFunc(m.funcionario_id)):'')+' · '+esc(nSala(m.sala_id))+' · por '+esc(nUser(m.registrado_por))+'</div>'
+  +(m.motivo?'<div class="small">'+esc(m.motivo)+'</div>':'')
+  +'<div style="margin-top:6px;display:flex;gap:8px;align-items:center">'+(est?'<span class="pill">Estornada</span>':'')+(m.tipo==='estorno'?'<span class="pill info">Estorno</span>':'')
+  +(pode&&!est&&m.tipo!=='estorno'&&m.tipo!=='ajuste_inventario'?'<button class="btn ghost sm" style="margin-left:auto" data-act="estornar" data-id="'+m.id+'" type="button">'+ic('undo','sm')+' Estornar</button>':'')+'</div></div>';
+}
+function vHistM(u){
+  const H=G.ui.hf,L=S.mov.filter(m=>!H.q||norm(nItem(m.item_id).nome).includes(norm(H.q)));
+  const fs=S.funcs.filter(f=>f.escola_id===S.escola.id);
+  return '<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button><h2>Histórico</h2><div class="muted" style="margin-bottom:12px">Nada é apagado: erros são corrigidos por estorno.</div>'
+  +'<div class="card pad" style="margin-bottom:12px">'
+  +(u.perfil!=='merendeira'?campo('h-fn','Funcionário',sel('h-fn','ui.hf.func',[['todos','Todos'],['__none','Sem funcionário (merenda, perdas)']].concat(fs.map(f=>[f.id,f.nome])),H.func)):'')
+  +campo('h-tp','Tipo',sel('h-tp','ui.hf.tipo',[['todos','Todos os tipos']].concat(Object.entries(TIPOS)),H.tipo))
+  +'<div style="display:flex;gap:10px"><div style="flex:1">'+campo('h-de','De','<input class="in" id="h-de" type="date" data-bind="ui.hf.de" value="'+H.de+'">')+'</div><div style="flex:1">'+campo('h-ate','Até','<input class="in" id="h-ate" type="date" data-bind="ui.hf.ate" value="'+H.ate+'">')+'</div></div>'
+  +campo('h-q','Buscar item','<input class="in" id="h-q" type="search" data-search="hq" value="'+esc(H.q)+'">')
+  +'<button class="btn sm" data-act="aplicaHist" type="button">Aplicar filtros</button></div>'
+  +'<div class="small muted" style="margin:6px 0 10px">'+L.length+' registro(s) (até 200 mais recentes)</div><div id="res-hist">'+(L.length?L.map(m=>movLinha(m,podeGerir(u))).join(''):'<div class="empty">Nenhuma movimentação com esses filtros.</div>')+'</div>';
+}
+MV.estorno=M=>bloco('Estornar lançamento','<p class="muted small" style="margin-top:-6px">O lançamento original continua no histórico e um estorno é registrado com o seu nome.</p>'+campo('es-m','Motivo',inp('es-m','M.motivo',M.motivo))+erroHtml(M)+botoesM('okEstorno','Estornar','warn'));
+async function okEstorno(){
+  const M=G.M;if(M.motivo.trim().length<3)return erroM('Informe o motivo do estorno.');
+  try{await q(sb.rpc('estornar_movimentacao',{p_mov_id:M.id,p_motivo:M.motivo.trim()}));fecharM();toast('Lançamento estornado.');await recarregarAtual();render()}
+  catch(e){erroM(msgErro(e))}
+}
+async function recarregarAtual(){
+  const u=me();
+  try{if(ehDesk(u)){if(G.ui.tab==='mov')await loadMov(G.ui.fil.escola,G.ui.fil);else if(G.ui.tab==='painel')await loadPainel(u)}
+  else{await loadMov(S.escola.id,G.ui.hf);await loadEstoque(S.escola.id)}}catch(e){toast(msgErro(e),true)}
+}
+/* ---------- Inventário ---------- */
+async function abrirInv(){
+  const inv=await q(sb.from('inventarios').select('id,primeiro').eq('escola_id',S.escola.id).eq('situacao','em_andamento').maybeSingle());
+  G.ui.inv={id:inv?inv.id:null,primeiro:inv?inv.primeiro:false,linhas:[]};
+  if(inv)G.ui.inv.linhas=await lerTudo((a,b)=>sb.from('inventario_itens').select('id,sala_id,item_id,qtd_sistema,qtd_contada,justificativa').eq('inventario_id',inv.id).order('id').range(a,b));
+}
+function vInv(u){
+  const I=G.ui.inv,volta='<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>';
+  if(!I.id)return volta+'<h2>Inventário</h2><p class="muted">Conte o que existe na escola. O sistema compara com o estoque e, ao concluir, acerta as diferenças. Os ajustes ficam registrados no histórico.</p><button class="btn big" data-act="iniInv" type="button">Iniciar inventário</button>';
+  const L=I.linhas.slice().sort((a,b)=>nItem(a.item_id).nome.localeCompare(nItem(b.item_id).nome,'pt'));
+  return volta+'<h2>Inventário em andamento</h2><div class="muted" style="margin-bottom:10px">Preencha a contagem de todos os itens'+(I.primeiro?' (primeiro inventário: o saldo contado vira o saldo inicial)':'. Itens com diferença exigem justificativa')+'.</div>'
+  +L.map(x=>{const it=nItem(x.item_id),c=x.qtd_contada,dif=c!=null&&Number(c)!==Number(x.qtd_sistema);
+    return '<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(it.nome)+'</b>'+(dif?'<span class="pill baixo" id="df-'+x.id+'">Diferença '+fmt(Number(c)-Number(x.qtd_sistema))+'</span>':'<span id="df-'+x.id+'"></span>')+'</div><div class="small muted">'+esc(nSala(x.sala_id))+' · no sistema: '+fmt(x.qtd_sistema)+' '+esc(it.unidade)+'</div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px"><input class="in" style="width:120px" inputmode="decimal" placeholder="Contado" data-inv="'+x.id+'" data-f="qtd_contada" value="'+(c==null?'':esc(String(c).replace('.',',')))+'" aria-label="Quantidade contada"><input class="in" placeholder="Justificativa (se houver diferença)" data-inv="'+x.id+'" data-f="justificativa" value="'+esc(x.justificativa||'')+'" aria-label="Justificativa"></div></div>'}).join('')
+  +(I.erro?'<div class="err" role="alert">'+esc(I.erro)+'</div>':'')+'<div class="sticky"><button class="btn big" data-act="fimInv" type="button">'+ic('check')+' Concluir inventário</button></div>';
+}
+async function salvarInv(id,campo_,val){
+  const x=G.ui.inv.linhas.find(l=>l.id===id);if(!x)return;
+  let v=val;if(campo_==='qtd_contada'){v=val.trim()===''?null:num(val);if(v!==null&&!(v>=0)){toast('Quantidade inválida.',true);return}}else v=val.trim()||null;
+  try{await q(sb.from('inventario_itens').update({[campo_]:v}).eq('id',id));x[campo_]=v;const d=$('#df-'+id);if(d&&campo_==='qtd_contada'){d.innerHTML=v!==null&&v!==Number(x.qtd_sistema)?'<span class="pill baixo">Diferença '+fmt(v-Number(x.qtd_sistema))+'</span>':''}}
+  catch(e){toast(msgErro(e),true)}
+}
+/* ---------- Cadastros (escola) ---------- */
+function vCadastros(eid,modo){
+  const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
+  const volta=modo==='sub'?'<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>':'';
+  return volta+(modo==='sub'?'<h2>Cadastros da escola</h2>':'')
+  +'<h3 class="sec-h">Funcionários (quem retira material)</h3>'+(F.length?F.map(f=>'<div class="tile" style="cursor:default;opacity:'+(f.ativo?1:.55)+'"><div><div class="nm">'+esc(f.nome)+'</div><div class="sd">'+esc(f.funcao)+'</div></div><div class="qt"><button class="btn sec sm" data-act="togFunc" data-id="'+f.id+'" type="button">'+(f.ativo?'Desativar':'Reativar')+'</button></div></div>').join(''):'<div class="empty">Nenhum funcionário cadastrado.</div>')
+  +'<button class="btn sec" style="margin-top:8px" data-act="novoFunc" data-e="'+eid+'" type="button">'+ic('plus')+' Novo funcionário</button>'
+  +'<h3 class="sec-h">Salas e locais de guarda</h3>'+(SA.length?SA.map(s=>'<div class="tile" style="cursor:default;opacity:'+(s.ativa?1:.55)+'"><div class="nm">'+esc(s.nome)+'</div><div class="qt"><button class="btn sec sm" data-act="togSala" data-id="'+s.id+'" type="button">'+(s.ativa?'Desativar':'Reativar')+'</button></div></div>').join(''):'<div class="empty">Nenhuma sala cadastrada.</div>')
+  +'<button class="btn sec" style="margin-top:8px" data-act="novaSala" data-e="'+eid+'" type="button">'+ic('plus')+' Nova sala</button>'
+  +'<p class="small muted" style="margin-top:14px">Funcionários e salas desativados deixam de aparecer nas telas de lançamento, mas o histórico continua.</p>';
+}
+function abrirTexto(acao,titulo,campos,eid){const v={};campos.forEach(c=>v[c.k]=c.def||'');abrirM({kind:'texto',acao,titulo,campos,v,eid,erro:''})}
+async function okTexto(){
+  const M=G.M,v=M.v;
+  for(const c of M.campos){if(!String(v[c.k]||'').trim())return erroM('Preencha: '+c.l.toLowerCase()+'.')}
+  try{
+    if(M.acao==='func')await q(sb.from('funcionarios').insert({escola_id:M.eid,nome:v.nome.trim(),funcao:v.funcao.trim()}));
+    else if(M.acao==='sala')await q(sb.from('salas').insert({escola_id:M.eid,nome:v.nome.trim()}));
+    else if(M.acao==='escola')await q(sb.from('escolas').insert({nome:v.nome.trim(),localidade:v.localidade}));
+    else if(M.acao==='item')await q(sb.from('itens').insert({nome:v.nome.trim(),unidade:v.unidade.trim(),categoria:v.categoria}));
+    await carregarBase();fecharM();toast('Salvo.');render();
+  }catch(e){erroM(msgErro(e))}
+}
+async function alternar(tabela,id,campoAtivo){
+  const L=tabela==='funcionarios'?S.funcs:tabela==='salas'?S.salas:tabela==='escolas'?S.escolas:S.itens,x=L.find(y=>y.id===id);if(!x)return;
+  try{await q(sb.from(tabela).update({[campoAtivo]:!x[campoAtivo]}).eq('id',id));await carregarBase();render()}catch(e){toast(msgErro(e),true)}
+}
+/* ---------- Cópia de dados ---------- */
+async function loadCopia(){const r=await sb.rpc('dias_sem_copia');S.diasCopia=r.error?null:r.data}
+function vCopiaCorpo(){
+  const d=S.diasCopia;
+  return '<div class="card pad" style="max-width:640px"><div class="kv"><span>Última cópia baixada</span><b>'+(d==null?'nunca baixada':d===0?'hoje':'há '+d+' dia(s)')+'</b></div>'
+  +((d==null||d>7)?'<div class="aviso" style="margin:12px 0 0">'+ic('alert')+'<div><b>Cópia atrasada</b><span class="small muted">Recomenda-se baixar uma cópia ao menos uma vez por semana.</span></div></div>':'')
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-act="copiaJson" type="button">'+ic('download')+' Baixar cópia completa</button></div>'
+  +'<p class="small muted" style="margin-top:12px">O arquivo guarda todos os dados que o seu perfil enxerga. Guarde-o fora da internet (pen drive ou computador da escola).</p></div>';
+}
+function vCopiaEscola(u){return '<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button><h2>Cópia de dados</h2><p class="lead">Cópia de segurança dos dados da escola.</p>'+vCopiaCorpo()}
+async function copiaJson(){
+  try{const d=await q(sb.rpc('exportar_copia_completa'));baixar('cgd-copia-'+hojeISO()+'.json',JSON.stringify(d,null,1),'application/json');await loadCopia();toast('Cópia baixada.');render()}
+  catch(e){toast(msgErro(e),true)}
+}
+/* ---------- Secretaria / Nutricionista (computador) ---------- */
+function navDe(u){
+  const n=[['painel','home','Painel'],['remessas','truck','Remessas'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['itens','box','Itens']];
+  if(u.perfil==='secretaria')n.push(['usuarios','users','Usuários'],['cadastros','school','Escolas e cadastros'],['copia','db','Cópia de dados']);
+  return n;
+}
+function vDesk(u){
+  const nav=navDe(u);if(!nav.some(n=>n[0]===G.ui.tab))G.ui.tab='painel';
+  const side='<aside class="side noprint"><div class="brand"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><div>Caderno de Gestão Digital</div></div>'
+   +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+'</button>').join('')
+   +'<div class="who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div><button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button><p class="foot" style="text-align:left;margin:14px 0 0">Desenvolvido por <b>Stephen Barreto</b></p></div></aside>';
+  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):vPainel(u);
+  return '<div class="d-shell">'+side+'<main class="d-main">'+body+'</main></div>';
+}
+async function loadPainel(u){
+  const [rem,est,av,mv]=await Promise.all([
+    q(sb.from('remessas').select('id,numero,origem,situacao,escola_id,data_remessa,validada_em,local_compra,entregue_por,criada_em').in('situacao',['pendente','recebida','recebida_com_diferenca']).order('criada_em',{ascending:false}).limit(300)),
+    lerTudo((a,b)=>sb.from('v_estoque_item_escola').select('escola_id,escola,item_id,item,unidade,saldo,estoque_baixo').order('item_id').range(a,b)),
+    q(sb.from('avisos').select('id,escola_id,destino,tipo,item_id,remessa_id,mensagem,criado_em,lido,lido_em').eq('lido',false).order('criado_em',{ascending:false}).limit(60)),
+    q(sb.from('movimentacoes').select('data_fato').lt('sinal',0).gte('data_fato',D(-6)).limit(2000))]);
+  S.pRem=rem.filter(r=>r.origem==='remessa'&&r.situacao==='pendente');
+  S.semVal=rem.filter(r=>r.origem==='sem_remessa'&&!r.validada_em);
+  S.baixos=est.filter(e=>e.estoque_baixo||Number(e.saldo)<=0);S.avisos=av;S.mov7=mv;
+  if(u.perfil==='secretaria')await loadCopia();
+}
+function vPainel(u){
+  const dias=[];for(let i=6;i>=0;i--){const d=D(-i);dias.push([d,(S.mov7||[]).filter(m=>m.data_fato===d).length])}
+  const mx=Math.max(1,...dias.map(x=>x[1]));
+  const bars=dias.map((x,i)=>{const h=Math.round(x[1]/mx*90);return '<rect x="'+(18+i*46)+'" y="'+(110-h)+'" width="30" height="'+h+'" rx="4" fill="#1f3a5f"/><text x="'+(33+i*46)+'" y="'+(104-h)+'" text-anchor="middle" font-size="12" fill="#1c2430" font-weight="700">'+x[1]+'</text><text x="'+(33+i*46)+'" y="128" text-anchor="middle" font-size="11" fill="#566173">'+x[0].slice(8)+'/'+x[0].slice(5,7)+'</text>'}).join('');
+  const cop=u.perfil==='secretaria'&&(S.diasCopia==null||S.diasCopia>7);
+  const sv=u.perfil==='secretaria'&&(S.semVal||[]).length?'<h3 class="sec-h">Entradas sem remessa para validar</h3>'+S.semVal.map(r=>'<div class="card pad" style="margin-bottom:8px"><b>Nº '+r.numero+' · '+esc(semTeste(nEscola(r.escola_id)))+'</b><div class="small muted">'+br(r.data_remessa)+' · '+esc(r.local_compra)+' · entregue por '+esc(r.entregue_por)+'</div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm" data-act="abrirRemD" data-id="'+r.id+'" type="button">Ver itens</button><button class="btn sec sm" data-act="validar" data-id="'+r.id+'" type="button">Validar</button></div></div>').join(''):'';
+  return '<h2>Painel</h2><p class="lead">Visão geral de todas as escolas.</p>'
+  +'<div class="grid4"><div class="card stat"><div class="l">Remessas aguardando recebimento</div><div class="v">'+(S.pRem||[]).length+'</div></div><div class="card stat '+((S.baixos||[]).length?'alert':'')+'"><div class="l">Itens com estoque baixo ou zerado</div><div class="v">'+(S.baixos||[]).length+'</div></div><div class="card stat"><div class="l">Entradas sem remessa a validar</div><div class="v">'+(S.semVal||[]).length+'</div></div><div class="card stat"><div class="l">Saídas nos últimos 7 dias</div><div class="v">'+(S.mov7||[]).length+'</div></div></div>'
+  +(cop?'<div class="aviso">'+ic('db')+'<div class="grow"><b>Cópia dos dados atrasada</b><span class="small muted">Baixe uma nova em "Cópia de dados".</span></div><button class="btn sec sm" data-act="aba" data-t="copia" type="button">Ir para cópia</button></div>':'')
+  +'<div class="two"><div><h3 class="sec-h" style="margin-top:0">Precisam de atenção</h3>'+((S.avisos||[]).length?S.avisos.slice(0,10).map(cartaoAviso).join('')+(S.avisos.length>10?'<p class="small muted">E mais '+(S.avisos.length-10)+' avisos.</p>':''):'<div class="empty card">Nenhum aviso.</div>')+'</div>'
+  +'<div><h3 class="sec-h" style="margin-top:0">Saídas por dia</h3><div class="card pad"><svg viewBox="0 0 340 136" width="100%" role="img" aria-label="Saídas por dia nos últimos 7 dias">'+bars+'</svg></div>'+sv+'</div></div>';
+}
+async function validarEntrada(id){try{await q(sb.rpc('validar_entrada_sem_remessa',{p_remessa_id:id}));toast('Entrada validada.');await loadPainel(me());render()}catch(e){toast(msgErro(e),true)}}
+/* ---------- Remessas ---------- */
+async function loadRemessas(){S.remessas=await q(sb.from('remessas').select('id,numero,origem,situacao,escola_id,recurso,recurso_outro,local_compra,data_remessa,entregue_por,observacao,cadastrada_por,criada_em,recebida_em,acompanhante,validada_em,cancelada_motivo,nota_path').order('criada_em',{ascending:false}).limit(200))}
+function vRemessas(u){
+  const f=G.ui.rq,L=S.remessas.filter(r=>!f||norm(nEscola(r.escola_id)+' '+r.numero+' '+r.local_compra).includes(norm(f)));
+  return '<h2>Remessas</h2><p class="lead">Material enviado às escolas e o que foi recebido.</p><div class="bar"><input class="in grow" type="search" placeholder="Buscar por escola, número ou local" data-search="rq" value="'+esc(f)+'" aria-label="Buscar"><button class="btn" data-act="novaRem" type="button">'+ic('plus')+' Nova remessa</button></div>'
+  +'<div class="tw"><table class="tb"><thead><tr><th>Nº</th><th>Escola</th><th>Data</th><th>Recurso</th><th>Local</th><th>Situação</th><th></th></tr></thead><tbody>'
+  +(L.length?L.map(r=>'<tr><td><b>'+r.numero+'</b></td><td>'+esc(semTeste(nEscola(r.escola_id)))+'</td><td>'+br(r.data_remessa)+'</td><td>'+esc(RECURSOS[r.recurso]||r.recurso)+'</td><td>'+esc(r.local_compra)+(r.origem==='sem_remessa'?' <span class="pill info">sem remessa</span>':'')+'</td><td><span class="pill '+SITR[r.situacao][1]+'">'+SITR[r.situacao][0]+'</span></td><td class="num"><button class="btn sec sm" data-act="abrirRemD" data-id="'+r.id+'" type="button">Abrir</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">Nenhuma remessa.</td></tr>')+'</tbody></table></div>';
+}
+async function abrirRemD(id){
+  try{
+    const r=(S.remessas.find(x=>x.id===id))||(await q(sb.from('remessas').select('*').eq('id',id).single()));
+    const it=await q(sb.from('v_entradas_remessa').select('remessa_item_id,item_id,item,unidade,qtd_enviada_original,qtd_enviada,qtd_recebida,situacao_item,motivo').eq('remessa_id',id));
+    const ed=r.origem==='remessa'&&r.situacao==='pendente'&&(me().perfil==='secretaria'||r.cadastrada_por===me().id);
+    abrirM({kind:'remd',r,it,ed,env:{},mot:'',cancelando:false,erro:''});
+  }catch(e){toast(msgErro(e),true)}
+}
+MV.remd=M=>{const r=M.r;
+  return bloco('Remessa nº '+r.numero+' <span class="pill '+SITR[r.situacao][1]+'" style="vertical-align:middle">'+SITR[r.situacao][0]+'</span>',
+  '<div class="muted small" style="margin-bottom:10px">'+esc(nEscola(r.escola_id))+' · '+br(r.data_remessa)+' · '+esc(RECURSOS[r.recurso]||r.recurso)+(r.recurso_outro?' ('+esc(r.recurso_outro)+')':'')+' · '+esc(r.local_compra)+' · entregue por '+esc(r.entregue_por)+(r.acompanhante?' · conferência: '+esc(r.acompanhante):'')+(r.recebida_em?' · recebida em '+dh(r.recebida_em):'')+(r.observacao?'<br>Obs.: '+esc(r.observacao):'')+(r.cancelada_motivo?'<br>Cancelada: '+esc(r.cancelada_motivo):'')+'</div>'
+  +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th class="num">Original</th><th class="num">Enviado</th><th class="num">Recebido</th><th>Situação</th></tr></thead><tbody>'
+  +M.it.map(x=>'<tr><td>'+esc(x.item)+' <span class="small muted">('+esc(x.unidade)+')</span></td><td class="num">'+fmt(x.qtd_enviada_original)+'</td><td class="num">'+(M.ed?'<input class="in" style="width:90px;min-height:36px;padding:4px 8px;text-align:right" inputmode="decimal" data-bind="M.env.'+x.remessa_item_id+'" placeholder="'+fmt(x.qtd_enviada)+'" aria-label="Quantidade enviada">':fmt(x.qtd_enviada))+'</td><td class="num">'+(x.qtd_recebida==null?'—':'<b style="color:'+(Number(x.qtd_recebida)!==Number(x.qtd_enviada)?'var(--erro)':'inherit')+'">'+fmt(x.qtd_recebida)+'</b>')+'</td><td class="small">'+esc(x.situacao_item==='recusado'?'Recusado: '+(x.motivo||''):x.situacao_item)+'</td></tr>').join('')+'</tbody></table></div>'
+  +(M.ed?'<p class="small muted">A quantidade enviada só pode ser corrigida antes do recebimento. A original continua visível.</p>':'')
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+(r.nota_path?'<button class="btn sec sm" data-act="verNota" type="button">'+ic('attach','sm')+' Ver nota fiscal</button>':'')+(r.situacao!=='cancelada'?'<label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px;margin:0">'+ic('attach','sm')+' '+(r.nota_path?'Anexar outra nota':'Anexar nota fiscal')+'<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-notarem style="display:none"></label>':'')+'</div>'
+  +(M.cancelando?campo('rc-mt','Motivo do cancelamento',inp('rc-mt','M.mot',M.mot)):'')+erroHtml(M)
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Fechar</button>'+(M.ed?(M.cancelando?'<button class="btn warn" data-act="okCancelRem" type="button">Confirmar cancelamento</button>':'<button class="btn sec" data-act="cancelRem" type="button">Cancelar remessa</button><button class="btn" data-act="salvarEnv" type="button">Salvar correção</button>'):'')+'</div>')};
+async function salvarEnv(){
+  const M=G.M;let n=0;
+  try{for(const x of M.it){const v=M.env[x.remessa_item_id];if(v==null||String(v).trim()==='')continue;const nv=num(v);if(!(nv>0))throw new Error('Quantidade inválida em '+x.item+'.');if(nv!==Number(x.qtd_enviada)){await q(sb.from('remessa_itens').update({qtd_enviada:nv}).eq('id',x.remessa_item_id));n++}}
+    if(!n)return erroM('Nenhuma quantidade foi alterada.');
+    toast('Correção salva.');await abrirRemD(M.r.id);
+  }catch(e){erroM(msgErro(e))}
+}
+async function okCancelRem(){
+  const M=G.M;if(M.mot.trim().length<3)return erroM('Informe o motivo do cancelamento.');
+  try{await q(sb.from('remessas').update({situacao:'cancelada',cancelada_motivo:M.mot.trim()}).eq('id',M.r.id));await loadRemessas();fecharM();toast('Remessa cancelada.');render()}catch(e){erroM(msgErro(e))}
+}
+async function verNota(){
+  const {data,error}=await sb.storage.from('notas-fiscais').createSignedUrl(G.M.r.nota_path,300);
+  if(error)return toast(msgErro(error),true);window.open(data.signedUrl,'_blank','noopener');
+}
+async function anexarNotaDesk(file){
+  try{await enviarNota(G.M.r.id,file);await loadRemessas();toast('Nota fiscal anexada.');await abrirRemD(G.M.r.id)}catch(e){erroM(msgErro(e))}
+}
+/* nova remessa */
+function abrirNovaRem(){abrirM({kind:'novarem',escola:'',recurso:'PNAE',outro:'',local:'',data:D(0),entregue:'',obs:'',itens:[{item:'',qtd:''}],erro:''})}
+MV.novarem=M=>{const its=S.itens.filter(i=>i.ativo&&(me().perfil!=='nutricionista'||['alimentacao','limpeza'].includes(i.categoria)));
+  return bloco('Nova remessa',campo('nr-e','Escola de destino',sel('nr-e','M.escola',[['','Selecione']].concat(S.escolas.filter(e=>e.ativa).map(e=>[e.id,e.nome])),M.escola))
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:160px">'+campo('nr-rc','Recurso',sel('nr-rc','M.recurso',Object.entries(RECURSOS),M.recurso,'data-re="1"'))+'</div><div style="flex:1;min-width:160px">'+campo('nr-dt','Data da remessa','<input class="in" id="nr-dt" type="date" data-bind="M.data" value="'+M.data+'">')+'</div></div>'
+  +(M.recurso==='outro'?campo('nr-ro','Qual recurso?',inp('nr-ro','M.outro',M.outro)):'')
+  +campo('nr-lc','Local da compra',inp('nr-lc','M.local',M.local))+campo('nr-en','Entregue por',inp('nr-en','M.entregue',M.entregue))+campo('nr-ob','Observação (opcional)',inp('nr-ob','M.obs',M.obs))
+  +'<label>Itens</label>'+M.itens.map((x,i)=>'<div class="linha-it">'+sel('ni-'+i,'M.itens.'+i+'.item',[['','Item']].concat(its.map(t=>[t.id,t.nome+' ('+t.unidade+')'])),x.item)+'<input class="in" style="width:100px" inputmode="decimal" placeholder="Qtd." data-bind="M.itens.'+i+'.qtd" value="'+esc(x.qtd)+'" aria-label="Quantidade">'+(M.itens.length>1?'<button class="rm" data-act="rmLinhaM" data-x="'+i+'" type="button" aria-label="Remover">'+ic('x')+'</button>':'')+'</div>').join('')
+  +'<button class="btn sec sm" data-act="addLinhaM" type="button">'+ic('plus','sm')+' Adicionar item</button>'+erroHtml(M)+botoesM('okNovaRem','Criar remessa'))};
+async function okNovaRem(){
+  const M=G.M;
+  if(!M.escola||!M.local.trim()||!M.entregue.trim()||!M.data)return erroM('Preencha escola, data, local da compra e quem entregou.');
+  if(M.recurso==='outro'&&!M.outro.trim())return erroM('Informe qual é o recurso.');
+  const its=[],vistos=new Set();
+  for(const x of M.itens){const n=num(x.qtd);if(!x.item||!(n>0))return erroM('Cada linha precisa de item e quantidade maior que zero.');if(vistos.has(x.item))return erroM('Há item repetido na lista.');vistos.add(x.item);its.push({item_id:x.item,qtd_enviada:n})}
+  let rid=null;
+  try{
+    const r=await q(sb.from('remessas').insert({escola_id:M.escola,recurso:M.recurso,recurso_outro:M.recurso==='outro'?M.outro.trim():null,local_compra:M.local.trim(),data_remessa:M.data,entregue_por:M.entregue.trim(),observacao:M.obs.trim()||null}).select('id,numero').single());
+    rid=r.id;
+    await q(sb.from('remessa_itens').insert(its.map(x=>Object.assign({remessa_id:rid},x))));
+    await loadRemessas();fecharM();okM('Remessa criada',['Nº '+r.numero+' · '+semTeste(nEscola(M.escola))]);render();
+  }catch(e){
+    if(rid){try{await sb.from('remessas').update({situacao:'cancelada',cancelada_motivo:'Falha ao gravar os itens'}).eq('id',rid)}catch(x){}}
+    erroM(msgErro(e));
   }
 }
-
-/* ---------- lançamentos recentes, devolução e estorno ---------- */
-function cartaoSaida(m) {
-  const q = Number(m.quantidade), dev = Number(m.devolvido), resta = Math.round((q - dev) * 1000) / 1000;
-  const quem = m.consumo_merenda ? 'Consumo da merenda' : m.funcionario ? `${m.funcionario}${m.funcao ? ' (' + m.funcao + ')' : ''}` : '';
-  const chips = [];
-  if (m.tipo !== 'retirada') chips.push(`<span class="chip alerta">${esc(TIPO[m.tipo] || m.tipo)}</span>`);
-  if (m.estornada) chips.push('<span class="chip erro">Estornada</span>');
-  else if (dev > 0) chips.push(`<span class="chip ok">Devolvido: ${fmt(dev)} ${esc(m.unidade)}</span>`);
-  const podeDev = !m.estornada && m.tipo === 'retirada' && !m.consumo_merenda && resta > 0 && PODE_DEVOLVER.includes(S.user.perfil);
-  const podeEst = !m.estornada && PODE_ESTORNAR.includes(S.user.perfil);
-  return `<article class="cartao">
-    <div class="cartao-topo"><strong>${esc(m.item)}</strong><strong>${fmt(q)} ${esc(m.unidade)}</strong></div>
-    ${quem ? `<p class="meta">${esc(quem)}</p>` : ''}
-    ${m.motivo ? `<p class="meta">Motivo: ${esc(m.motivo)}</p>` : ''}
-    <p class="meta">${dataBR(m.data_fato)} · registrado às ${horaBR(m.registrado_em)} · ${esc(m.sala)}</p>
-    ${m.lancado_por ? `<p class="meta">Lançado por ${esc(m.lancado_por)}</p>` : ''}
-    ${chips.join('')}
-    ${(podeDev || podeEst) ? `<div class="acoes">${podeDev ? `<button type="button" class="secundario" data-acao="devolver" data-id="${esc(m.id)}">Devolver</button>` : ''}${podeEst ? `<button type="button" class="secundario" data-acao="estornar" data-id="${esc(m.id)}">Estornar</button>` : ''}</div>` : ''}
-  </article>`;
+/* ---------- Estoque das escolas ---------- */
+const cab=(t)=>'<div class="printhead"><img src="seduc.webp" alt=""><div><b>Secretaria Municipal de Educação — Curral de Dentro</b><br>'+t+'</div></div>';
+function vEstoqueD(u){
+  const e=G.ui.eEsc,L=S.estItem.filter(x=>!G.ui.eq||norm(x.item).includes(norm(G.ui.eq))).sort((a,b)=>(sitEst(a)[0]==='ok')-(sitEst(b)[0]==='ok')||a.item.localeCompare(b.item,'pt'));
+  return '<h2>Estoque das escolas</h2><p class="lead">Saldo atual por escola. Itens em atenção aparecem primeiro.</p>'
+  +'<div class="bar noprint">'+sel('es-e','ui.eEsc',S.escolas.map(x=>[x.id,x.nome]),e,'data-reload="estoque" aria-label="Escola"')+'<input class="in grow" type="search" placeholder="Buscar item" data-search="eq" value="'+esc(G.ui.eq)+'" aria-label="Buscar item"><button class="btn sec" data-act="csvEst" type="button">'+ic('download')+' Planilha (CSV)</button><button class="btn sec" data-act="imprimir" type="button">'+ic('print')+' Imprimir / PDF</button></div>'
+  +cab('Estoque: '+esc(semTeste(nEscola(e)))+' — '+br(D(0)))
+  +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Categoria</th><th class="num">Saldo</th><th>Un.</th><th class="num">Aviso em</th><th>Situação</th></tr></thead><tbody id="res-eq">'+linhasEstD(L)+'</tbody></table></div>';
 }
-function htmlRecentes() {
-  return `<div class="titulo-linha"><h1>Lançamentos recentes</h1><button type="button" class="icone" data-acao="atualizar" aria-label="Atualizar">${ICON.atualizar}</button></div>`
-    + (S.recentes.length ? S.recentes.map(cartaoSaida).join('') : '<p class="vazio">Nenhum lançamento ainda.</p>');
+function linhasEstD(L){return L.map(x=>{const s=sitEst(x);return '<tr><td><b>'+esc(x.item)+'</b></td><td>'+esc(CATS[x.categoria]||'')+'</td><td class="num"><b>'+fmt(x.saldo)+'</b></td><td>'+esc(x.unidade)+'</td><td class="num">'+fmt(x.limite||0)+'</td><td><span class="pill '+s[0]+'">'+s[1]+'</span></td></tr>'}).join('')||'<tr><td colspan="6" class="empty">Nenhum item com movimentação nesta escola.</td></tr>'}
+function csvEst(){baixar('estoque-'+semTeste(nEscola(G.ui.eEsc)).replace(/\W+/g,'-')+'-'+hojeISO()+'.csv',csvTxt([['Item','Categoria','Saldo','Unidade','Aviso em','Situação']].concat(S.estItem.map(x=>[x.item,CATS[x.categoria],x.saldo,x.unidade,x.limite,sitEst(x)[1]]))))}
+/* ---------- Movimentações ---------- */
+function movFiltrados(){const q_=G.ui.fil.q;return S.mov.filter(m=>!q_||norm(nItem(m.item_id).nome).includes(norm(q_)))}
+function linhasMov(L,u){
+  return L.map(m=>{const it=nItem(m.item_id),est=(S.estornosMov||new Set()).has(m.id);
+    return '<tr class="'+(est?'off':'')+'"><td>'+br(m.data_fato)+'</td><td>'+esc(semTeste(nEscola(m.escola_id)).replace('Escola Municipal ',''))+'</td><td>'+esc(it.nome)+'</td><td>'+TIPOS[m.tipo]+(m.consumo_merenda?' <span class="pill info">merenda</span>':'')+(est?' <span class="pill">estornada</span>':'')+'</td><td class="num"><b style="color:'+(m.sinal>0?'var(--ok)':'var(--erro)')+'">'+(m.sinal>0?'+':'−')+fmt(m.quantidade)+'</b> '+esc(it.unidade)+'</td><td>'+esc(m.funcionario_id?nFunc(m.funcionario_id):'—')+'</td><td>'+esc(nUser(m.registrado_por))+'</td><td class="small">'+esc(m.motivo||'')+'</td><td class="noprint">'+(u.perfil==='secretaria'&&!est&&m.tipo!=='estorno'&&m.tipo!=='ajuste_inventario'?'<button class="btn ghost sm" data-act="estornar" data-id="'+m.id+'" type="button">'+ic('undo','sm')+' Estornar</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="9" class="empty">Nenhuma movimentação com esses filtros.</td></tr>';
 }
-function folhaDevolucao(id) {
-  const m = S.recentes.find(x => x.id === id); if (!m) return;
-  const resta = Math.round((Number(m.quantidade) - Number(m.devolvido)) * 1000) / 1000;
-  abrirFolha('Devolver material', `
-    <p class="meta">${esc(m.item)} · retirado por ${esc(m.funcionario || '')}</p>
-    <label for="qtd-dev">Quantidade devolvida (${esc(m.unidade)})</label>
-    <input id="qtd-dev" inputmode="decimal" autocomplete="off" value="${String(resta).replace('.', ',')}">
-    <p class="dica">Pode devolver até ${fmt(resta)} ${esc(m.unidade)}. A devolução volta ao estoque ligada a esta retirada.</p>
-    <p id="erro-folha" class="msg erro" role="alert" hidden></p>
-    <div class="acoes"><button type="button" class="secundario" data-acao="fechar">Cancelar</button><button type="button" id="btn-folha" class="primario" data-acao="confirmar-devolucao" data-id="${esc(id)}">Confirmar</button></div>`);
+function vMov(u){
+  const F=G.ui.fil,L=movFiltrados(),fs=S.funcs.filter(f=>F.escola==='todas'||f.escola_id===F.escola);
+  return '<h2>Movimentações</h2><p class="lead">Tudo que entrou e saiu das escolas. Nada é apagado: correções são feitas por estorno.</p>'
+  +'<div class="bar noprint">'+sel('mv-e','ui.fil.escola',[['todas','Todas as escolas']].concat(S.escolas.map(x=>[x.id,x.nome])),F.escola,'data-re="1" aria-label="Escola"')
+  +sel('mv-f','ui.fil.func',[['todos','Todos os funcionários'],['__none','Sem funcionário']].concat(fs.map(f=>[f.id,f.nome])),F.func,'aria-label="Funcionário"')
+  +sel('mv-t','ui.fil.tipo',[['todos','Todos os tipos']].concat(Object.entries(TIPOS)),F.tipo,'aria-label="Tipo"')
+  +'<input class="in" type="date" data-bind="ui.fil.de" value="'+F.de+'" aria-label="De"><input class="in" type="date" data-bind="ui.fil.ate" value="'+F.ate+'" aria-label="Até"></div>'
+  +'<div class="bar noprint"><input class="in" style="min-width:220px" type="search" placeholder="Buscar item" data-search="mq" value="'+esc(F.q)+'" aria-label="Buscar item"><label style="display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-size:15px"><input type="checkbox" data-bind="ui.fil.merenda" data-chk="1" '+(F.merenda?'checked':'')+'> Só consumo da merenda</label><button class="btn sm" data-act="aplicaMov" type="button">Aplicar filtros</button></div>'
+  +'<div class="bar noprint"><span class="muted grow" id="cnt-mov">'+L.length+' registro(s) (até 200 mais recentes)</span><button class="btn sec" data-act="csvMov" type="button">'+ic('download')+' Planilha (CSV)</button><button class="btn sec" data-act="imprimir" type="button">'+ic('print')+' Imprimir / PDF</button></div>'
+  +cab('Movimentações de '+br(F.de)+' a '+br(F.ate))
+  +'<div class="tw"><table class="tb"><thead><tr><th>Data</th><th>Escola</th><th>Item</th><th>Tipo</th><th class="num">Qtd.</th><th>Funcionário</th><th>Registrado por</th><th>Motivo</th><th class="noprint"></th></tr></thead><tbody id="res-mov">'+linhasMov(L,u)+'</tbody></table></div>';
 }
-async function confirmarDevolucao(id) {
-  if (S.busy) return;
-  const m = S.recentes.find(x => x.id === id); if (!m) return;
-  const resta = Math.round((Number(m.quantidade) - Number(m.devolvido)) * 1000) / 1000;
-  const q = lerQtd($('#qtd-dev')?.value);
-  if (!(q > 0) || q > resta) return erroFolha(`Informe uma quantidade maior que zero e de até ${fmt(resta)}.`);
-  const sala = S.salas.find(s => s.nome === m.sala);
-  if (!sala) return erroFolha('Sala da retirada não encontrada. Procure a Secretaria.');
-  S.busy = true; $('#btn-folha').disabled = true;
-  try {
-    const { error } = await sb.from('movimentacoes').insert({ tipo:'devolucao', sala_id:sala.id, item_id:m.item_id, quantidade:q, origem_id:m.id });
-    if (error) throw error;
-    fechar(); await recarregarEstoque();
-    toast(`Devolução registrada: ${fmt(q)} ${m.unidade} de ${m.item}.`);
-    renderAba();
-  } catch (e) {
-    erroFolha(msgErro(e)); const b = $('#btn-folha'); if (b) b.disabled = false;
-  } finally { S.busy = false; }
+function csvMov(){baixar('movimentacoes-'+hojeISO()+'.csv',csvTxt([['Data','Escola','Item','Unidade','Tipo','Quantidade','Funcionário','Registrado por','Motivo']].concat(movFiltrados().map(m=>[br(m.data_fato),semTeste(nEscola(m.escola_id)),nItem(m.item_id).nome,nItem(m.item_id).unidade,TIPOS[m.tipo],(m.sinal>0?'':'-')+m.quantidade,m.funcionario_id?nFunc(m.funcionario_id):'',nUser(m.registrado_por),m.motivo||'']))))}
+/* ---------- Itens ---------- */
+function vItens(u){
+  const pode=i=>u.perfil==='secretaria'||['alimentacao','limpeza'].includes(i.categoria);
+  return '<h2>Itens</h2><p class="lead">Cadastro de itens. Embalagens diferentes são itens diferentes (ex.: arroz 1 kg e arroz 5 kg).</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoItem" type="button">'+ic('plus')+' Novo item</button></div>'
+  +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Unidade</th><th>Categoria</th><th>Situação</th><th></th></tr></thead><tbody>'
+  +S.itens.map(i=>'<tr class="'+(i.ativo?'':'off')+'"><td><b>'+esc(i.nome)+'</b></td><td>'+esc(i.unidade)+'</td><td>'+esc(CATS[i.categoria])+'</td><td>'+(i.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Inativo</span>')+'</td><td class="num">'+(pode(i)?'<button class="btn sec sm" data-act="togItem" data-id="'+i.id+'" type="button">'+(i.ativo?'Desativar':'Reativar')+'</button>':'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
-function folhaEstorno(id) {
-  const m = S.recentes.find(x => x.id === id); if (!m) return;
-  abrirFolha('Estornar lançamento', `
-    <p class="meta">${esc(m.item)} · ${fmt(m.quantidade)} ${esc(m.unidade)} · ${dataBR(m.data_fato)}</p>
-    <p class="ajuda">O estorno desfaz o lançamento e fica registrado com seu nome, data e motivo. Nada é apagado.</p>
-    <label for="motivo-est">Motivo do estorno</label>
-    <input id="motivo-est" maxlength="200" autocomplete="off">
-    <p id="erro-folha" class="msg erro" role="alert" hidden></p>
-    <div class="acoes"><button type="button" class="secundario" data-acao="fechar">Cancelar</button><button type="button" id="btn-folha" class="primario" data-acao="confirmar-estorno" data-id="${esc(id)}">Estornar</button></div>`);
+function abrirNovoItem(){
+  const cats=Object.entries(CATS).filter(c=>me().perfil==='secretaria'||['alimentacao','limpeza'].includes(c[0]));
+  abrirTexto('item','Novo item',[{k:'nome',l:'Nome do item',extra:'placeholder="Ex.: Arroz agulhinha 5 kg"'},{k:'unidade',l:'Unidade (ex.: pacote, kg, resma)'},{k:'categoria',l:'Categoria',sel:cats,def:cats[0][0]}],null);
 }
-async function confirmarEstorno(id) {
-  if (S.busy) return;
-  const motivo = ($('#motivo-est')?.value || '').trim();
-  if (motivo.length < 5) return erroFolha('Informe o motivo do estorno (mínimo de 5 caracteres).');
-  S.busy = true; $('#btn-folha').disabled = true;
-  try {
-    const { error } = await sb.rpc('estornar_movimentacao', { p_mov_id:id, p_motivo:motivo });
-    if (error) throw error;
-    fechar(); await recarregarEstoque();
-    toast('Lançamento estornado.'); renderAba();
-  } catch (e) {
-    erroFolha(msgErro(e)); const b = $('#btn-folha'); if (b) b.disabled = false;
-  } finally { S.busy = false; }
+/* ---------- Usuários (Edge Function "usuarios") ---------- */
+async function chamarUsuarios(body){
+  const {data,error}=await sb.functions.invoke('usuarios',{body});
+  if(error){let m=error.message;try{const j=await error.context.json();m=j.erro||j.error||j.message||m}catch(e){}throw new Error(m)}
+  if(data&&(data.erro||data.error))throw new Error(data.erro||data.error);
+  return data;
 }
-
-/* ---------- estoque ---------- */
-function htmlEstoque() {
-  const baixos = S.estItem.filter(i => i.estoque_baixo).length;
-  const cats = [['todas', 'Todas'], ...Object.entries(CATEG)];
-  return `<div class="titulo-linha"><h1>Estoque</h1><button type="button" class="icone" data-acao="atualizar" aria-label="Atualizar">${ICON.atualizar}</button></div>
-  ${baixos ? `<p class="resumo-baixo">${baixos} ${baixos === 1 ? 'material com estoque baixo' : 'materiais com estoque baixo'}</p>` : ''}
-  <input id="busca-estoque" type="search" placeholder="Buscar material" autocomplete="off" aria-label="Buscar material" value="${esc(S.buscaEst)}">
-  <div class="filtros" role="group" aria-label="Categoria">${cats.map(([k, v]) => `<button type="button" class="filtro" data-acao="cat" data-id="${k}" aria-pressed="${S.cat === k}">${v}</button>`).join('')}</div>
-  <div id="lista-estoque"></div>`;
+function vUsuarios(u){
+  return '<h2>Usuários</h2><p class="lead">Quem pode entrar no sistema. O acesso é pelo telefone ou número de usuário.</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoUsr" type="button">'+ic('plus')+' Novo usuário</button></div>'
+  +'<div class="tw"><table class="tb"><thead><tr><th>Nome</th><th>Telefone / número</th><th>Perfil</th><th>Escola</th><th>Situação</th><th></th></tr></thead><tbody>'
+  +(S.usuarios||[]).map(x=>'<tr class="'+(x.ativo?'':'off')+'"><td><b>'+esc(x.nome)+'</b></td><td>'+esc(x.numero)+'</td><td>'+esc(PERFIS[x.perfil])+'</td><td>'+esc(x.escola_id?semTeste(nEscola(x.escola_id)).replace('Escola Municipal ',''):'—')+'</td><td>'+(x.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Desativado</span>')+'</td><td class="num" style="white-space:nowrap"><button class="btn sec sm" data-act="redefSenha" data-id="'+x.id+'" type="button">'+ic('key','sm')+' Nova senha</button> '+(x.id===u.id?'':'<button class="btn sec sm" data-act="togUsr" data-id="'+x.id+'" type="button">'+ic(x.ativo?'ban':'check','sm')+' '+(x.ativo?'Desativar':'Reativar')+'</button>')+'</td></tr>').join('')+'</tbody></table></div>'
+  +'<p class="small muted" style="margin-top:12px">Desativar não apaga nada: o histórico continua e apenas o login é bloqueado.</p>';
 }
-function pintarEstoque() {
-  const alvo = $('#lista-estoque'); if (!alvo) return;
-  const q = norm(S.buscaEst);
-  const itens = S.estItem.filter(i => (S.cat === 'todas' || i.categoria === S.cat) && (!q || norm(i.item).includes(q)));
-  alvo.innerHTML = itens.length ? itens.map(i => {
-    const salas = S.mapaItens.get(i.item_id)?.salas || [];
-    return `<details class="cartao item-est"><summary><span class="ie-nome">${esc(i.item)}<small>${esc(i.unidade)} · ${esc(CATEG[i.categoria] || '')}</small></span><span class="ie-saldo">${i.estoque_baixo ? '<span class="chip alerta">Baixo</span>' : ''}<b>${fmt(i.saldo)}</b></span></summary>${salas.length ? `<ul class="salas-lista">${salas.map(s => `<li><span>${esc(s.nome)}</span><b>${fmt(s.saldo)}</b></li>`).join('')}</ul>` : '<p class="meta">Sem saldo em nenhuma sala.</p>'}</details>`;
-  }).join('') : '<p class="vazio">Nenhum material encontrado.</p>';
+function abrirNovoUsr(){abrirM({kind:'novousr',nome:'',numero:'',perfil:'direcao',escola:'',senha:'',erro:''})}
+MV.novousr=M=>{const sem=DESK.includes(M.perfil);
+  return bloco('Novo usuário',campo('nu-n','Nome completo',inp('nu-n','M.nome',M.nome))
+  +campo('nu-l','Telefone ou número de usuário',inp('nu-l','M.numero',M.numero,'inputmode="numeric" placeholder="Somente números (4 a 15 dígitos)"'))
+  +campo('nu-p','Perfil',sel('nu-p','M.perfil',Object.entries(PERFIS),M.perfil,'data-re="1"'))
+  +(sem?'':campo('nu-e','Escola',sel('nu-e','M.escola',[['','Selecione']].concat(S.escolas.filter(e=>e.ativa).map(e=>[e.id,e.nome])),M.escola)))
+  +campo('nu-s','Senha (opcional)',inp('nu-s','M.senha',M.senha,'placeholder="Em branco: o sistema cria uma senha temporária"'))+erroHtml(M)+botoesM('okNovoUsr','Criar usuário'))};
+MV.usrok=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><p style="text-align:center;margin:8px 0 0">'+esc(M.nome)+'<br><span class="muted small">Login: '+esc(M.numero)+'</span></p><div class="small muted" style="text-align:center;margin-top:10px">Senha (aparece só agora; peça para trocar depois)</div><div class="pw">'+esc(M.senha)+'</div><div class="acts"><button class="btn sec" data-act="copiar" data-v="'+esc(M.senha)+'" type="button">'+ic('copy')+' Copiar senha</button><button class="btn" data-act="fechar" type="button">Pronto</button></div>');
+async function okNovoUsr(){
+  const M=G.M,n=M.numero.replace(/\D/g,''),sem=DESK.includes(M.perfil);
+  if(M.nome.trim().length<3)return erroM('Informe o nome completo.');
+  if(!/^[0-9]{4,15}$/.test(n))return erroM('O telefone ou número deve ter de 4 a 15 dígitos.');
+  if(!sem&&!M.escola)return erroM('Escolha a escola deste perfil.');
+  const senha=M.senha.trim()||senhaTemp();if(senha.length<6)return erroM('A senha deve ter ao menos 6 caracteres.');
+  try{
+    await chamarUsuarios({acao:'criar',nome:M.nome.trim(),numero:n,perfil:M.perfil,escola_id:sem?null:M.escola,senha});
+    S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));await carregarBase();
+    abrirM({kind:'usrok',titulo:'Usuário criado',nome:M.nome.trim(),numero:n,senha});render();
+  }catch(e){erroM(msgErro(e))}
 }
-
+async function redefSenha(id){
+  const x=S.usuarios.find(y=>y.id===id);if(!x||!confirm('Gerar uma nova senha para '+x.nome+'?'))return;
+  const senha=senhaTemp();
+  try{await chamarUsuarios({acao:'redefinir_senha',numero:x.numero,senha});abrirM({kind:'usrok',titulo:'Nova senha definida',nome:x.nome,numero:x.numero,senha})}catch(e){toast(msgErro(e),true)}
+}
+async function togUsr(id){
+  const x=S.usuarios.find(y=>y.id===id);if(!x||!confirm((x.ativo?'Desativar':'Reativar')+' o acesso de '+x.nome+'?'))return;
+  try{await chamarUsuarios({acao:x.ativo?'desativar':'reativar',numero:x.numero});S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));toast(x.ativo?'Acesso desativado.':'Acesso reativado.');render()}catch(e){toast(msgErro(e),true)}
+}
+/* ---------- Escolas e cadastros / Cópia (computador) ---------- */
+function vCadDesk(u){
+  const c=G.ui.cEsc;
+  return '<h2>Escolas e cadastros</h2><p class="lead">Escolas da rede, e os funcionários e salas de cada uma.</p>'
+  +'<div class="bar noprint">'+sel('cd-e','ui.cEsc',S.escolas.map(x=>[x.id,x.nome+(x.ativa?'':' (inativa)')]),c,'data-re="1" aria-label="Escola"')
+  +'<button class="btn sec" data-act="novaEscola" type="button">'+ic('plus')+' Nova escola</button>'+(c?'<button class="btn sec" data-act="togEscola" data-id="'+c+'" type="button">'+((S.escolas.find(e=>e.id===c)||{}).ativa?'Desativar escola':'Reativar escola')+'</button>':'')+'</div>'
+  +(c?vCadastros(c,'desk'):'<div class="empty">Nenhuma escola cadastrada.</div>');
+}
+function vCopiaD(u){return '<h2>Cópia de dados</h2><p class="lead">Guarde uma cópia de segurança dos dados de toda a rede, fora da internet. O sistema também gera uma cópia automática toda semana.</p>'+vCopiaCorpo()}
 /* ---------- eventos ---------- */
-document.addEventListener('click', ev => {
-  const el = ev.target.closest('[data-acao]'); if (!el) return;
-  const a = el.dataset.acao, id = el.dataset.id;
-  if (a === 'fechar') fechar();
-  else if (a === 'ver-senha') { const i = $('#senha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; el.textContent = ver ? 'Ocultar' : 'Mostrar'; el.setAttribute('aria-pressed', String(ver)); }
-  else if (a === 'aba') trocarAba(id);
-  else if (a === 'sair') sair();
-  else if (a === 'tentar') entrar();
-  else if (a === 'pick-func') escolherFuncionario();
-  else if (a === 'pick-item') escolherItem();
-  else if (a === 'menos') passo(-1);
-  else if (a === 'mais') passo(1);
-  else if (a === 'registrar') registrar();
-  else if (a === 'atualizar') atualizarTela();
-  else if (a === 'cat') { S.cat = id; document.querySelectorAll('.filtro').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id))); pintarEstoque(); }
-  else if (a === 'devolver') folhaDevolucao(id);
-  else if (a === 'estornar') folhaEstorno(id);
-  else if (a === 'confirmar-devolucao') confirmarDevolucao(id);
-  else if (a === 'confirmar-estorno') confirmarEstorno(id);
+function refocar(sel_){const i=$(sel_);if(i){i.focus();try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,d=el.dataset,u=me();
+  if(a==='ovfechar'){if(ev.target===el)fecharM();return}
+  try{switch(a){
+    case 'fechar':fecharM();break;
+    case 'verSenha':{const i=$('#lg-pw'),v=i.type==='password';i.type=v?'text':'password';el.textContent=v?'Ocultar':'Mostrar';break}
+    case 'aba':await abrirAba(d.t);break;
+    case 'sair':await sair();break;
+    case 'tentar':S.erroCarga=null;await entrar();break;
+    case 'tipo':G.ui.ret.tipo=d.t;G.ui.ret.erro='';render();break;
+    case 'cat':G.ui.ret.cat=d.c;render();break;
+    case 'add':addCart(d.k);break;
+    case 'dec':passoCart(Number(d.x),-1);break;
+    case 'inc':passoCart(Number(d.x),1);break;
+    case 'del':G.ui.ret.cart.splice(Number(d.x),1);render();break;
+    case 'confirmar':el.disabled=true;await confirmarRet(u);break;
+    case 'devolver':folhaDevolver(d.id);break;
+    case 'okDevolver':await confirmarDevolucao();break;
+    case 'ecat':G.ui.est.cat=d.c;render();break;
+    case 'ebaixo':G.ui.est.baixo=!G.ui.est.baixo;render();break;
+    case 'expEst':G.ui.est.exp[d.i]=!G.ui.est.exp[d.i];render();break;
+    case 'limite':abrirLimite(d.i);break;
+    case 'okLimite':await okLimite();break;
+    case 'avLidos':G.ui.avLidos=!G.ui.avLidos;render();break;
+    case 'lerAviso':await lerAviso(d.id);break;
+    case 'sub':{G.ui.sub=d.s||null;G.reset=true;
+      if(d.s==='hist')await loadMov(S.escola.id,G.ui.hf);else if(d.s==='inv')await abrirInv();else if(d.s==='copia')await loadCopia();
+      render();break}
+    case 'aplicaHist':await loadMov(S.escola.id,G.ui.hf);render();break;
+    case 'aplicaMov':await loadMov(G.ui.fil.escola,G.ui.fil);render();break;
+    case 'estornar':abrirM({kind:'estorno',id:d.id,motivo:'',erro:''});break;
+    case 'okEstorno':await okEstorno();break;
+    case 'iniInv':await q(sb.rpc('iniciar_inventario',{p_escola_id:S.escola.id}));await abrirInv();render();break;
+    case 'fimInv':{try{const r=await q(sb.rpc('concluir_inventario',{p_inventario_id:G.ui.inv.id}));G.ui.inv={id:null,linhas:[]};await loadEstoque(S.escola.id);okM('Inventário concluído',[r.ajustes+' ajuste(s) registrado(s) no histórico']);}catch(e){G.ui.inv.erro=msgErro(e)}render();break}
+    case 'abrirRem':await abrirRem(d.id);break;
+    case 'voltarRem':G.ui.rec=novoUi().rec;G.reset=true;render();break;
+    case 'tudoConfere':tudoConfere();break;
+    case 'confirmarRec':el.disabled=true;await confirmarRec(u);break;
+    case 'semRemessa':abrirSemRem();break;
+    case 'okSemRem':await okSemRem();break;
+    case 'addLinhaM':G.M.itens.push(G.M.kind==='semrem'?linhaIt():{item:'',qtd:''});$('#modal').innerHTML=vModal();break;
+    case 'rmLinhaM':G.M.itens.splice(Number(d.x),1);$('#modal').innerHTML=vModal();break;
+    case 'novoFunc':abrirTexto('func','Novo funcionário',[{k:'nome',l:'Nome completo'},{k:'funcao',l:'Função (ex.: Professora)'}],d.e);break;
+    case 'novaSala':abrirTexto('sala','Nova sala',[{k:'nome',l:'Nome da sala ou local de guarda'}],d.e);break;
+    case 'novaEscola':abrirTexto('escola','Nova escola',[{k:'nome',l:'Nome da escola'},{k:'localidade',l:'Localidade',sel:LOCAIS.map(l=>[l,l]),def:LOCAIS[0]}],null);break;
+    case 'novoItem':abrirNovoItem();break;
+    case 'okTexto':await okTexto();break;
+    case 'togFunc':await alternar('funcionarios',d.id,'ativo');break;
+    case 'togSala':await alternar('salas',d.id,'ativa');break;
+    case 'togEscola':await alternar('escolas',d.id,'ativa');break;
+    case 'togItem':await alternar('itens',d.id,'ativo');break;
+    case 'copiaJson':await copiaJson();break;
+    case 'imprimir':window.print();break;
+    case 'csvEst':csvEst();break;
+    case 'csvMov':csvMov();break;
+    case 'novaRem':abrirNovaRem();break;
+    case 'okNovaRem':await okNovaRem();break;
+    case 'abrirRemD':await abrirRemD(d.id);break;
+    case 'validar':await validarEntrada(d.id);break;
+    case 'cancelRem':G.M.cancelando=true;$('#modal').innerHTML=vModal();break;
+    case 'okCancelRem':await okCancelRem();break;
+    case 'salvarEnv':await salvarEnv();break;
+    case 'verNota':await verNota();break;
+    case 'novoUsr':abrirNovoUsr();break;
+    case 'okNovoUsr':await okNovoUsr();break;
+    case 'redefSenha':await redefSenha(d.id);break;
+    case 'togUsr':await togUsr(d.id);break;
+    case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
+  }}catch(e){toast(msgErro(e),true);if(el)el.disabled=false}
 });
-document.addEventListener('input', ev => {
-  const t = ev.target;
-  if (t.id === 'qtd') { S.form.qtd = t.value; atualizarEstadoRetirada(); }
-  else if (t.id === 'data') { S.form.data = t.value; S.form.dataAuto = false; atualizarEstadoRetirada(); }
-  else if (t.id === 'obs') { S.form.obs = t.value; }
-  else if (t.id === 'busca-estoque') { S.buscaEst = t.value; pintarEstoque(); }
+const buscas={ret:v=>{G.ui.ret.q=v;const r=$('#res-ret');if(r)r.innerHTML=listaRetirar()},est:v=>{G.ui.est.q=v;const r=$('#res-est');if(r)r.innerHTML=listaEst(me())},
+  hq:v=>{G.ui.hf.q=v},eq:v=>{G.ui.eq=v;render();refocar('[data-search=eq]')},mq:v=>{G.ui.fil.q=v;const r=$('#res-mov');if(r){const L=movFiltrados();r.innerHTML=linhasMov(L,me());$('#cnt-mov').textContent=L.length+' registro(s) (até 200 mais recentes)'}},
+  rq:v=>{G.ui.rq=v;render();refocar('[data-search=rq]')}};
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.search&&buscas[t.dataset.search]){buscas[t.dataset.search](t.value);return}
+  if(t.dataset.bind){setPath(G,t.dataset.bind,t.dataset.chk?t.checked:t.value);if(t.dataset.pill){const x=G.ui.rec.itens.find(i=>i.id===t.dataset.pill),p=$('#pl-'+t.dataset.pill);if(x&&p)p.innerHTML=pillRec(x)}}
 });
-document.addEventListener('change', async ev => {
-  const t = ev.target;
-  if (t.name === 'sala') { S.form.salaId = t.value; renderAba(); }
-  else if (t.id === 'sel-escola') {
-    S.escola = S.escolas.find(e => e.id === t.value) || null; S.form = novoForm();
-    marcarTeste();
-    $('#conteudo').innerHTML = '<p class="vazio">Carregando...</p>';
-    try { await carregarDados(); } catch (e) { toast(msgErro(e), 'erro'); }
-    const t2 = $('.escola'); if (t2) t2.textContent = S.escola?.nome || 'Rede municipal';
-    renderAba();
-  }
+document.addEventListener('change',async ev=>{
+  const t=ev.target;
+  try{
+    if(t.dataset.bind){setPath(G,t.dataset.bind,t.dataset.chk?t.checked:t.value);
+      if(t.dataset.re){if(t.dataset.bind==='ui.fil.escola'){G.ui.fil.func='todos';await loadMov(G.ui.fil.escola,G.ui.fil)}render()}
+      else if(t.dataset.reload==='estoque'){await loadEstoque(G.ui.eEsc);render()}}
+    else if(t.dataset.qty!=null){const c=G.ui.ret.cart[Number(t.dataset.qty)],e=S.est.find(x=>x.sala_id===c.sala_id&&x.item_id===c.item_id)||{saldo:0},n=num(t.value);
+      c.qtd=n>0?Math.min(n,Number(e.saldo)):c.qtd;render()}
+    else if(t.dataset.inv)await salvarInv(t.dataset.inv,t.dataset.f,t.value);
+    else if(t.dataset.nota!=null){G.ui.rec.nota=t.files[0]||null;const n=$('#nf-nome');if(n)n.textContent=G.ui.rec.nota?G.ui.rec.nota.name:'Anexar arquivo'}
+    else if(t.dataset.notarem!=null&&t.files[0])await anexarNotaDesk(t.files[0]);
+  }catch(e){toast(msgErro(e),true)}
 });
-document.addEventListener('submit', ev => { if (ev.target.id === 'form-login') { ev.preventDefault(); aoLogin(); } });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fechar(); });
-
+document.addEventListener('submit',ev=>{if(ev.target.id==='form-login'){ev.preventDefault();aoLogin()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&G.M)fecharM()});
 /* ---------- início ---------- */
-if (sb) {
-  sb.auth.onAuthStateChange(evento => {
-    if (evento === 'SIGNED_OUT' && S.tela !== 'login') {
-      const av = S.avisoLogin; S = novoEstado(); S.avisoLogin = av; telaLogin();
-    }
-  });
-}
-(async function iniciar() {
-  if (!sb) return telaLogin();
-  const { data } = await sb.auth.getSession();
-  if (data.session) await entrar(); else telaLogin();
+if(sb)sb.auth.onAuthStateChange(evento=>{if(evento==='SIGNED_OUT'&&S.user)resetar()});
+(async function iniciar(){
+  if(!sb)return render();
+  const {data}=await sb.auth.getSession();
+  if(data.session)await entrar();else render();
 })();
 </script>
 </body>
