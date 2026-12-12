@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CGD">
+<title>Caderno de Gestão Digital</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--papel:#f4efe4;--folha:#fffdf8;--tinta:#1f3a5f;--tinta-esc:#16293f;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--margem:#c9473d;--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--teste:#bf360c;--r:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--papel) repeating-linear-gradient(to bottom,transparent 0 31px,rgba(31,58,95,.07) 31px 32px)}
+body.travado{overflow:hidden}
+.pagina{position:relative;max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:16px 16px 150px 28px}
+.pagina::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:1px;background:rgba(201,71,61,.45)}
+h1{margin:6px 0 14px;font:600 24px/1.2 Georgia,"Iowan Old Style",serif;color:var(--tinta)}
+h2{margin:0;font:600 20px/1.2 Georgia,"Iowan Old Style",serif;color:var(--tinta)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+label,.rot{display:block;margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
+input,select,textarea{font:inherit;color:inherit;width:100%;min-height:52px;padding:10px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
+input[type=radio]{width:auto;min-height:0}
+.marca{margin:0;font:600 12px/1.2 Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--margem)}
+.lead{margin:0 0 18px;color:var(--suave)}
+.vazio{padding:18px 4px;color:var(--suave)}
+.ajuda{margin:8px 0 0;font-size:14px;color:var(--suave)}
+.dica{min-height:22px;margin:8px 0 0;font-size:14px;color:var(--suave)}
+.dica.erro{color:var(--erro);font-weight:600}
+.msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:15px}
+.msg.erro{background:var(--erro-bg);color:var(--erro)}
+.msg[hidden]{display:none}
+
+/* ambiente de teste */
+.faixa-teste{position:sticky;top:0;z-index:6;margin:-16px -16px 12px -28px;padding:10px 16px 10px 28px;background:repeating-linear-gradient(135deg,#bf360c 0 14px,#a52f0a 14px 28px);color:#fff;border-bottom:3px solid #ffd000}
+.faixa-teste[hidden]{display:none}
+.faixa-teste strong{display:block;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.faixa-teste span{display:block;font-size:13.5px;line-height:1.35}
+body.modo-teste::after{content:"";position:fixed;inset:0;z-index:40;border:6px solid var(--teste);pointer-events:none}
+body.modo-teste .nav{border-top-color:var(--teste)}
+body.modo-teste .aba[aria-current=page]{color:var(--teste);border-top-color:var(--teste)}
+body.modo-teste .primario{background:var(--teste)}
+body.modo-teste .primario:disabled{background:#c9a79b}
+
+/* entrada */
+.login{max-width:440px;margin:0 auto;padding-top:28px}
+.marca-grande{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.marca-grande h1{margin:2px 0 0;font-size:28px}
+.logo{width:56px;height:56px;flex:none}
+.form{padding:6px 16px 18px}
+.senha{position:relative}
+.senha input{padding-right:92px}
+.texto{position:absolute;right:4px;top:4px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--tinta);font-weight:700}
+.credito-fixo{margin:28px auto 0;max-width:440px;text-align:center;font-size:12.5px;color:var(--suave)}
+
+/* botões */
+.primario{width:100%;min-height:56px;margin-top:16px;border:0;border-radius:var(--r);background:var(--tinta);color:#fff;font-weight:700;font-size:17px}
+.primario:disabled{background:#9aa6b8;cursor:not-allowed}
+.secundario{min-height:52px;margin-top:16px;padding:0 16px;border:1.5px solid var(--tinta);border-radius:var(--r);background:transparent;color:var(--tinta);font-weight:700}
+.icone{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--tinta)}
+.sair{min-height:44px;padding:0 14px;border:1.5px solid var(--linha);border-radius:10px;background:var(--folha);color:var(--tinta);font-weight:700}
+
+/* topo */
+.topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.escola{margin:2px 0 0;font:600 17px/1.25 Georgia,serif;color:var(--tinta)}
+.usuario{margin:4px 0 8px;font-size:14px;color:var(--suave)}
+.seletor{display:block;margin-bottom:6px}
+.titulo-linha{display:flex;justify-content:space-between;align-items:center}
+
+/* retirada */
+.campo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:68px;margin-bottom:12px;padding:10px 16px;text-align:left;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r);color:var(--texto)}
+.campo .rot{margin:0 0 2px}
+.campo .val{display:block;font-size:18px;font-weight:700}
+.campo .val.vazio{color:#8a93a1;font-weight:500}
+.campo .sub{display:block;font-size:14px;color:var(--suave)}
+.campo svg{flex:none;color:var(--suave)}
+.salas{margin:0 0 12px;padding:0;border:0}
+.salas legend{padding:0;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave)}
+.sala{display:flex;align-items:center;gap:10px;min-height:52px;margin:0 0 8px;padding:8px 14px;font-size:16px;letter-spacing:0;text-transform:none;color:var(--texto);background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
+.sala span{flex:1}
+.sala.on{border-color:var(--tinta);background:#eaf0f8}
+.sala-unica{margin:-4px 0 8px 4px}
+.stepper{display:grid;grid-template-columns:64px 1fr 64px;gap:8px}
+.stepper button{min-height:56px;border:1.5px solid var(--tinta);border-radius:var(--r);background:var(--folha);color:var(--tinta);font-size:28px;line-height:1}
+.stepper input{min-height:56px;text-align:center;font-size:24px;font-weight:700}
+.mais{margin-top:14px;padding:4px 14px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
+.mais summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--tinta)}
+
+/* listas */
+.cartao{margin-bottom:10px;padding:12px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:var(--r)}
+.cartao-topo{display:flex;justify-content:space-between;gap:10px}
+.meta{margin:2px 0 0;font-size:14px;color:var(--suave)}
+.chip{display:inline-block;margin:6px 6px 0 0;padding:1px 9px;border-radius:99px;background:#e8e3d3;color:#4a4636;font-size:12px;font-weight:700}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.alerta{background:var(--alerta-bg);color:var(--alerta)}
+.chip.erro{background:var(--erro-bg);color:var(--erro)}
+.acoes{display:flex;gap:8px;margin-top:10px}
+.acoes button{flex:1;width:auto;min-height:46px;margin-top:0}
+.filtros{display:flex;gap:8px;margin:10px 0;padding-bottom:4px;overflow-x:auto}
+.filtro{flex:0 0 auto;min-height:40px;padding:0 14px;border:1.5px solid var(--linha);border-radius:99px;background:var(--folha);color:var(--texto)}
+.filtro[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.item-est summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;list-style:none;cursor:pointer}
+.item-est summary::-webkit-details-marker{display:none}
+.ie-nome{font-weight:700}
+.ie-nome small{display:block;font-weight:400;font-size:13px;color:var(--suave)}
+.ie-saldo{display:flex;align-items:center;gap:8px;font-size:18px}
+.ie-saldo .chip{margin:0}
+.salas-lista{margin:8px 0 0;padding:8px 0 0;list-style:none;border-top:1px solid var(--linha)}
+.salas-lista li{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.resumo-baixo{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:var(--alerta-bg);color:var(--alerta);font-weight:600;font-size:14px}
+
+/* navegação */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--folha);border-top:1.5px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:560px;margin:0 auto}
+.abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.aba{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:7px 4px 5px;border:0;border-top:3px solid transparent;background:transparent;color:var(--suave);font-size:13px;font-weight:700}
+.aba[aria-current=page]{color:var(--tinta);border-top-color:var(--tinta)}
+.credito{margin:0;padding:4px 8px 6px;text-align:center;font-size:11.5px;color:var(--suave);border-top:1px solid var(--linha)}
+
+/* folha (janela inferior) */
+#camada[hidden]{display:none}
+.fundo{position:fixed;inset:0;z-index:20;background:rgba(22,41,63,.5)}
+.folha{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;max-height:90vh;max-height:90dvh;margin:0 auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:var(--folha);border-radius:20px 20px 0 0}
+.folha-topo{display:flex;justify-content:space-between;align-items:center}
+.lista{flex:1;margin-top:10px;overflow:auto;-webkit-overflow-scrolling:touch}
+.opcao{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 6px;border:0;border-bottom:1px solid var(--linha);background:transparent;text-align:left;color:var(--texto)}
+.opcao b{display:block}
+.opcao small{display:block;color:var(--suave);font-size:14px}
+.o-dir{flex:none;font-weight:700;color:var(--tinta)}
+
+.toast{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;max-width:536px;margin:0 auto;padding:12px 14px;border-radius:12px;background:var(--ok);color:#fff;font-weight:500}
+.toast.erro{background:var(--erro)}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app" class="pagina"></div>
+<div id="camada" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p style="padding:16px">Este sistema precisa de JavaScript ativado no navegador.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+/* Chave PÚBLICA do projeto (publishable). Nunca coloque aqui a service_role ou a chave secret. */
+const CGD_URL = 'https://aeqqvrgeoknlijjbwzia.supabase.co';
+const CGD_CHAVE = 'sb_publishable_TlmknsuDcEmm5tuiBHcz1A_v81scAXk';
+
+const DOMINIO = '@cgd.local';
+const FUSO = 'America/Sao_Paulo';
+const PREFIXO_TESTE = '[TESTE]';
+const CATEG = { alimentacao:'Alimentação', limpeza:'Limpeza', pedagogico:'Pedagógico', uso_secretaria_escola:'Secretaria da escola' };
+const PERFIL = { secretaria:'Secretaria', nutricionista:'Nutrição', direcao:'Direção', vice_direcao:'Vice-direção', auxiliar_secretaria:'Auxiliar de secretaria', merendeira:'Merendeira' };
+const TIPO = { retirada:'Retirada', perda:'Perda', avaria:'Avaria', vencimento:'Vencimento' };
+const PODE_RETIRAR = ['direcao','vice_direcao','auxiliar_secretaria','merendeira'];
+const PODE_DEVOLVER = ['direcao','vice_direcao','auxiliar_secretaria'];
+const PODE_ESTORNAR = ['secretaria','direcao','vice_direcao'];
+
+const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  retirada: svg('<path d="M12 14V3M8 7l4-4 4 4"/><path d="M5 13v7h14v-7"/>'),
+  recentes: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  estoque:  svg('<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>'),
+  chev:     svg('<path d="M9 6l6 6-6 6"/>'),
+  x:        svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  atualizar:svg('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>')
+};
+const LOGO = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="4" width="32" height="40" rx="4" fill="#1f3a5f"/><path d="M14 14h20M14 22h20M14 30h10" stroke="#f4efe4" stroke-width="2.5" stroke-linecap="round"/><path d="M26 34l4 4 7-8" fill="none" stroke="#7fc08f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fmt = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+const hojeISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: FUSO }).format(new Date());
+const somarDias = (iso, d) => { const [y, m, dd] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + d)).toISOString().slice(0, 10); };
+const dataBR = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const horaBR = ts => new Date(ts).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone: FUSO });
+function lerQtd(v) {
+  const t = String(v ?? '').trim();
+  const n = t.includes(',') ? Number(t.replace(/\./g, '').replace(',', '.')) : Number(t);
+  return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : NaN;
+}
+const melhorSala = it => [...it.salas].sort((a, b) => b.saldo - a.saldo)[0]?.id || null;
+const ehTeste = e => !!e && String(e.nome || '').startsWith(PREFIXO_TESTE);
+
+const biblioteca = typeof supabase !== 'undefined';
+const configurado = !!CGD_CHAVE && !CGD_CHAVE.startsWith('COLE_');
+const sb = (biblioteca && configurado)
+  ? supabase.createClient(CGD_URL, CGD_CHAVE, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
+  : null;
+
+const novoForm = () => ({ func:null, item:null, salaId:null, qtd:'', data:hojeISO(), dataAuto:true, obs:'' });
+const novoEstado = () => ({ tela:'', user:null, escola:null, escolas:[], est:[], estItem:[], func:[], salas:[], recentes:[],
+  mapaItens:new Map(), itensRet:[], aba:'retirada', cat:'todas', buscaEst:'', form:novoForm(), busy:false, avisoLogin:'' });
+let S = novoEstado();
+
+/* ---------- ambiente de teste ---------- */
+function marcarTeste() {
+  const t = ehTeste(S.escola);
+  document.body.classList.toggle('modo-teste', t);
+  const f = $('#faixa-teste'); if (f) f.hidden = !t;
+  const m = $('meta[name=theme-color]'); if (m) m.content = t ? '#bf360c' : '#1f3a5f';
+}
+
+/* ---------- mensagens ---------- */
+let tToast;
+function toast(msg, tipo = 'ok') {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (tipo === 'erro' ? ' erro' : ''); t.hidden = false;
+  clearTimeout(tToast); tToast = setTimeout(() => { t.hidden = true; }, tipo === 'erro' ? 8000 : 4500);
+}
+function msgErro(e) {
+  const m = String(e?.message || e || '');
+  if (/failed to fetch|networkerror|load failed|network request/i.test(m))
+    return 'Sem conexão. Confira em Recentes se o lançamento já aparece antes de repetir. Sem sinal, anote no caderno e registre depois, com a data real.';
+  if (/row-level security|permission denied/i.test(m)) return 'Seu perfil não tem permissão para esta ação.';
+  if (/jwt|not authenticated/i.test(m)) return 'Sua sessão expirou. Entre novamente.';
+  if (['23514', '23503', '23505'].includes(e?.code)) return 'Não foi possível registrar. Confira os dados e tente novamente.';
+  return m || 'Erro inesperado. Tente novamente.';
+}
+
+/* ---------- janelas inferiores ---------- */
+function abrirFolha(titulo, corpo) {
+  const c = $('#camada');
+  c.innerHTML = `<div class="fundo" data-acao="fechar"></div><div class="folha" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="folha-topo"><h2>${esc(titulo)}</h2><button type="button" class="icone" data-acao="fechar" aria-label="Fechar">${ICON.x}</button></div>${corpo}</div>`;
+  c.hidden = false; document.body.classList.add('travado');
+}
+function fechar() {
+  const c = $('#camada'); if (!c) return;
+  c.hidden = true; c.innerHTML = ''; document.body.classList.remove('travado');
+}
+function erroFolha(msg) {
+  const e = $('#erro-folha');
+  if (e) { e.textContent = msg; e.hidden = false; } else toast(msg, 'erro');
+}
+function abrirPicker({ titulo, opcoes, vazio, aoEscolher }) {
+  abrirFolha(titulo, '<input id="busca-picker" class="busca" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar"><div id="lista-picker" class="lista"></div>');
+  opcoes.forEach((o, i) => { o.idx = i; });
+  const lista = $('#lista-picker');
+  const pintar = t => {
+    const q = norm(t);
+    const ops = opcoes.filter(o => !q || norm(o.rotulo + ' ' + (o.sub || '')).includes(q));
+    lista.innerHTML = ops.length
+      ? ops.map(o => `<button type="button" class="opcao" data-i="${o.idx}"><span><b>${esc(o.rotulo)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${o.dir ? `<span class="o-dir">${esc(o.dir)}</span>` : ''}</button>`).join('')
+      : `<p class="vazio">${esc(vazio || 'Nada encontrado.')}</p>`;
+  };
+  pintar('');
+  $('#busca-picker').addEventListener('input', e => pintar(e.target.value));
+  lista.addEventListener('click', e => {
+    const b = e.target.closest('.opcao'); if (!b) return;
+    const o = opcoes[Number(b.dataset.i)]; fechar(); aoEscolher(o);
+  });
+}
+
+/* ---------- entrada ---------- */
+function rodape() { return '<footer class="credito-fixo">Caderno de Gestão Digital · Desenvolvido por Stephen Barreto</footer>'; }
+function telaLogin() {
+  S.tela = 'login'; fechar(); marcarTeste();
+  let aviso = S.avisoLogin;
+  if (!biblioteca) aviso = 'Não foi possível carregar o componente de acesso. Verifique a conexão com a internet e recarregue a página.';
+  else if (!configurado) aviso = 'Configuração pendente: informe a chave pública do Supabase no início do arquivo index.html.';
+  $('#app').innerHTML = `
+  <main class="login">
+    <div class="marca-grande">${LOGO}<div><p class="marca">Rede municipal de educação</p><h1>Caderno de Gestão Digital</h1></div></div>
+    <p class="lead">Registro de remessas, estoque e retirada de material das escolas.</p>
+    <form id="form-login" class="cartao form" novalidate>
+      <label for="numero">Telefone ou número de usuário</label>
+      <input id="numero" name="username" inputmode="numeric" autocomplete="username" autocapitalize="off" placeholder="Somente números">
+      <label for="senha">Senha</label>
+      <div class="senha"><input id="senha" name="password" type="password" autocomplete="current-password"><button type="button" class="texto" data-acao="ver-senha" aria-pressed="false">Mostrar</button></div>
+      <p id="erro-login" class="msg erro" role="alert" ${aviso ? '' : 'hidden'}>${esc(aviso)}</p>
+      <button id="btn-entrar" class="primario" type="submit">Entrar</button>
+      <p class="ajuda">Esqueceu a senha? Procure a Secretaria Municipal de Educação para redefinir.</p>
+    </form>
+  </main>${rodape()}`;
+}
+function erroLogin(msg) {
+  const e = $('#erro-login'); if (e) { e.textContent = msg; e.hidden = false; }
+  const b = $('#btn-entrar'); if (b) { b.disabled = false; b.textContent = 'Entrar'; }
+}
+async function aoLogin() {
+  if (!sb || S.busy) return;
+  const num = ($('#numero').value || '').replace(/\D/g, '');
+  const senha = $('#senha').value || '';
+  S.avisoLogin = '';
+  if (!/^[0-9]{4,15}$/.test(num)) return erroLogin('Informe o telefone ou número de usuário, só com números (de 4 a 15 dígitos).');
+  if (!senha) return erroLogin('Informe a senha.');
+  const b = $('#btn-entrar'); b.disabled = true; b.textContent = 'Entrando...';
+  const { error } = await sb.auth.signInWithPassword({ email: num + DOMINIO, password: senha });
+  if (error) {
+    const m = String(error.message || '');
+    return erroLogin(/invalid login/i.test(m) ? 'Número ou senha incorreto. Se esqueceu a senha, procure a Secretaria.'
+      : /banned/i.test(m) ? 'Este acesso está desativado. Procure a Secretaria.' : msgErro(error));
+  }
+  await entrar();
+}
+async function sair() {
+  if (sb) await sb.auth.signOut();
+  S = novoEstado(); telaLogin();
+}
+
+/* ---------- dados ---------- */
+async function lerTudo(montar) {
+  const out = []; let de = 0;
+  for (;;) {
+    const { data, error } = await montar(de, de + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) break;
+    de += 1000;
+  }
+  return out;
+}
+function indexarEstoque() {
+  const m = new Map();
+  for (const r of S.est) {
+    const s = Number(r.saldo);
+    let it = m.get(r.item_id);
+    if (!it) { it = { id:r.item_id, nome:r.item, unidade:r.unidade, categoria:r.categoria, salas:[], total:0 }; m.set(r.item_id, it); }
+    if (s > 0) { it.salas.push({ id:r.sala_id, nome:r.sala, saldo:s }); it.total = Math.round((it.total + s) * 1000) / 1000; }
+  }
+  S.mapaItens = m;
+  S.itensRet = [...m.values()].filter(i => i.total > 0).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+function revalidarForm() {
+  const f = S.form; if (!f.item) return;
+  const novo = S.mapaItens.get(f.item.id);
+  if (!novo || novo.total <= 0) { f.item = null; f.salaId = null; return; }
+  f.item = novo;
+  if (!novo.salas.some(s => s.id === f.salaId)) f.salaId = melhorSala(novo);
+}
+async function buscarEstoque(eid) {
+  const [est, estItem, rec] = await Promise.all([
+    lerTudo((a, b) => sb.from('v_estoque').select('sala_id,sala,item_id,item,unidade,categoria,saldo').eq('escola_id', eid).order('item').order('item_id').order('sala_id').range(a, b)),
+    lerTudo((a, b) => sb.from('v_estoque_item_escola').select('item_id,item,unidade,categoria,saldo,estoque_baixo').eq('escola_id', eid).order('item').order('item_id').range(a, b)),
+    sb.from('v_saidas').select('id,tipo,data_fato,registrado_em,sala,item_id,item,unidade,quantidade,funcionario_id,funcionario,funcao,consumo_merenda,motivo,lancado_por,devolvido,estornada').eq('escola_id', eid).order('registrado_em', { ascending:false }).limit(30)
+  ]);
+  if (rec.error) throw rec.error;
+  S.est = est; S.estItem = estItem; S.recentes = rec.data;
+  indexarEstoque(); revalidarForm();
+}
+async function carregarDados() {
+  const eid = S.escola?.id;
+  if (!eid) { S.est = []; S.estItem = []; S.func = []; S.salas = []; S.recentes = []; indexarEstoque(); return; }
+  const [func, salas] = await Promise.all([
+    lerTudo((a, b) => sb.from('funcionarios').select('id,nome,funcao').eq('escola_id', eid).eq('ativo', true).order('nome').order('id').range(a, b)),
+    sb.from('salas').select('id,nome').eq('escola_id', eid).order('nome'),
+    buscarEstoque(eid)
+  ]);
+  if (salas.error) throw salas.error;
+  S.func = func; S.salas = salas.data;
+}
+async function recarregarEstoque() {
+  const eid = S.escola?.id; if (!eid) return false;
+  try { await buscarEstoque(eid); return true; }
+  catch (e) { toast('Não foi possível atualizar os dados. ' + msgErro(e), 'erro'); return false; }
+}
+
+async function entrar() {
+  $('#app').innerHTML = '<main class="login"><p class="lead">Carregando seus dados...</p></main>' + rodape();
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return telaLogin();
+    const { data: perfil, error } = await sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').eq('id', session.user.id).maybeSingle();
+    if (error) throw error;
+    if (!perfil || !perfil.ativo) {
+      S.avisoLogin = 'Seu acesso não está ativo. Procure a Secretaria Municipal de Educação.';
+      await sb.auth.signOut(); telaLogin(); return;
+    }
+    S.user = perfil;
+    if (perfil.escola_id) {
+      const { data: e, error: e1 } = await sb.from('escolas').select('id,nome').eq('id', perfil.escola_id).single();
+      if (e1) throw e1;
+      S.escola = e; S.escolas = [e];
+    } else {
+      const { data: es, error: e2 } = await sb.from('escolas').select('id,nome').eq('ativa', true);
+      if (e2) throw e2;
+      es.sort((a, b) => (ehTeste(a) - ehTeste(b)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+      S.escolas = es; S.escola = es[0] || null;
+    }
+    S.aba = PODE_RETIRAR.includes(perfil.perfil) ? 'retirada' : 'estoque';
+    S.form = novoForm();
+    await carregarDados();
+    telaApp();
+  } catch (e) {
+    $('#app').innerHTML = `<main class="login"><p class="msg erro" role="alert">${esc(msgErro(e))}</p><button class="primario" data-acao="tentar">Tentar novamente</button><button class="secundario" data-acao="sair" style="width:100%">Sair</button></main>${rodape()}`;
+  }
+}
+
+/* ---------- estrutura do aplicativo ---------- */
+function telaApp() {
+  S.tela = 'app';
+  const u = S.user, rede = !u.escola_id;
+  const abas = [];
+  if (PODE_RETIRAR.includes(u.perfil)) abas.push(['retirada', 'Retirada', ICON.retirada]);
+  abas.push(['recentes', 'Recentes', ICON.recentes], ['estoque', 'Estoque', ICON.estoque]);
+  $('#app').innerHTML = `
+  <div id="faixa-teste" class="faixa-teste" role="note" hidden><strong>Ambiente de teste</strong><span>Nada aqui vale como registro oficial. Estes dados serão apagados.</span></div>
+  <header class="topo">
+    <div><p class="marca">Caderno de Gestão Digital</p><p class="escola">${esc(S.escola?.nome || 'Rede municipal')}</p></div>
+    <button type="button" class="sair" data-acao="sair">Sair</button>
+  </header>
+  <p class="usuario">${esc(u.nome)} · ${esc(PERFIL[u.perfil] || u.perfil)}</p>
+  ${rede ? `<label class="seletor" for="sel-escola">Escola</label><select id="sel-escola">${S.escolas.map(e => `<option value="${esc(e.id)}" ${e.id === S.escola?.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</select>` : ''}
+  <main id="conteudo"></main>
+  <nav class="nav" aria-label="Seções"><div class="nav-in">
+    <div class="abas">${abas.map(([id, nome, ic]) => `<button type="button" class="aba" data-acao="aba" data-id="${id}" data-aba="${id}">${ic}<span>${nome}</span></button>`).join('')}</div>
+    <p class="credito">Caderno de Gestão Digital · Desenvolvido por Stephen Barreto</p>
+  </div></nav>`;
+  marcarTeste();
+  renderAba();
+}
+function renderAba() {
+  document.querySelectorAll('.aba').forEach(b => b.setAttribute('aria-current', b.dataset.aba === S.aba ? 'page' : 'false'));
+  const c = $('#conteudo'); if (!c) return;
+  if (!S.escola) { c.innerHTML = '<p class="vazio">Nenhuma escola cadastrada.</p>'; return; }
+  c.innerHTML = S.aba === 'retirada' ? htmlRetirada() : S.aba === 'recentes' ? htmlRecentes() : htmlEstoque();
+  if (S.aba === 'retirada') atualizarEstadoRetirada();
+  if (S.aba === 'estoque') pintarEstoque();
+}
+function trocarAba(id) {
+  S.aba = id; renderAba(); window.scrollTo(0, 0);
+  if (id !== 'retirada') recarregarEstoque().then(ok => { if (ok && S.aba === id) renderAba(); });
+}
+async function atualizarTela() {
+  const ok = await recarregarEstoque();
+  if (ok) toast('Dados atualizados.');
+  renderAba();
+}
+
+/* ---------- retirada rápida ---------- */
+function saldoSel() {
+  const f = S.form; if (!f.item || !f.salaId) return 0;
+  return f.item.salas.find(s => s.id === f.salaId)?.saldo || 0;
+}
+function htmlRetirada() {
+  const f = S.form, it = f.item, merenda = S.user.perfil === 'merendeira';
+  const campoFunc = merenda ? '' : `<button type="button" class="campo" data-acao="pick-func"><span><span class="rot">Quem retirou</span>${f.func ? `<span class="val">${esc(f.func.nome)}</span><span class="sub">${esc(f.func.funcao)}</span>` : '<span class="val vazio">Escolher funcionário</span>'}</span>${ICON.chev}</button>`;
+  const campoItem = `<button type="button" class="campo" data-acao="pick-item"><span><span class="rot">${merenda ? 'Alimento consumido' : 'Material'}</span>${it ? `<span class="val">${esc(it.nome)}</span><span class="sub">${esc(CATEG[it.categoria] || '')} · saldo total ${fmt(it.total)} ${esc(it.unidade)}</span>` : '<span class="val vazio">Escolher material</span>'}</span>${ICON.chev}</button>`;
+  let salas = '';
+  if (it && it.salas.length > 1) {
+    salas = `<fieldset class="salas"><legend>Sala de onde sai</legend>${it.salas.map(s => `<label class="sala ${s.id === f.salaId ? 'on' : ''}"><input type="radio" name="sala" value="${esc(s.id)}" ${s.id === f.salaId ? 'checked' : ''}><span>${esc(s.nome)}</span><b>${fmt(s.saldo)}</b></label>`).join('')}</fieldset>`;
+  } else if (it && it.salas.length === 1) {
+    salas = `<p class="meta sala-unica">Sai da sala: <b>${esc(it.salas[0].nome)}</b></p>`;
+  }
+  const hoje = hojeISO(), aberto = (!f.dataAuto || f.obs) ? 'open' : '';
+  return `
+  <h1>${merenda ? 'Consumo da merenda' : 'Retirada de material'}</h1>
+  ${campoFunc}${campoItem}${salas}
+  <label for="qtd">Quantidade${it ? ' (' + esc(it.unidade) + ')' : ''}</label>
+  <div class="stepper">
+    <button type="button" data-acao="menos" aria-label="Diminuir">−</button>
+    <input id="qtd" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(f.qtd)}">
+    <button type="button" data-acao="mais" aria-label="Aumentar">+</button>
+  </div>
+  <p id="dica" class="dica" aria-live="polite"></p>
+  <details class="mais" ${aberto}><summary>Mais opções</summary>
+    <label for="data">Data em que o material saiu</label>
+    <input id="data" type="date" min="${somarDias(hoje, -7)}" max="${hoje}" value="${esc(f.data)}">
+    <p class="ajuda">Altere só se a retirada ficou anotada no caderno. Limite de 7 dias.</p>
+    <label for="obs">Observação (opcional)</label>
+    <input id="obs" maxlength="200" autocomplete="off" value="${esc(f.obs)}">
+  </details>
+  <button id="btn-registrar" type="button" class="primario" data-acao="registrar" disabled>${merenda ? 'Registrar consumo' : 'Registrar retirada'}</button>`;
+}
+function validarRetirada() {
+  const f = S.form, merenda = S.user.perfil === 'merendeira';
+  if (f.dataAuto) f.data = hojeISO();
+  if (!merenda && !f.func) return { ok:false };
+  if (!f.item) return { ok:false };
+  const q = lerQtd(f.qtd);
+  if (!(q > 0)) return { ok:false };
+  const saldo = saldoSel();
+  if (q > saldo) return { ok:false, erro:true, msg:`Quantidade maior que o saldo da sala (${fmt(saldo)} ${f.item.unidade}).` };
+  const hoje = hojeISO();
+  if (!f.data || f.data > hoje || f.data < somarDias(hoje, -7)) return { ok:false, erro:true, msg:'A data deve estar entre hoje e os 7 dias anteriores.' };
+  return { ok:true, q };
+}
+function atualizarEstadoRetirada() {
+  const b = $('#btn-registrar'), d = $('#dica'); if (!b || !d) return;
+  const v = validarRetirada(), it = S.form.item;
+  b.disabled = !v.ok || S.busy;
+  d.className = 'dica' + (v.erro ? ' erro' : '');
+  if (v.erro) d.textContent = v.msg;
+  else if (it) d.textContent = `Saldo na sala: ${fmt(saldoSel())} ${it.unidade}.` + (v.ok ? ` Após a retirada: ${fmt(Math.round((saldoSel() - v.q) * 1000) / 1000)}.` : '');
+  else d.textContent = '';
+}
+function passo(d) {
+  const q = lerQtd(S.form.qtd), base = Number.isFinite(q) ? q : 0;
+  let n = Math.max(0, Math.round((base + d) * 1000) / 1000);
+  if (S.form.item && n > saldoSel()) n = saldoSel();
+  S.form.qtd = n ? String(n).replace('.', ',') : '';
+  const i = $('#qtd'); if (i) i.value = S.form.qtd;
+  atualizarEstadoRetirada();
+}
+function escolherFuncionario() {
+  abrirPicker({
+    titulo:'Quem retirou',
+    opcoes:S.func.map(f => ({ rotulo:f.nome, sub:f.funcao, valor:f })),
+    vazio:'Nenhum funcionário cadastrado nesta escola. A direção precisa cadastrá-lo.',
+    aoEscolher:o => { S.form.func = o.valor; renderAba(); }
+  });
+}
+function escolherItem() {
+  const merenda = S.user.perfil === 'merendeira';
+  abrirPicker({
+    titulo:merenda ? 'Alimento consumido' : 'Material',
+    opcoes:S.itensRet.map(i => ({ rotulo:i.nome, sub:`${CATEG[i.categoria] || ''} · ${i.salas.length > 1 ? i.salas.length + ' salas' : i.salas[0].nome}`, dir:`${fmt(i.total)} ${i.unidade}`, valor:i })),
+    vazio:'Nenhum material com saldo nesta escola.',
+    aoEscolher:o => { S.form.item = o.valor; S.form.salaId = melhorSala(o.valor); S.form.qtd = ''; renderAba(); setTimeout(() => $('#qtd')?.focus(), 60); }
+  });
+}
+async function registrar() {
+  if (S.busy) return;
+  const v = validarRetirada();
+  if (!v.ok) return toast(v.msg || 'Preencha todos os campos.', 'erro');
+  const f = S.form, merenda = S.user.perfil === 'merendeira', item = f.item, func = f.func;
+  const linha = { tipo:'retirada', sala_id:f.salaId, item_id:item.id, quantidade:v.q, data_fato:f.data };
+  if (!merenda) linha.funcionario_id = func.id;
+  if (f.obs.trim()) linha.motivo = f.obs.trim();
+  S.busy = true;
+  const b = $('#btn-registrar'); b.disabled = true; b.textContent = 'Registrando...';
+  try {
+    const { error } = await sb.from('movimentacoes').insert(linha);
+    if (error) throw error;
+    S.form.item = null; S.form.salaId = null; S.form.qtd = ''; S.form.obs = '';
+    await recarregarEstoque();
+    const resta = S.mapaItens.get(item.id)?.total ?? 0;
+    toast(`Registrado: ${fmt(v.q)} ${item.unidade} de ${item.nome}${merenda ? '' : ' para ' + func.nome}. Saldo atual: ${fmt(resta)} ${item.unidade}.`);
+  } catch (e) {
+    toast(msgErro(e), 'erro');
+  } finally {
+    S.busy = false; renderAba();
+  }
+}
+
+/* ---------- lançamentos recentes, devolução e estorno ---------- */
+function cartaoSaida(m) {
+  const q = Number(m.quantidade), dev = Number(m.devolvido), resta = Math.round((q - dev) * 1000) / 1000;
+  const quem = m.consumo_merenda ? 'Consumo da merenda' : m.funcionario ? `${m.funcionario}${m.funcao ? ' (' + m.funcao + ')' : ''}` : '';
+  const chips = [];
+  if (m.tipo !== 'retirada') chips.push(`<span class="chip alerta">${esc(TIPO[m.tipo] || m.tipo)}</span>`);
+  if (m.estornada) chips.push('<span class="chip erro">Estornada</span>');
+  else if (dev > 0) chips.push(`<span class="chip ok">Devolvido: ${fmt(dev)} ${esc(m.unidade)}</span>`);
+  const podeDev = !m.estornada && m.tipo === 'retirada' && !m.consumo_merenda && resta > 0 && PODE_DEVOLVER.includes(S.user.perfil);
+  const podeEst = !m.estornada && PODE_ESTORNAR.includes(S.user.perfil);
+  return `<article class="cartao">
+    <div class="cartao-topo"><strong>${esc(m.item)}</strong><strong>${fmt(q)} ${esc(m.unidade)}</strong></div>
+    ${quem ? `<p class="meta">${esc(quem)}</p>` : ''}
+    ${m.motivo ? `<p class="meta">Motivo: ${esc(m.motivo)}</p>` : ''}
+    <p class="meta">${dataBR(m.data_fato)} · registrado às ${horaBR(m.registrado_em)} · ${esc(m.sala)}</p>
+    ${m.lancado_por ? `<p class="meta">Lançado por ${esc(m.lancado_por)}</p>` : ''}
+    ${chips.join('')}
+    ${(podeDev || podeEst) ? `<div class="acoes">${podeDev ? `<button type="button" class="secundario" data-acao="devolver" data-id="${esc(m.id)}">Devolver</button>` : ''}${podeEst ? `<button type="button" class="secundario" data-acao="estornar" data-id="${esc(m.id)}">Estornar</button>` : ''}</div>` : ''}
+  </article>`;
+}
+function htmlRecentes() {
+  return `<div class="titulo-linha"><h1>Lançamentos recentes</h1><button type="button" class="icone" data-acao="atualizar" aria-label="Atualizar">${ICON.atualizar}</button></div>`
+    + (S.recentes.length ? S.recentes.map(cartaoSaida).join('') : '<p class="vazio">Nenhum lançamento ainda.</p>');
+}
+function folhaDevolucao(id) {
+  const m = S.recentes.find(x => x.id === id); if (!m) return;
+  const resta = Math.round((Number(m.quantidade) - Number(m.devolvido)) * 1000) / 1000;
+  abrirFolha('Devolver material', `
+    <p class="meta">${esc(m.item)} · retirado por ${esc(m.funcionario || '')}</p>
+    <label for="qtd-dev">Quantidade devolvida (${esc(m.unidade)})</label>
+    <input id="qtd-dev" inputmode="decimal" autocomplete="off" value="${String(resta).replace('.', ',')}">
+    <p class="dica">Pode devolver até ${fmt(resta)} ${esc(m.unidade)}. A devolução volta ao estoque ligada a esta retirada.</p>
+    <p id="erro-folha" class="msg erro" role="alert" hidden></p>
+    <div class="acoes"><button type="button" class="secundario" data-acao="fechar">Cancelar</button><button type="button" id="btn-folha" class="primario" data-acao="confirmar-devolucao" data-id="${esc(id)}">Confirmar</button></div>`);
+}
+async function confirmarDevolucao(id) {
+  if (S.busy) return;
+  const m = S.recentes.find(x => x.id === id); if (!m) return;
+  const resta = Math.round((Number(m.quantidade) - Number(m.devolvido)) * 1000) / 1000;
+  const q = lerQtd($('#qtd-dev')?.value);
+  if (!(q > 0) || q > resta) return erroFolha(`Informe uma quantidade maior que zero e de até ${fmt(resta)}.`);
+  const sala = S.salas.find(s => s.nome === m.sala);
+  if (!sala) return erroFolha('Sala da retirada não encontrada. Procure a Secretaria.');
+  S.busy = true; $('#btn-folha').disabled = true;
+  try {
+    const { error } = await sb.from('movimentacoes').insert({ tipo:'devolucao', sala_id:sala.id, item_id:m.item_id, quantidade:q, origem_id:m.id });
+    if (error) throw error;
+    fechar(); await recarregarEstoque();
+    toast(`Devolução registrada: ${fmt(q)} ${m.unidade} de ${m.item}.`);
+    renderAba();
+  } catch (e) {
+    erroFolha(msgErro(e)); const b = $('#btn-folha'); if (b) b.disabled = false;
+  } finally { S.busy = false; }
+}
+function folhaEstorno(id) {
+  const m = S.recentes.find(x => x.id === id); if (!m) return;
+  abrirFolha('Estornar lançamento', `
+    <p class="meta">${esc(m.item)} · ${fmt(m.quantidade)} ${esc(m.unidade)} · ${dataBR(m.data_fato)}</p>
+    <p class="ajuda">O estorno desfaz o lançamento e fica registrado com seu nome, data e motivo. Nada é apagado.</p>
+    <label for="motivo-est">Motivo do estorno</label>
+    <input id="motivo-est" maxlength="200" autocomplete="off">
+    <p id="erro-folha" class="msg erro" role="alert" hidden></p>
+    <div class="acoes"><button type="button" class="secundario" data-acao="fechar">Cancelar</button><button type="button" id="btn-folha" class="primario" data-acao="confirmar-estorno" data-id="${esc(id)}">Estornar</button></div>`);
+}
+async function confirmarEstorno(id) {
+  if (S.busy) return;
+  const motivo = ($('#motivo-est')?.value || '').trim();
+  if (motivo.length < 5) return erroFolha('Informe o motivo do estorno (mínimo de 5 caracteres).');
+  S.busy = true; $('#btn-folha').disabled = true;
+  try {
+    const { error } = await sb.rpc('estornar_movimentacao', { p_mov_id:id, p_motivo:motivo });
+    if (error) throw error;
+    fechar(); await recarregarEstoque();
+    toast('Lançamento estornado.'); renderAba();
+  } catch (e) {
+    erroFolha(msgErro(e)); const b = $('#btn-folha'); if (b) b.disabled = false;
+  } finally { S.busy = false; }
+}
+
+/* ---------- estoque ---------- */
+function htmlEstoque() {
+  const baixos = S.estItem.filter(i => i.estoque_baixo).length;
+  const cats = [['todas', 'Todas'], ...Object.entries(CATEG)];
+  return `<div class="titulo-linha"><h1>Estoque</h1><button type="button" class="icone" data-acao="atualizar" aria-label="Atualizar">${ICON.atualizar}</button></div>
+  ${baixos ? `<p class="resumo-baixo">${baixos} ${baixos === 1 ? 'material com estoque baixo' : 'materiais com estoque baixo'}</p>` : ''}
+  <input id="busca-estoque" type="search" placeholder="Buscar material" autocomplete="off" aria-label="Buscar material" value="${esc(S.buscaEst)}">
+  <div class="filtros" role="group" aria-label="Categoria">${cats.map(([k, v]) => `<button type="button" class="filtro" data-acao="cat" data-id="${k}" aria-pressed="${S.cat === k}">${v}</button>`).join('')}</div>
+  <div id="lista-estoque"></div>`;
+}
+function pintarEstoque() {
+  const alvo = $('#lista-estoque'); if (!alvo) return;
+  const q = norm(S.buscaEst);
+  const itens = S.estItem.filter(i => (S.cat === 'todas' || i.categoria === S.cat) && (!q || norm(i.item).includes(q)));
+  alvo.innerHTML = itens.length ? itens.map(i => {
+    const salas = S.mapaItens.get(i.item_id)?.salas || [];
+    return `<details class="cartao item-est"><summary><span class="ie-nome">${esc(i.item)}<small>${esc(i.unidade)} · ${esc(CATEG[i.categoria] || '')}</small></span><span class="ie-saldo">${i.estoque_baixo ? '<span class="chip alerta">Baixo</span>' : ''}<b>${fmt(i.saldo)}</b></span></summary>${salas.length ? `<ul class="salas-lista">${salas.map(s => `<li><span>${esc(s.nome)}</span><b>${fmt(s.saldo)}</b></li>`).join('')}</ul>` : '<p class="meta">Sem saldo em nenhuma sala.</p>'}</details>`;
+  }).join('') : '<p class="vazio">Nenhum material encontrado.</p>';
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-acao]'); if (!el) return;
+  const a = el.dataset.acao, id = el.dataset.id;
+  if (a === 'fechar') fechar();
+  else if (a === 'ver-senha') { const i = $('#senha'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; el.textContent = ver ? 'Ocultar' : 'Mostrar'; el.setAttribute('aria-pressed', String(ver)); }
+  else if (a === 'aba') trocarAba(id);
+  else if (a === 'sair') sair();
+  else if (a === 'tentar') entrar();
+  else if (a === 'pick-func') escolherFuncionario();
+  else if (a === 'pick-item') escolherItem();
+  else if (a === 'menos') passo(-1);
+  else if (a === 'mais') passo(1);
+  else if (a === 'registrar') registrar();
+  else if (a === 'atualizar') atualizarTela();
+  else if (a === 'cat') { S.cat = id; document.querySelectorAll('.filtro').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id))); pintarEstoque(); }
+  else if (a === 'devolver') folhaDevolucao(id);
+  else if (a === 'estornar') folhaEstorno(id);
+  else if (a === 'confirmar-devolucao') confirmarDevolucao(id);
+  else if (a === 'confirmar-estorno') confirmarEstorno(id);
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.id === 'qtd') { S.form.qtd = t.value; atualizarEstadoRetirada(); }
+  else if (t.id === 'data') { S.form.data = t.value; S.form.dataAuto = false; atualizarEstadoRetirada(); }
+  else if (t.id === 'obs') { S.form.obs = t.value; }
+  else if (t.id === 'busca-estoque') { S.buscaEst = t.value; pintarEstoque(); }
+});
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (t.name === 'sala') { S.form.salaId = t.value; renderAba(); }
+  else if (t.id === 'sel-escola') {
+    S.escola = S.escolas.find(e => e.id === t.value) || null; S.form = novoForm();
+    marcarTeste();
+    $('#conteudo').innerHTML = '<p class="vazio">Carregando...</p>';
+    try { await carregarDados(); } catch (e) { toast(msgErro(e), 'erro'); }
+    const t2 = $('.escola'); if (t2) t2.textContent = S.escola?.nome || 'Rede municipal';
+    renderAba();
+  }
+});
+document.addEventListener('submit', ev => { if (ev.target.id === 'form-login') { ev.preventDefault(); aoLogin(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fechar(); });
+
+/* ---------- início ---------- */
+if (sb) {
+  sb.auth.onAuthStateChange(evento => {
+    if (evento === 'SIGNED_OUT' && S.tela !== 'login') {
+      const av = S.avisoLogin; S = novoEstado(); S.avisoLogin = av; telaLogin();
+    }
+  });
+}
+(async function iniciar() {
+  if (!sb) return telaLogin();
+  const { data } = await sb.auth.getSession();
+  if (data.session) await entrar(); else telaLogin();
+})();
+</script>
+</body>
+</html>
