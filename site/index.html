@@ -233,7 +233,7 @@ const temLib=typeof supabase!=='undefined';
 const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 
 /* ---------- estado ---------- */
-const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},loading:false};
+const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
 const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{}},
   rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
   fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi()});
@@ -312,13 +312,14 @@ async function entrar(){
 }
 async function carregarBase(){
   const [es,it,sa,fu,no]=await Promise.all([
-    q(sb.from('escolas').select('id,nome,localidade,ativa').order('nome')),
+    q(sb.from('escolas').select('id,nome,localidade,ativa,logo_path').order('nome')).catch(()=>q(sb.from('escolas').select('id,nome,localidade,ativa').order('nome'))),
     lerTudo((a,b)=>sb.from('itens').select('id,nome,unidade,categoria,ativo').order('nome').order('id').range(a,b)),
     lerTudo((a,b)=>sb.from('salas').select('id,escola_id,nome,ativa').order('nome').order('id').range(a,b)),
     lerTudo((a,b)=>sb.from('funcionarios').select('id,escola_id,nome,funcao,ativo').order('nome').order('id').range(a,b)),
     lerTudo((a,b)=>sb.from('usuarios_nomes').select('id,nome,perfil,escola_id').order('id').range(a,b))]);
   es.sort((a,b)=>(ehTeste(a)-ehTeste(b))||a.nome.localeCompare(b.nome,'pt'));
   S.escolas=es;S.itens=it;S.salas=sa;S.funcs=fu;S.nomes=no;
+  await assinarLogos();
 }
 /* ---------- tela e navegação ---------- */
 function ctxEscola(){
@@ -412,11 +413,16 @@ function abasDe(u){
   t.push(['estoque','estoque','Estoque'],['avisos','bell','Avisos'],['mais','menu','Mais']);
   return t;
 }
+function logoEscola(){
+  const e=S.escola;if(!e)return'';const url=e.logo_path&&S.logos[e.logo_path];
+  if(url)return'<img src="'+esc(url)+'" alt="">';
+  return /epaminondas|emear/i.test(e.nome)?'<img src="emear.webp" alt="">':'';
+}
 function vMobile(u){
   const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&S.nAv?'<span class="badge">'+S.nAv+'</span>':'')+(t[0]==='b-avisos'&&avisosBib().length?'<span class="badge">'+avisosBib().length+'</span>':'')+'</button>').join('');
   const tb=G.ui.tab;
   const body=modoBib(u)?vBib(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
-  return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt=""><img src="emear.webp" alt=""></div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
+  return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
   +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'</nav></div>';
 }
 /* ---------- Retirar / devolver / perda ---------- */
@@ -512,7 +518,9 @@ function vModal(){const M=G.M;if(!M||!MV[M.kind])return '';return MV[M.kind](M)}
 MV.ok=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><div style="margin:12px 0">'+M.linhas.map(l=>'<div class="kv"><span>'+esc(l)+'</span></div>').join('')+(M.func?'<div class="kv"><span class="muted">Funcionário</span><b>'+esc(M.func)+'</b></div>':'')+'</div><div class="acts"><button class="btn" data-act="fechar" type="button">Pronto</button></div>');
 MV.devolver=M=>bloco('Devolver material','<p class="muted small" style="margin-top:-6px">'+esc(nItem(M.m.item_id).nome)+' · retirado por '+esc(nFunc(M.m.funcionario_id))+' em '+br(M.m.data_fato)+'</p>'
   +campo('dv-q','Quantidade devolvida ('+esc(nItem(M.m.item_id).unidade)+')',inp('dv-q','M.qtd',M.qtd,'inputmode="decimal"')+'<span class="small muted">Pode devolver até '+fmt(M.m.resta)+'.</span>')+erroHtml(M)+botoesM('okDevolver','Confirmar devolução'));
-MV.texto=M=>bloco(esc(M.titulo),(M.aviso?'<p class="muted small" style="margin-top:-6px">'+esc(M.aviso)+'</p>':'')+M.campos.map(c=>campo('tx-'+c.k,c.l,c.sel?sel('tx-'+c.k,'M.v.'+c.k,c.sel,M.v[c.k]):inp('tx-'+c.k,'M.v.'+c.k,M.v[c.k],c.extra))).join('')+erroHtml(M)+botoesM('okTexto','Salvar'));
+MV.texto=M=>bloco(esc(M.titulo),(M.aviso?'<p class="muted small" style="margin-top:-6px">'+esc(M.aviso)+'</p>':'')
+  +(M.sug&&M.sug.length?'<div class="field"><label for="sug-q">'+(M.acao==='func'?'Já cadastrados em outras escolas':'Nomes já usados em outras escolas')+'</label><input class="in" id="sug-q" type="search" placeholder="Buscar para selecionar" autocomplete="off" data-search="sugq" value="'+esc(M.sugq||'')+'"><div id="res-sug">'+listaSug(M)+'</div><span class="small muted">Toque em um nome para preencher. Para um nome novo, preencha os campos abaixo.</span></div>':'')
+  +M.campos.map(c=>c.file?campo('tx-'+c.k,c.l,'<label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">'+ic('attach','sm')+' <span id="logo-nome">'+(M.logoFile?esc(M.logoFile.name):'Escolher imagem')+'</span><input type="file" accept="image/*" data-logo style="display:none"></label><span class="small muted" style="display:block;margin-top:4px">PNG, JPG ou WebP. Não é obrigatória: pode ser enviada depois.</span>'):campo('tx-'+c.k,c.l,c.sel?sel('tx-'+c.k,'M.v.'+c.k,c.sel,M.v[c.k]):inp('tx-'+c.k,'M.v.'+c.k,M.v[c.k],c.extra))).join('')+erroHtml(M)+botoesM('okTexto','Salvar'));
 
 /* ---------- Receber ---------- */
 const salasDe=eid=>S.salas.filter(s=>s.escola_id===eid&&s.ativa);
@@ -757,7 +765,7 @@ async function assinarCapas(){
   S.capas=S.capas||{};
   const falta=[...new Set(S.livros.map(l=>l.capa_path).filter(p=>p&&!S.capas[p]))];
   for(let i=0;i<falta.length;i+=100){
-    try{const {data}=await sb.storage.from('capas-livros').createSignedUrls(falta.slice(i,i+100),3600);
+    try{const {data}=await sb.storage.from('capas-livros').createSignedUrls(falta.slice(i,i+100),43200);
       (data||[]).forEach(x=>{if(x.signedUrl&&x.path)S.capas[x.path]=x.signedUrl})}catch(e){}
   }
 }
@@ -1110,22 +1118,68 @@ function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
   const volta=modo==='sub'?'<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>':'';
   return volta+(modo==='sub'?'<h2>Cadastros da escola</h2>':'')
+  +(u.perfil==='secretaria'?blocoLogo(eid):'')
   +'<h3 class="sec-h">Funcionários (quem retira material)</h3>'+(F.length?F.map(f=>'<div class="tile" style="cursor:default;opacity:'+(f.ativo?1:.55)+'"><div><div class="nm">'+esc(f.nome)+'</div><div class="sd">'+esc(f.funcao)+'</div></div><div class="qt"><button class="btn sec sm" data-act="togFunc" data-id="'+f.id+'" type="button">'+(f.ativo?'Desativar':'Reativar')+'</button></div></div>').join(''):'<div class="empty">Nenhum funcionário cadastrado.</div>')
   +'<button class="btn sec" style="margin-top:8px" data-act="novoFunc" data-e="'+eid+'" type="button">'+ic('plus')+' Novo funcionário</button>'
   +'<h3 class="sec-h">Salas e locais de guarda</h3>'+(SA.length?SA.map(s=>'<div class="tile" style="cursor:default;opacity:'+(s.ativa?1:.55)+'"><div class="nm">'+esc(s.nome)+'</div><div class="qt"><button class="btn sec sm" data-act="togSala" data-id="'+s.id+'" type="button">'+(s.ativa?'Desativar':'Reativar')+'</button></div></div>').join(''):'<div class="empty">Nenhuma sala cadastrada.</div>')
   +'<button class="btn sec" style="margin-top:8px" data-act="novaSala" data-e="'+eid+'" type="button">'+ic('plus')+' Nova sala</button>'
   +'<p class="small muted" style="margin-top:14px">Funcionários e salas desativados deixam de aparecer nas telas de lançamento, mas o histórico continua.</p>';
 }
-function abrirTexto(acao,titulo,campos,eid){const v={};campos.forEach(c=>v[c.k]=c.def||'');abrirM({kind:'texto',acao,titulo,campos,v,eid,erro:''})}
+const mesmoTipoEscola=(a,b)=>ehTeste(S.escolas.find(e=>e.id===a))===ehTeste(S.escolas.find(e=>e.id===b));
+function sugFunc(eid){
+  const aqui=new Set(S.funcs.filter(f=>f.escola_id===eid).map(f=>norm(f.nome))),vistos=new Set(),out=[];
+  S.funcs.filter(f=>f.escola_id!==eid&&f.ativo&&mesmoTipoEscola(f.escola_id,eid)).forEach(f=>{const k=norm(f.nome);if(aqui.has(k)||vistos.has(k))return;vistos.add(k);out.push({t:f.nome,s:f.funcao+' · '+semTeste(nEscola(f.escola_id)),v:{nome:f.nome,funcao:f.funcao}})});
+  return out.sort((a,b)=>a.t.localeCompare(b.t,'pt'));
+}
+function salasSug(eid,nomes){
+  const aqui=new Set(S.salas.filter(s=>s.escola_id===eid).map(s=>norm(s.nome))),vistos=new Set(),out=[];
+  nomes.forEach(n=>{const k=norm(n);if(!n||aqui.has(k)||vistos.has(k))return;vistos.add(k);out.push({t:n,s:'',v:{nome:n}})});
+  return out.sort((a,b)=>a.t.localeCompare(b.t,'pt'));
+}
+function listaSug(M){
+  const n=norm(M.sugq||''),L=M.sug.filter(x=>!n||norm(x.t+' '+x.s).includes(n)),mostra=L.slice(0,6);
+  if(!L.length)return'<p class="small muted" style="margin:8px 0 0">Nenhum nome encontrado. Preencha abaixo.</p>';
+  return'<div class="sug" style="margin:8px 0 6px">'+mostra.map(x=>'<button data-act="sugPick" data-i="'+M.sug.indexOf(x)+'" type="button"><b>'+esc(x.t)+'</b>'+(x.s?'<span class="small muted">'+esc(x.s)+'</span>':'')+'</button>').join('')+(L.length>6?'<p class="small muted" style="margin:4px 4px 2px">Mostrando 6 de '+L.length+'. Use a busca para achar o nome.</p>':'')+'</div>';
+}
+function abrirTexto(acao,titulo,campos,eid){
+  const v={};campos.forEach(c=>{if(!c.file)v[c.k]=c.def||''});
+  const M={kind:'texto',acao,titulo,campos,v,eid,erro:'',sug:[],sugq:'',logoFile:null};
+  if(acao==='func')M.sug=sugFunc(eid);
+  if(acao==='sala'){M.sug=salasSug(eid,S.salas.filter(s=>s.escola_id!==eid&&s.ativa&&mesmoTipoEscola(s.escola_id,eid)).map(s=>s.nome))}
+  abrirM(M);
+  if(acao==='sala'&&!ehDesk(me())){
+    sb.rpc('sugestoes_salas').then(r=>{if(G.M===M&&!r.error&&Array.isArray(r.data)){M.sug=salasSug(eid,r.data);$('#modal').innerHTML=vModal()}}).catch(()=>{});
+  }
+}
+/* logo da escola (opcional) */
+function logoParaCanvas(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c)};im.src=fr.result};fr.readAsDataURL(file)})}
+async function enviarLogo(eid,file){
+  const c=await logoParaCanvas(file);const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const path=eid+'/logo-'+Date.now()+'.png';
+  const up=await sb.storage.from('logos-escolas').upload(path,blob,{contentType:'image/png'});if(up.error)throw up.error;
+  await q(sb.from('escolas').update({logo_path:path}).eq('id',eid));
+}
+async function assinarLogos(){
+  S.logos=S.logos||{};const f=[...new Set(S.escolas.map(e=>e.logo_path).filter(p=>p&&!S.logos[p]))];if(!f.length)return;
+  try{const {data}=await sb.storage.from('logos-escolas').createSignedUrls(f,43200);(data||[]).forEach(x=>{if(x.signedUrl&&x.path)S.logos[x.path]=x.signedUrl})}catch(e){}
+}
+function blocoLogo(eid){
+  const e=S.escolas.find(x=>x.id===eid);if(!e)return'';const url=e.logo_path&&S.logos[e.logo_path];
+  return'<h3 class="sec-h">Logo da escola</h3><div class="card pad" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+   +(url?'<img src="'+esc(url)+'" alt="Logo de '+esc(semTeste(e.nome))+'" style="height:64px;max-width:140px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;border:1px solid var(--linha)">':'<div class="muted small" style="flex:1;min-width:160px">Esta escola ainda não tem logo. É opcional.</div>')
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">'+ic('attach','sm')+' '+(url?'Trocar logo':'Enviar logo')+'<input type="file" accept="image/*" data-logoesc="'+eid+'" style="display:none"></label>'+(url?'<button class="btn ghost sm" data-act="logoRm" data-e="'+eid+'" type="button">Remover</button>':'')+'</div></div>';
+}
 async function okTexto(){
   const M=G.M,v=M.v;
-  for(const c of M.campos){if(!String(v[c.k]||'').trim())return erroM('Preencha: '+c.l.toLowerCase()+'.')}
+  for(const c of M.campos){if(c.file)continue;if(!String(v[c.k]||'').trim())return erroM('Preencha: '+c.l.toLowerCase()+'.')}
+  let aviso='';
   try{
     if(M.acao==='func')await q(sb.from('funcionarios').insert({escola_id:M.eid,nome:v.nome.trim(),funcao:v.funcao.trim()}));
     else if(M.acao==='sala')await q(sb.from('salas').insert({escola_id:M.eid,nome:v.nome.trim()}));
-    else if(M.acao==='escola')await q(sb.from('escolas').insert({nome:v.nome.trim(),localidade:v.localidade}));
+    else if(M.acao==='escola'){const r=await q(sb.from('escolas').insert({nome:v.nome.trim(),localidade:v.localidade}).select('id').single());
+      if(M.logoFile){try{await enviarLogo(r.id,M.logoFile)}catch(x){aviso=' A escola foi criada, mas a logo não foi enviada ('+msgErro(x)+'). Envie depois em Cadastros.'}}}
     else if(M.acao==='item')await q(sb.from('itens').insert({nome:v.nome.trim(),unidade:v.unidade.trim(),categoria:v.categoria}));
-    await carregarBase();fecharM();toast('Salvo.');render();
+    await carregarBase();fecharM();toast('Salvo.'+aviso,!!aviso);render();
   }catch(e){erroM(msgErro(e))}
 }
 async function alternar(tabela,id,campoAtivo){
@@ -1392,7 +1446,7 @@ document.addEventListener('click',async ev=>{
     case 'rmLinhaM':G.M.itens.splice(Number(d.x),1);$('#modal').innerHTML=vModal();break;
     case 'novoFunc':abrirTexto('func','Novo funcionário',[{k:'nome',l:'Nome completo'},{k:'funcao',l:'Função (ex.: Professora)'}],d.e);break;
     case 'novaSala':abrirTexto('sala','Nova sala',[{k:'nome',l:'Nome da sala ou local de guarda'}],d.e);break;
-    case 'novaEscola':abrirTexto('escola','Nova escola',[{k:'nome',l:'Nome da escola'},{k:'localidade',l:'Localidade',sel:LOCAIS.map(l=>[l,l]),def:LOCAIS[0]}],null);break;
+    case 'novaEscola':abrirTexto('escola','Nova escola',[{k:'nome',l:'Nome da escola'},{k:'localidade',l:'Localidade',sel:LOCAIS.map(l=>[l,l]),def:LOCAIS[0]},{k:'logo',l:'Logo da escola (opcional)',file:true}],null);break;
     case 'novoItem':abrirNovoItem();break;
     case 'okTexto':await okTexto();break;
     case 'togFunc':await alternar('funcionarios',d.id,'ativo');break;
@@ -1416,12 +1470,15 @@ document.addEventListener('click',async ev=>{
     case 'redefSenha':await redefSenha(d.id);break;
     case 'togUsr':await togUsr(d.id);break;
     default:if(ACT_BIB[a])await ACT_BIB[a](el,u);break;
+    case 'sugPick':{const it=G.M.sug[Number(d.i)];if(it){Object.assign(G.M.v,it.v);$('#modal').innerHTML=vModal()}break}
+    case 'logoRm':{await q(sb.from('escolas').update({logo_path:null}).eq('id',d.e));await carregarBase();toast('Logo removida.');render();break}
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
   }}catch(e){toast(msgErro(e),true);if(el)el.disabled=false}
 });
 const buscas={ret:v=>{G.ui.ret.q=v;const r=$('#res-ret');if(r)r.innerHTML=listaRetirar()},est:v=>{G.ui.est.q=v;const r=$('#res-est');if(r)r.innerHTML=listaEst(me())},
   hq:v=>{G.ui.hf.q=v},eq:v=>{G.ui.eq=v;render();refocar('[data-search=eq]')},mq:v=>{G.ui.fil.q=v;const r=$('#res-mov');if(r){const L=movFiltrados();r.innerHTML=linhasMov(L,me());$('#cnt-mov').textContent=L.length+' registro(s) (até 200 mais recentes)'}},
-  rq:v=>{G.ui.rq=v;render();refocar('[data-search=rq]')}};
+  rq:v=>{G.ui.rq=v;render();refocar('[data-search=rq]')},
+  sugq:v=>{if(G.M){G.M.sugq=v;const r=$('#res-sug');if(r)r.innerHTML=listaSug(G.M)}}};
 Object.assign(buscas,BUSCAS_BIB);
 document.addEventListener('input',ev=>{
   const t=ev.target;
@@ -1439,6 +1496,8 @@ document.addEventListener('change',async ev=>{
     else if(t.dataset.inv)await salvarInv(t.dataset.inv,t.dataset.f,t.value);
     else if(t.dataset.nota!=null){G.ui.rec.nota=t.files[0]||null;const n=$('#nf-nome');if(n)n.textContent=G.ui.rec.nota?G.ui.rec.nota.name:'Anexar arquivo'}
     else if(t.dataset.capa!==undefined&&t.files[0]){try{abrirCrop(await capaPadrao(t.files[0]))}catch(x){toast('Não foi possível ler a foto. Tente novamente.',true)}}
+    else if(t.dataset.logo!==undefined&&t.files[0]){G.M.logoFile=t.files[0];const n=$('#logo-nome');if(n)n.textContent=t.files[0].name}
+    else if(t.dataset.logoesc!==undefined&&t.files[0]){await enviarLogo(t.dataset.logoesc,t.files[0]);await carregarBase();toast('Logo salva.');render()}
     else if(t.dataset.notarem!=null&&t.files[0])await anexarNotaDesk(t.files[0]);
   }catch(e){toast(msgErro(e),true)}
 });
