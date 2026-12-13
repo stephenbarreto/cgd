@@ -239,7 +239,7 @@ const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:tr
 const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
 const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{}},
   rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
-  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi()});
+  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi(),...exUi()});
 const G={ui:novoUi(),M:null};
 const me=()=>S.user;
 const ehDesk=u=>DESK.includes(u.perfil);
@@ -310,6 +310,7 @@ async function entrar(){
     G.ui.eEsc=G.ui.cEsc=(S.escolas[0]||{}).id||null;
     G.ui.tab=ehDesk(p)?'painel':(ehBib(p)?'b-emprestar':'retirar');
     S.loading=false;
+    if(ehEqp(p)&&S.escola)loadExt(S.escola.id).then(()=>{if(!G.M)render()}).catch(()=>{});
     await abrirAba(G.ui.tab,true);
   }catch(e){S.loading=false;S.erroCarga=msgErro(e);render()}
 }
@@ -424,7 +425,7 @@ function logoEscola(){
   return /epaminondas|emear/i.test(e.nome)?'<img src="emear.webp" alt="">':'';
 }
 function vMobile(u){
-  const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&S.nAv?'<span class="badge">'+S.nAv+'</span>':'')+(t[0]==='b-avisos'&&avisosBib().length?'<span class="badge">'+avisosBib().length+'</span>':'')+'</button>').join('');
+  const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&(S.nAv+nAtrasosExt())?'<span class="badge">'+(S.nAv+nAtrasosExt())+'</span>':'')+(t[0]==='q-emp'&&nAtrasosExt()?'<span class="badge">'+nAtrasosExt()+'</span>':'')+(t[0]==='b-avisos'&&avisosBib().length?'<span class="badge">'+avisosBib().length+'</span>':'')+'</button>').join('');
   const tb=G.ui.tab;
   const body=modoBib(u)?vBib(u):modoEq(u)?vEq(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
   return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
@@ -659,7 +660,7 @@ function cartaoAviso(a){const t=TAV[a.tipo]||['bell','a'];
   return '<div class="aviso '+(a.lido?'i':t[1])+'" style="'+(a.lido?'opacity:.65':'')+'">'+ic(t[0])+'<div class="grow"><b>'+esc(a.mensagem)+'</b><span class="small muted">'+dh(a.criado_em)+(a.escola_id&&ehDesk(me())?' · '+esc(semTeste(nEscola(a.escola_id))):'')+'</span></div>'+(a.lido?'':'<button class="btn sec sm" data-act="lerAviso" data-id="'+a.id+'" type="button">Marcar como lido</button>')+'</div>'}
 function vAvisosM(u){
   const L=S.avisos.filter(a=>G.ui.avLidos||!a.lido);
-  return '<h2>Avisos</h2><div class="muted" style="margin-bottom:12px">O que precisa da sua atenção.</div><div class="chips"><button class="chip '+(G.ui.avLidos?'on':'')+'" data-act="avLidos" type="button">Mostrar também os lidos</button></div>'
+  return '<h2>Avisos</h2><div class="muted" style="margin-bottom:12px">O que precisa da sua atenção.</div>'+(ehEqp(u)?avisoAtrasosExt():'')+'<div class="chips"><button class="chip '+(G.ui.avLidos?'on':'')+'" data-act="avLidos" type="button">Mostrar também os lidos</button></div>'
   +(L.length?L.map(cartaoAviso).join(''):'<div class="empty">Nenhum aviso no momento.</div>');
 }
 async function lerAviso(id){try{await q(sb.from('avisos').update({lido:true}).eq('id',id));await loadAvisos();await contarAvisos();render()}catch(e){toast(msgErro(e),true)}}
@@ -1138,6 +1139,7 @@ async function loadAg(eid){
     lerTudo((x,y)=>sb.from('agendamentos').select('id,equipamento_id,funcionario_id,data,horario,origem,cancelado_em,cancelado_motivo,cancelado_pelo_professor').eq('escola_id',eid).gte('data',D(-1)).lte('data',D(8)).order('data').order('horario').order('id').range(x,y)),
     q(sb.from('funcionario_contatos').select('funcionario_id,telefone').eq('escola_id',eid))]);
   S.equips=e;S.agend=a;S.contatos=c;
+  try{await loadExt(eid)}catch(x){S.exts=[];S.extDev=[];S.extOk=false}
   try{S.agLink=await q(sb.rpc('agenda_link_codigo',{p_escola:eid}))}catch(x){S.agLink=S.agLink||''}
 }
 const equipDe=id=>(S.equips||[]).find(e=>e.id===id)||{nome:'—',quantidade:1};
@@ -1149,7 +1151,7 @@ function chipsDia(sel,act){
   for(let i=0;i<=7;i++){const d=D(i);h+='<button class="chip'+(d===sel?' on':'')+'" data-act="'+act+'" data-v="'+d+'" type="button">'+(i===0?'Hoje':diaSem(d))+' '+d.slice(8)+'/'+d.slice(5,7)+'</button>'}
   return h+'</div>';
 }
-function abasEq(u){return [['q-agenda','cal','Agenda'],['q-balcao','plus','Agendar'],['q-equip','box','Equipamentos'],['q-mais','menu','Mais']]}
+function abasEq(u){return [['q-agenda','cal','Agenda'],['q-balcao','plus','Agendar'],['q-emp','truck','Empréstimos'],['q-equip','box','Equipamentos'],['q-mais','menu','Mais']]}
 
 /* ---- agenda do dia ---- */
 function linhaAg(a){
@@ -1159,7 +1161,7 @@ function linhaAg(a){
 }
 function vQAgenda(u){
   const A=G.ui.ag,L=(S.agend||[]).filter(a=>a.data===A.data),ativos=L.filter(a=>!a.cancelado_em),canc=L.filter(a=>a.cancelado_em);
-  let h='<h2>Agenda de equipamentos</h2><div class="muted" style="margin-bottom:10px">'+diaSem(A.data)+', '+br(A.data)+' · '+ativos.length+' agendamento(s)</div>'+chipsDia(A.data,'eqdia');
+  let h=avisoAtrasosExt()+'<h2>Agenda de equipamentos</h2><div class="muted" style="margin-bottom:10px">'+diaSem(A.data)+', '+br(A.data)+' · '+ativos.length+' agendamento(s)</div>'+chipsDia(A.data,'eqdia');
   if(!(S.equips||[]).length)return h+'<div class="empty">Nenhum equipamento cadastrado. '+(podeGerir(u)?'Cadastre na aba Equipamentos.':'A direção ou a vice-direção cadastra na aba Equipamentos.')+'</div>';
   [1,2,3,4].forEach(n=>{
     const x=ativos.filter(a=>a.horario===n);
@@ -1221,7 +1223,7 @@ function vQMais(u){
    +'<button class="menu-i" data-act="modoMat" type="button">'+ic('estoque')+'<span>Material da escola<br><span class="small muted" style="font-weight:400">Voltar para retirada, estoque e recebimento</span></span>'+ic('chev','chev')+'</button>'
    +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
 }
-function vEq(u){const t=G.ui.tab;return t==='q-agenda'?vQAgenda(u):t==='q-balcao'?vQBalcao(u):t==='q-equip'?vQEquip(u):vQMais(u)}
+function vEq(u){const t=G.ui.tab;return t==='q-agenda'?vQAgenda(u):t==='q-balcao'?vQBalcao(u):t==='q-emp'?vQEmp(u):t==='q-equip'?vQEquip(u):vQMais(u)}
 
 /* ---- janelas ---- */
 MV.eqform=M=>bloco(M.id?'Editar equipamento':'Novo equipamento',
@@ -1301,6 +1303,173 @@ const ACT_EQ={
   async modoEq(){G.ui.eqm=true;G.ui.bib=false;await abrirAba('q-agenda')}
 };
 const BUSCAS_EQ={eqq:v=>{G.ui.ag.q=v;const n=norm(v),F=funcsAtivas(),r=$('#res-eqq');if(r)r.innerHTML=listaQTel(n?F.filter(f=>norm(f.nome).includes(n)):F)}};
+/* ---------- Empréstimo de itens para outro setor (foto obrigatória na saída) ---------- */
+function exNovo(){return {item:'',qtd:'1',quem:'',setor:'',prev:D(7),foto:null,erro:'',salvando:false}}
+function exUi(){return {exf:exNovo(),exv:{q:'',ver:'abertos'}}}
+const restaExt=e=>e.quantidade-e.qtd_devolvida;
+const atrasoExt=e=>!e.encerrado_em&&e.prevista_em<D(0);
+const diasAtraso=e=>diasEntre(e.prevista_em,D(0));
+const atrasosExt=()=>(S.exts||[]).filter(atrasoExt);
+const nAtrasosExt=()=>ehEqp(S.user||{})?atrasosExt().length:0;
+async function loadExt(eid){
+  S.exts=[];S.extDev=[];S.extOk=false;if(!eid)return;
+  S.exts=await q(sb.from('emprestimos_externos').select('id,item,quantidade,qtd_devolvida,quem_levou,setor,retirado_em,prevista_em,foto_path,encerrado_em').eq('escola_id',eid).or('encerrado_em.is.null,retirado_em.gte.'+D(-90)).order('prevista_em').order('id'));
+  S.extOk=true;
+  const ids=S.exts.map(e=>e.id);
+  if(ids.length)S.extDev=await q(sb.from('emprestimos_externos_devolucoes').select('id,emprestimo_id,quantidade,foto_path,devolvido_em').in('emprestimo_id',ids.slice(0,300)).order('devolvido_em'));
+  await assinarFotosExt();
+}
+async function assinarFotosExt(){
+  S.fotosExt=S.fotosExt||{};
+  const f=[...new Set(S.exts.map(e=>e.foto_path).concat((S.extDev||[]).map(d=>d.foto_path)).filter(p=>p&&!S.fotosExt[p]))];
+  for(let i=0;i<f.length;i+=100){
+    try{const {data}=await sb.storage.from('fotos-emprestimos').createSignedUrls(f.slice(i,i+100),43200);
+      (data||[]).forEach(x=>{if(x.signedUrl&&x.path)S.fotosExt[x.path]=x.signedUrl})}catch(e){}
+  }
+}
+const fotoExt=p=>(S.fotosExt||{})[p]||'';
+function miniExt(p,tam){const u=fotoExt(p),s='width:'+tam+'px;height:'+tam+'px;border-radius:10px;flex:none;object-fit:cover;background:#e8e3d3';
+  return u?'<img src="'+esc(u)+'" alt="Foto do item" style="'+s+'">':'<div style="'+s+';display:flex;align-items:center;justify-content:center;color:var(--suave)">'+ic('box')+'</div>'}
+function pillExt(e){
+  if(e.encerrado_em)return '<span class="pill ok">Devolvido</span>';
+  if(atrasoExt(e)){const d=diasAtraso(e);return '<span class="pill zero">Atrasado há '+d+(d===1?' dia':' dias')+'</span>'}
+  const f=diasEntre(D(0),e.prevista_em);return '<span class="pill info">'+(f===1?'Devolver amanhã':'Devolver em '+f+' dias')+'</span>';
+}
+function cartaoExt(e){
+  const r=restaExt(e);
+  return '<button class="tile" data-act="exabrir" data-id="'+e.id+'" type="button" style="gap:12px;text-align:left">'+miniExt(e.foto_path,64)
+   +'<div style="min-width:0;flex:1"><div class="nm">'+esc(e.item)+(e.quantidade>1?' <span class="muted">('+e.quantidade+')</span>':'')+'</div>'
+   +'<div class="sd">'+esc(e.quem_levou)+' · '+esc(e.setor)+'</div>'
+   +'<div class="sd">Saiu '+br(e.retirado_em)+' · prevista '+br(e.prevista_em)+(!e.encerrado_em&&e.qtd_devolvida?' · faltam '+r:'')+'</div><div style="margin-top:4px">'+pillExt(e)+'</div></div></button>';
+}
+function avisoAtrasosExt(){
+  const A=atrasosExt();if(!A.length)return '';
+  return '<div class="aviso r" role="alert"><div class="grow"><b>'+A.length+(A.length===1?' item não foi devolvido no prazo':' itens não foram devolvidos no prazo')+'</b>'
+   +A.slice(0,4).map(e=>'<div class="small">'+esc(e.item)+' · '+esc(e.setor)+' · '+diasAtraso(e)+'d de atraso</div>').join('')
+   +'<button class="btn sec sm" style="margin-top:8px" data-act="exir" type="button">Ver empréstimos</button></div></div>';
+}
+
+/* ---- aba Empréstimos ---- */
+function vQEmp(u){
+  if(!S.extOk)return '<h2>Empréstimos</h2><div class="empty">Esta função ainda não foi ativada no banco de dados. Peça ao responsável pelo sistema para rodar o arquivo cgd-emprestimo-externo.sql.</div>';
+  if(G.ui.sub==='exnovo')return vExNovo(u);
+  const V=G.ui.exv,L=S.exts.slice();
+  const ab=L.filter(e=>!e.encerrado_em),atr=ab.filter(atrasoExt),emDia=ab.filter(e=>!atrasoExt(e)),dev=L.filter(e=>e.encerrado_em).sort((a,b)=>b.encerrado_em.localeCompare(a.encerrado_em));
+  return '<h2>Empréstimos</h2><div class="muted" style="margin-bottom:12px">Pratos, cama elástica, som... tudo que sai da escola para outro setor.</div>'
+   +'<button class="btn big" style="margin-bottom:14px" data-act="exnovo" type="button">'+ic('plus')+' Registrar saída</button>'
+   +(atr.length?'<h3 class="sec-h" style="color:var(--erro)">Atrasados ('+atr.length+')</h3><div class="lista">'+atr.map(cartaoExt).join('')+'</div>':'')
+   +'<h3 class="sec-h">Em aberto ('+emDia.length+')</h3>'+(emDia.length?'<div class="lista">'+emDia.map(cartaoExt).join('')+'</div>':'<div class="empty">Nenhum item emprestado no momento.</div>')
+   +(dev.length?'<h3 class="sec-h">Devolvidos (últimos 90 dias)</h3><div class="lista">'+dev.map(cartaoExt).join('')+'</div>':'');
+}
+function vExNovo(u){
+  const F=G.ui.exf,fo=F.foto;
+  return '<button class="btn ghost" data-act="exlista" type="button">'+ic('back','sm')+' Voltar</button><h2>Registrar saída</h2>'
+   +'<div class="muted" style="margin-bottom:12px">Tudo é obrigatório. Sem a foto do item, o registro não é salvo.</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 90px;gap:10px">'
+   +campo('ex-i','O que está saindo','<input class="in" id="ex-i" data-bind="ui.exf.item" value="'+esc(F.item)+'" placeholder="Ex.: pratos de vidro" autocomplete="off">')
+   +campo('ex-q','Quantidade','<input class="in" id="ex-q" type="number" min="1" max="9999" inputmode="numeric" data-bind="ui.exf.qtd" value="'+esc(F.qtd)+'">')+'</div>'
+   +campo('ex-n','Quem está levando','<input class="in" id="ex-n" data-bind="ui.exf.quem" value="'+esc(F.quem)+'" placeholder="Nome completo" autocomplete="off">')
+   +campo('ex-s','Para qual setor','<input class="in" id="ex-s" list="dl-setor" data-bind="ui.exf.setor" value="'+esc(F.setor)+'" placeholder="Ex.: Secretaria de Cultura" autocomplete="off"><datalist id="dl-setor">'+(S.setores||[]).map(s=>'<option value="'+esc(s)+'">').join('')+'</datalist>')
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+   +campo('ex-r','Retirada','<input class="in" id="ex-r" value="'+br(D(0))+' (hoje)" disabled>')
+   +campo('ex-p','Devolução prevista','<input class="in" id="ex-p" type="date" min="'+D(1)+'" max="'+D(365)+'" data-bind="ui.exf.prev" value="'+esc(F.prev)+'">')+'</div>'
+   +'<label>Foto do item (obrigatória)</label>'
+   +(fo?'<img src="'+fo+'" alt="Foto do item" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px"><button class="btn sec sm" data-act="exfoto" type="button">'+ic('camera','sm')+' Tirar outra foto</button>'
+       :'<button class="btn sec big" data-act="exfoto" type="button" style="min-height:96px;border-style:dashed">'+ic('camera')+' Tirar foto do item</button>')
+   +(F.erro?'<div class="err" role="alert" style="margin-top:10px">'+esc(F.erro)+'</div>':'')
+   +'<button class="btn big" style="margin-top:14px" data-act="exsalvar" type="button"'+(fo&&!F.salvando?'':' disabled')+'>'+(F.salvando?'Enviando a foto...':'Registrar saída')+'</button>'
+   +(fo?'':'<p class="small muted" style="margin-top:8px;text-align:center">O botão libera depois da foto.</p>');
+}
+
+/* ---- janelas ---- */
+MV.exfoto=M=>bloco('Foto do item','<div style="position:relative;width:100%;aspect-ratio:4/3;background:#16293f;border-radius:12px;overflow:hidden"><video id="exf-v" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;display:block"></video></div>'
+  +'<p class="small muted" id="exf-msg" style="text-align:center;margin:10px 0">Abrindo a câmera…</p>'
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="extirar" type="button">'+ic('camera')+' Tirar foto</button></div>'
+  +'<label class="btn sec sm" style="margin-top:10px;width:100%;cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">Usar a câmera do aparelho<input type="file" accept="image/*" capture="environment" data-exfoto style="display:none"></label>');
+MV.exdet=M=>{
+  const e=S.exts.find(x=>x.id===M.id);if(!e)return '';
+  const D2=(S.extDev||[]).filter(d=>d.emprestimo_id===e.id);
+  return bloco(esc(e.item)+(e.quantidade>1?' ('+e.quantidade+')':''),
+   (fotoExt(e.foto_path)?'<img src="'+esc(fotoExt(e.foto_path))+'" alt="Foto do item na saída" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-bottom:10px">':'<div class="small muted" style="margin-bottom:10px">Foto indisponível agora.</div>')
+   +'<div class="kv"><span>Levou</span><b>'+esc(e.quem_levou)+'</b></div><div class="kv"><span>Setor</span><b>'+esc(e.setor)+'</b></div>'
+   +'<div class="kv"><span>Saída</span><b>'+br(e.retirado_em)+'</b></div><div class="kv"><span>Devolução prevista</span><b>'+br(e.prevista_em)+'</b></div>'
+   +'<div class="kv"><span>Situação</span>'+pillExt(e)+'</div>'
+   +(e.qtd_devolvida?'<div class="kv"><span>Já devolvido</span><b>'+e.qtd_devolvida+' de '+e.quantidade+'</b></div>':'')
+   +(D2.length?'<h3 class="sec-h">Devoluções</h3>'+D2.map(d=>'<div class="kv"><span>'+br(d.devolvido_em)+(d.foto_path&&fotoExt(d.foto_path)?' · <a href="'+esc(fotoExt(d.foto_path))+'" target="_blank" rel="noopener">ver foto</a>':'')+'</span><b>'+d.quantidade+'</b></div>').join(''):'')
+   +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Fechar</button>'+(e.encerrado_em?'':'<button class="btn" data-act="exdevAbrir" data-id="'+e.id+'" type="button">Registrar devolução</button>')+'</div>');
+};
+MV.exdev=M=>{
+  const e=S.exts.find(x=>x.id===M.id);if(!e)return '';const r=restaExt(e);
+  return bloco('Devolução',
+   '<div class="card pad" style="margin-bottom:12px"><b>'+esc(e.item)+'</b><div class="small muted">'+esc(e.quem_levou)+' · '+esc(e.setor)+' · faltam '+r+' de '+e.quantidade+'</div></div>'
+   +campo('exd-q','Quantidade devolvida agora','<input class="in" id="exd-q" type="number" min="1" max="'+r+'" inputmode="numeric" data-bind="M.v.qtd" value="'+esc(M.v.qtd)+'"><span class="small muted">Para devolução parcial, digite menos que '+r+'.</span>')
+   +'<label>Foto da devolução (opcional)</label>'
+   +(M.foto?'<img src="'+M.foto+'" alt="Foto da devolução" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:8px">':'')
+   +'<label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">'+ic('camera','sm')+' '+(M.foto?'Tirar outra':'Tirar foto')+'<input type="file" accept="image/*" capture="environment" data-exdevfoto style="display:none"></label>'
+   +(M.erro?'<div class="err" role="alert" style="margin-top:10px">'+esc(M.erro)+'</div>':'')
+   +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Voltar</button><button class="btn" data-act="exdevok" type="button">Confirmar devolução</button></div>');
+};
+
+/* ---- câmera e envio ---- */
+async function ligarCamEx(){
+  const msg=t=>{const m=$('#exf-msg');if(m)m.textContent=t};
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador não abre a câmera aqui. Use o botão abaixo.');return}
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1600}},audio:false});
+    const v=$('#exf-v');if(!v){pararCam();return}
+    v.srcObject=camStream;await v.play().catch(()=>{});msg('Mostre o item inteiro e toque em Tirar foto.');
+  }catch(e){msg('Não foi possível abrir a câmera (permissão negada?). Use o botão abaixo.')}
+}
+const arquivoParaJpeg=file=>capaPadrao(file).then(c=>c.toDataURL('image/jpeg',.8));
+async function enviarFotoExt(dataUrl){
+  const blob=await (await fetch(dataUrl)).blob();
+  const path=eidEq()+'/'+crypto.randomUUID()+'.jpg';
+  const r=await sb.storage.from('fotos-emprestimos').upload(path,blob,{contentType:'image/jpeg'});if(r.error)throw r.error;
+  return path;
+}
+const ACT_EXT={
+  async exir(){G.ui.eqm=true;G.ui.bib=false;await abrirAba('q-emp')},
+  exlista(){G.ui.sub=null;G.reset=true;render()},
+  async exnovo(){G.ui.exf=exNovo();G.ui.sub='exnovo';G.reset=true;
+    try{const r=await sb.rpc('sugestoes_setores');S.setores=(!r.error&&Array.isArray(r.data))?r.data:[]}catch(e){S.setores=[]}render()},
+  exfoto(){abrirM({kind:'exfoto'});setTimeout(ligarCamEx,60)},
+  extirar(){
+    const v=$('#exf-v');if(!v||!v.videoWidth){toast('A câmera ainda não abriu.',true);return}
+    const c=fotoParaCanvas(v,v.videoWidth,v.videoHeight,1280);
+    G.ui.exf.foto=c.toDataURL('image/jpeg',.8);G.ui.exf.erro='';fecharM();render();
+  },
+  exabrir(el){abrirM({kind:'exdet',id:el.dataset.id})},
+  exdevAbrir(el){const e=S.exts.find(x=>x.id===el.dataset.id);abrirM({kind:'exdev',id:e.id,foto:null,v:{qtd:String(restaExt(e))},erro:''})},
+  async exsalvar(el){
+    const F=G.ui.exf;F.erro='';
+    const qt=parseInt(F.qtd,10);
+    if(F.item.trim().length<2)F.erro='Informe o que está saindo.';
+    else if(!(qt>=1))F.erro='Informe a quantidade.';
+    else if(F.quem.trim().length<3)F.erro='Informe o nome de quem está levando.';
+    else if(F.setor.trim().length<2)F.erro='Informe o setor.';
+    else if(!F.prev||F.prev<=D(0))F.erro='A devolução prevista deve ser depois de hoje.';
+    else if(!F.foto)F.erro='Tire a foto do item.';
+    else if(navigator.onLine===false)F.erro='Sem internet. Nada foi salvo. Conecte e tente de novo.';
+    if(F.erro){render();return}
+    F.salvando=true;render();
+    try{
+      const path=await enviarFotoExt(F.foto);
+      await q(sb.rpc('registrar_emprestimo_externo',{p_item:F.item.trim(),p_qtd:qt,p_quem:F.quem.trim(),p_setor:F.setor.trim(),p_prevista:F.prev,p_foto:path}));
+      const it=F.item.trim(),qm=F.quem.trim();G.ui.exf=exNovo();G.ui.sub=null;await loadExt(eidEq());render();
+      toast('Saída registrada: '+it+' com '+qm+'.');
+    }catch(x){F.salvando=false;F.erro='Não foi salvo. '+msgErro(x);render()}
+  },
+  async exdevok(el){
+    const M=G.M,e=S.exts.find(x=>x.id===M.id),qt=parseInt(M.v.qtd,10);
+    if(!(qt>=1&&qt<=restaExt(e)))return erroM('A quantidade deve ser de 1 a '+restaExt(e)+'.');
+    if(navigator.onLine===false)return erroM('Sem internet. Nada foi salvo.');
+    el.disabled=true;
+    try{let path=null;if(M.foto)path=await enviarFotoExt(M.foto);
+      const r=await q(sb.rpc('devolver_emprestimo_externo',{p_id:e.id,p_qtd:qt,p_foto:path}));
+      fecharM();await loadExt(eidEq());render();toast(r&&r.restante?'Devolução parcial registrada. Faltam '+r.restante+'.':'Devolução registrada.')}
+    catch(x){erroM(msgErro(x));el.disabled=false}
+  }
+};
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -1657,7 +1826,7 @@ document.addEventListener('click',async ev=>{
     case 'okNovoUsr':await okNovoUsr();break;
     case 'redefSenha':await redefSenha(d.id);break;
     case 'togUsr':await togUsr(d.id);break;
-    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);break;
+    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);else if(ACT_EXT[a])await ACT_EXT[a](el,u);break;
     case 'sugPick':{const it=G.M.sug[Number(d.i)];if(it){Object.assign(G.M.v,it.v);$('#modal').innerHTML=vModal()}break}
     case 'logoRm':{await q(sb.from('escolas').update({logo_path:null}).eq('id',d.e));await carregarBase();toast('Logo removida.');render();break}
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
@@ -1686,6 +1855,8 @@ document.addEventListener('change',async ev=>{
     else if(t.dataset.capa!==undefined&&t.files[0]){try{abrirCrop(await capaPadrao(t.files[0]))}catch(x){toast('Não foi possível ler a foto. Tente novamente.',true)}}
     else if(t.dataset.logo!==undefined&&t.files[0]){G.M.logoFile=t.files[0];const n=$('#logo-nome');if(n)n.textContent=t.files[0].name}
     else if(t.dataset.logoesc!==undefined&&t.files[0]){await enviarLogo(t.dataset.logoesc,t.files[0]);await carregarBase();toast('Logo salva.');render()}
+    else if(t.dataset.exfoto!==undefined&&t.files[0]){G.ui.exf.foto=await arquivoParaJpeg(t.files[0]);G.ui.exf.erro='';fecharM();render()}
+    else if(t.dataset.exdevfoto!==undefined&&t.files[0]){G.M.foto=await arquivoParaJpeg(t.files[0]);$('#modal').innerHTML=vModal()}
     else if(t.dataset.notarem!=null&&t.files[0])await anexarNotaDesk(t.files[0]);
   }catch(e){toast(msgErro(e),true)}
 });
