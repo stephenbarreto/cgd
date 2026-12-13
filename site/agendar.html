@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="robots" content="noindex,nofollow">
+<title>Agendar equipamento</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--papel:#f4efe4;--folha:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--margem:#c9473d;--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--info:#1f3a5f;--info-bg:#e6edf7;--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--papel) repeating-linear-gradient(to bottom,transparent 0 31px,rgba(31,58,95,.07) 31px 32px)}
+h1,h2,h3{margin:0;line-height:1.2;font-family:Georgia,"Iowan Old Style",serif;color:var(--tinta)}
+h1{font-size:24px}h2{font-size:21px;margin-bottom:4px}h3{font-size:18px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.topo{background:var(--folha);border-bottom:3px double var(--linha);padding:10px 16px;text-align:center}
+.logos{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:6px}
+.logos img{height:44px;width:auto;max-width:30%;object-fit:contain}
+.topo p{margin:2px 0 0;color:var(--suave);font-size:14px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+.muted{color:var(--suave)}.small{font-size:13.5px}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin:0 0 6px}
+.in{font:inherit;color:inherit;width:100%;min-height:50px;padding:10px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:12px}
+.field{margin-bottom:14px}
+.err{color:var(--erro);font-size:14.5px;margin:8px 0;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;min-height:48px;font-weight:700;background:var(--tinta);color:#fff;text-decoration:none}
+.btn:hover{background:var(--tinta-d)}
+.btn.sec{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta)}
+.btn.wa{background:#1d7a46}
+.btn.warn{background:var(--erro)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--folha);border:1px solid var(--linha);border-radius:var(--r);box-shadow:var(--sombra);padding:16px;margin-bottom:12px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nota{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--info-bg);color:var(--tinta);font-size:14.5px;margin-bottom:14px}
+.abas{display:flex;gap:8px;margin-bottom:12px}
+.abas button{flex:1;border:1.5px solid var(--linha);background:var(--folha);border-radius:12px;min-height:46px;font-weight:700;color:var(--texto)}
+.abas button.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.dias::-webkit-scrollbar{display:none}
+.dia{flex:none;min-width:64px;border:1.5px solid var(--linha);background:var(--folha);border-radius:12px;padding:6px 8px;text-align:center;color:var(--texto);line-height:1.15}
+.dia b{display:block;font-size:19px;font-family:Georgia,serif}.dia span{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.dia.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.eq-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.eq-h small{color:var(--suave)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{border:1.5px solid var(--linha);background:var(--folha);border-radius:12px;min-height:62px;padding:6px 4px;color:var(--texto);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-align:center}
+.slot b{font-size:15px}.slot span{font-size:12px;color:var(--suave)}
+.slot.livre{border-color:var(--ok)}.slot.livre span{color:var(--ok);font-weight:700}
+.slot.sel{background:var(--tinta);border-color:var(--tinta);color:#fff}.slot.sel span{color:#fff}
+.slot.ocup{background:#eee9db;border-style:dashed;color:#6b6656}
+.slot.meu{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}.slot.meu span{color:var(--ok);font-weight:700}
+.recreio{display:flex;align-items:center;gap:10px;margin:10px 0;color:var(--suave);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.recreio:before,.recreio:after{content:"";flex:1;border-top:1.5px dashed var(--linha)}
+.slot4{grid-template-columns:1fr}
+.msg{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--alerta-bg);color:var(--alerta);font-size:14.5px;font-weight:600}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--folha);border-top:1.5px solid var(--linha);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(31,58,95,.1)}
+.barra .in-bar{max-width:640px;margin:0 auto}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--linha)}.item:last-child{border:0}
+.res{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--linha)}.res:last-child{border:0}
+.res.f b{color:var(--erro)}.res.o b{color:var(--ok)}
+.foot{text-align:center;color:var(--suave);font-size:12.5px;margin:22px 0 4px}.foot b{color:var(--texto)}
+.sr{position:absolute;left:-9999px}
+.spin{text-align:center;padding:40px 10px;color:var(--suave)}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="logos"><img src="brasao.webp" alt="Brasão da Prefeitura de Curral de Dentro"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><img src="emear.webp" alt="Escola"></div>
+  <h1>Agendar equipamento</h1>
+  <p id="escola"></p>
+</header>
+<main id="app"><div class="spin">Carregando...</div></main>
+<div id="barra"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+const URL_='https://aeqqvrgeoknlijjbwzia.supabase.co';
+const CHAVE='sb_publishable_TlmknsuDcEmm5tuiBHcz1A_v81scAXk';
+const COD=new URLSearchParams(location.search).get('c')||'';
+const sb=supabase.createClient(URL_,CHAVE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HOR=['1º horário','2º horário','3º horário','4º horário'];
+const DS=['dom','seg','ter','qua','qui','sex','sáb'];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const LS='cgd-agenda-'+COD;
+let st={tela:'id',grade:null,servs:[],func:'',tel:'',lembrar:true,aba:'agendar',data:'',sel:{},msgSlot:'',erro:'',busy:false,meus:null,resumo:null,filtro:''};
+
+function lerLS(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
+function gravarLS(o){try{if(o)localStorage.setItem(LS,JSON.stringify(o));else localStorage.removeItem(LS)}catch(e){}}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function parseD(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function fmtD(s){const d=parseD(s);return DS[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')}
+function dias(){const h=parseD(st.grade&&st.grade.hoje||ymd(new Date()));const r=[];for(let i=0;i<=7;i++){const d=new Date(h);d.setDate(h.getDate()+i);r.push(ymd(d))}return r}
+const nomeServ=id=>{const s=st.servs.find(x=>x.id===id);return s?s.nome:''};
+const digitos=t=>String(t||'').replace(/\D/g,'');
+
+async function rpc(nome,args){
+  try{const {data,error}=await sb.rpc(nome,args);
+    if(error)return{ok:false,erro:'Não foi possível conectar. Verifique a internet e tente de novo.'};
+    return data||{ok:false,erro:'Resposta vazia. Tente de novo.'};
+  }catch(e){return{ok:false,erro:'Não foi possível conectar. Verifique a internet e tente de novo.'}}
+}
+async function carregarGrade(){
+  const r=await rpc('agenda_pub_grade',{p_codigo:COD,p_data:st.data||ymd(new Date())});
+  return r;
+}
+
+function ic(n){const p={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',wa:'<path d="M21 12a9 9 0 1 1-3.6-7.2L21 3l-1 4.2A9 9 0 0 1 21 12z"/><path d="M8.5 9c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',inf:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+  return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(p[n]||'')+'</svg>'}
+
+function render(){
+  const a=$('app'),b=$('barra');b.innerHTML='';
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(st.tela==='erro'){a.innerHTML='<div class="card"><h2>Link não funciona</h2><p>'+esc(st.erro)+'</p></div>'+foot();return}
+  if(st.tela==='id'){a.innerHTML=telaId()+foot();return}
+  if(st.tela==='resumo'){a.innerHTML=telaResumo()+foot();return}
+  a.innerHTML=telaPrincipal()+foot();
+  if(st.aba==='agendar'){
+    const n=Object.keys(st.sel).length;
+    if(n)b.innerHTML='<div class="barra"><div class="in-bar"><button class="btn big" data-a="confirmar"'+(st.busy?' disabled':'')+'>'+(st.busy?'Agendando...':'Confirmar '+n+(n===1?' horário':' horários'))+'</button></div></div>';
+  }
+}
+const foot=()=>'<p class="foot">Sistema desenvolvido por <b>Stephen Barreto</b></p>';
+
+function telaId(){
+  const f=st.filtro.trim().toLowerCase();
+  const lista=st.servs.filter(s=>!f||s.nome.toLowerCase().includes(f));
+  return '<p class="muted" style="margin:0 0 14px">Escolha seu nome e digite seu telefone. É a única identificação. Não precisa de senha.</p>'
+   +'<div class="card">'
+   +'<div class="field"><label for="filtro">Seu nome</label><input class="in" id="filtro" data-i="filtro" placeholder="Digite para procurar" value="'+esc(st.filtro)+'" autocomplete="off">'
+   +'<select class="in" id="func" data-i="func" size="'+Math.min(Math.max(lista.length,2),6)+'" style="margin-top:8px;padding:6px" aria-label="Lista de servidores">'
+   +lista.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===st.func?' selected':'')+'>'+esc(s.nome)+'</option>').join('')+'</select>'
+   +(lista.length?'':'<p class="small muted">Nenhum nome encontrado. Se o seu não aparece, peça à secretaria para cadastrar seu telefone.</p>')+'</div>'
+   +'<div class="field"><label for="tel">Telefone com DDD</label><input class="in" id="tel" data-i="tel" inputmode="tel" autocomplete="tel" placeholder="(38) 99999-9999" value="'+esc(st.tel)+'"></div>'
+   +'<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:500;color:var(--texto)"><input type="checkbox" data-i="lembrar" '+(st.lembrar?'checked':'')+' style="width:20px;height:20px"> Lembrar neste aparelho</label>'
+   +(st.erro?'<div class="err" role="alert">'+esc(st.erro)+'</div>':'')
+   +'<button class="btn big" style="margin-top:12px" data-a="entrar"'+(st.busy?' disabled':'')+'>'+(st.busy?'Conferindo...':'Entrar')+'</button></div>';
+}
+
+function telaPrincipal(){
+  let h='<div class="item" style="padding-top:0"><div><b>'+esc(nomeServ(st.func))+'</b><div class="small muted">Você está identificado</div></div><button class="btn sec sm" data-a="sair">Trocar</button></div>';
+  h+='<div class="abas"><button data-a="aba" data-v="agendar" class="'+(st.aba==='agendar'?'on':'')+'">Agendar</button><button data-a="aba" data-v="meus" class="'+(st.aba==='meus'?'on':'')+'">Meus agendamentos</button></div>';
+  if(st.aba==='meus')return h+telaMeus();
+  h+='<div class="nota">'+ic('inf')+'<div>Você pode agendar no máximo <b>2 horários por dia</b> de cada equipamento.</div></div>';
+  h+='<div class="dias" role="tablist" aria-label="Dia">'+dias().map((d,i)=>{const o=parseD(d);return '<button class="dia'+(d===st.data?' on':'')+'" data-a="dia" data-v="'+d+'"><span>'+(i===0?'hoje':DS[o.getDay()])+'</span><b>'+String(o.getDate()).padStart(2,'0')+'</b><span>'+MES[o.getMonth()]+'</span></button>'}).join('')+'</div>';
+  if(st.erro)h+='<div class="err" role="alert">'+esc(st.erro)+'</div>';
+  const eqs=(st.grade&&st.grade.equipamentos)||[];
+  if(!eqs.length)return h+'<div class="card muted">Nenhum equipamento cadastrado ainda. Fale com a secretaria.</div>';
+  return h+eqs.map(cardEq).join('');
+}
+
+function slotBtn(e,s){
+  const k=e.id+'|'+s.h;
+  const meu=(s.quem||[]).some(q=>q.id===st.func);
+  const lbl=HOR[s.h-1];
+  const msg=st.msgSlot===k;
+  let cls='slot',sub='';
+  if(meu){cls+=' meu';sub='Seu'}
+  else if(st.sel[k]){cls+=' sel';sub='Escolhido'}
+  else if(s.livres>0){cls+=' livre';sub=s.livres+(s.livres===1?' livre':' livres')}
+  else{cls+=' ocup';sub='Indisponível'}
+  return '<button class="'+cls+'" data-a="slot" data-e="'+esc(e.id)+'" data-h="'+s.h+'" aria-pressed="'+(!!st.sel[k])+'"><b>'+lbl.replace(' horário','')+'</b><span>'+sub+'</span></button>';
+}
+function cardEq(e){
+  const sl=e.slots||[];
+  const msgK=st.msgSlot.split('|');
+  let msg='';
+  if(msgK[0]===e.id){const s=sl.find(x=>x.h===+msgK[1]);if(s&&s.livres<=0)msg='<div class="msg" role="status">Já agendado por '+esc((s.quem||[]).map(q=>q.nome).join(', '))+'</div>';
+    else if(s&&(s.quem||[]).some(q=>q.id===st.func))msg='<div class="msg" role="status">Este horário já é seu. Para cancelar, vá em Meus agendamentos.</div>'}
+  if(st.msgLim===e.id)msg='<div class="msg" role="status">Limite de 2 horários por dia neste equipamento.</div>';
+  return '<section class="card" aria-label="'+esc(e.nome)+'"><div class="eq-h"><h3>'+esc(e.nome)+'</h3><small>'+e.quantidade+(e.quantidade===1?' unidade':' unidades')+'</small></div>'
+   +'<div class="slots">'+sl.filter(s=>s.h<=3).map(s=>slotBtn(e,s)).join('')+'</div>'
+   +'<div class="recreio">Recreio</div>'
+   +'<div class="slots slot4">'+sl.filter(s=>s.h===4).map(s=>slotBtn(e,s).replace('<b>4º</b>','<b>4º horário</b> (depois do recreio)')).join('')+'</div>'+msg+'</section>';
+}
+
+function telaMeus(){
+  if(st.meus==null)return '<div class="spin">Carregando...</div>';
+  if(st.erro)return '<div class="err" role="alert">'+esc(st.erro)+'</div>';
+  if(!st.meus.length)return '<div class="card muted" style="text-align:center">Você não tem agendamentos de hoje em diante.</div>';
+  return '<div class="card">'+st.meus.map(m=>'<div class="item"><div><b>'+esc(m.equipamento)+'</b><div class="small muted">'+esc(fmtD(m.data))+' · '+HOR[m.horario-1]+(m.horario===4?' (depois do recreio)':'')+'</div></div><button class="btn sec sm" data-a="cancelar" data-id="'+esc(m.id)+'">Cancelar</button></div>').join('')+'</div>';
+}
+
+function textoWA(itens){
+  const l=['Agendamento de equipamento - '+(st.grade&&st.grade.escola||''),'Servidor: '+nomeServ(st.func)];
+  itens.forEach(i=>l.push('- '+i.eq+': '+fmtD(i.data)+', '+HOR[i.h-1]+(i.h===4?' (depois do recreio)':'')));
+  return l.join('\n');
+}
+function telaResumo(){
+  const r=st.resumo,ok=r.filter(x=>x.ok),f=r.filter(x=>!x.ok);
+  let h='<div class="card"><h2>'+(ok.length?'Agendamento feito':'Nada foi agendado')+'</h2>';
+  h+=r.map(x=>'<div class="res '+(x.ok?'o':'f')+'">'+ic(x.ok?'ok':'inf')+'<div><b>'+esc(x.eq)+'</b> · '+esc(fmtD(x.data))+' · '+HOR[x.h-1]+(x.ok?'':'<div class="small">'+esc(x.erro)+'</div>')+'</div></div>').join('');
+  h+='</div>';
+  if(ok.length)h+='<a class="btn wa big" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(textoWA(ok))+'">'+ic('wa')+' Enviar comprovante no WhatsApp</a><div style="height:10px"></div>';
+  h+='<button class="btn sec big" data-a="voltar">'+(f.length&&!ok.length?'Voltar e escolher outro horário':'Agendar mais')+'</button>';
+  return h;
+}
+
+async function atualizarGrade(){
+  const r=await carregarGrade();
+  if(!r.ok){st.erro=r.erro;return false}
+  st.grade=r;st.servs=r.servidores||[];st.erro='';return true;
+}
+async function carregarMeus(){
+  const r=await rpc('agenda_pub_meus',{p_codigo:COD,p_func:st.func,p_tel:st.tel});
+  if(r.ok){st.meus=r.itens;st.erro=''}else{st.meus=[];st.erro=r.erro}
+}
+
+async function acao(el){
+  const a=el.dataset.a;
+  if(a==='entrar'){
+    if(!st.func){st.erro='Escolha seu nome na lista.';return render()}
+    if(digitos(st.tel).length<10){st.erro='Digite o telefone com DDD.';return render()}
+    st.busy=true;st.erro='';render();
+    const r=await rpc('agenda_pub_meus',{p_codigo:COD,p_func:st.func,p_tel:st.tel});
+    st.busy=false;
+    if(!r.ok){st.erro=r.erro;return render()}
+    st.meus=r.itens;
+    gravarLS(st.lembrar?{func:st.func,tel:st.tel}:null);
+    st.tela='principal';st.aba='agendar';st.sel={};
+    await atualizarGrade();return render();
+  }
+  if(a==='sair'){gravarLS(null);st.tel='';st.func='';st.tela='id';st.sel={};st.erro='';st.filtro='';return render()}
+  if(a==='aba'){st.aba=el.dataset.v;st.erro='';if(st.aba==='meus'){st.meus=null;render();await carregarMeus()}else await atualizarGrade();return render()}
+  if(a==='dia'){st.data=el.dataset.v;st.sel={};st.msgSlot='';st.msgLim='';await atualizarGrade();return render()}
+  if(a==='slot'){
+    const e=st.grade.equipamentos.find(x=>x.id===el.dataset.e),h=+el.dataset.h,s=e.slots.find(x=>x.h===h),k=e.id+'|'+h;
+    st.msgSlot='';st.msgLim='';
+    if((s.quem||[]).some(q=>q.id===st.func)){st.msgSlot=k;return render()}
+    if(st.sel[k]){delete st.sel[k];return render()}
+    if(s.livres<=0){st.msgSlot=k;return render()}
+    const meus=e.slots.filter(x=>(x.quem||[]).some(q=>q.id===st.func)).length;
+    const esc_=Object.keys(st.sel).filter(x=>x.startsWith(e.id+'|')).length;
+    if(meus+esc_>=2){st.msgLim=e.id;return render()}
+    st.sel[k]=1;return render();
+  }
+  if(a==='confirmar'){
+    st.busy=true;render();
+    const itens=Object.keys(st.sel).map(k=>{const p=k.split('|');const e=st.grade.equipamentos.find(x=>x.id===p[0]);return{id:p[0],eq:e.nome,h:+p[1]}}).sort((x,y)=>x.eq.localeCompare(y.eq)||x.h-y.h);
+    const res=[];
+    for(const i of itens){
+      const r=await rpc('agenda_pub_criar',{p_codigo:COD,p_func:st.func,p_tel:st.tel,p_equip:i.id,p_data:st.data,p_hor:i.h});
+      res.push({ok:!!r.ok,eq:i.eq,h:i.h,data:st.data,erro:r.erro||''});
+    }
+    st.busy=false;st.sel={};st.resumo=res;st.tela='resumo';await atualizarGrade();return render();
+  }
+  if(a==='voltar'){st.tela='principal';st.aba='agendar';st.erro='';await atualizarGrade();return render()}
+  if(a==='cancelar'){
+    if(!confirm('Cancelar este agendamento?'))return;
+    const r=await rpc('agenda_pub_cancelar',{p_codigo:COD,p_func:st.func,p_tel:st.tel,p_id:el.dataset.id});
+    if(!r.ok){st.erro=r.erro;return render()}
+    st.meus=null;render();await carregarMeus();return render();
+  }
+}
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(el&&!el.disabled&&!st.busy)acao(el)});
+document.addEventListener('input',ev=>{
+  const i=ev.target.dataset.i;if(!i)return;
+  if(i==='tel')st.tel=ev.target.value;
+  else if(i==='filtro'){st.filtro=ev.target.value;const pos=ev.target.selectionStart;render();const f=$('filtro');if(f){f.focus();try{f.setSelectionRange(pos,pos)}catch(e){}}}
+});
+document.addEventListener('change',ev=>{
+  const i=ev.target.dataset.i;if(!i)return;
+  if(i==='func'){st.func=ev.target.value;st.erro=''}
+  if(i==='lembrar')st.lembrar=ev.target.checked;
+});
+
+(async function ini(){
+  if(!COD){st.tela='erro';st.erro='Falta o código no endereço. Peça à secretaria o link de agendamento.';return render()}
+  st.data=ymd(new Date());
+  const r=await carregarGrade();
+  if(!r.ok){st.tela='erro';st.erro=r.erro;return render()}
+  st.grade=r;st.servs=r.servidores||[];st.data=r.hoje||st.data;
+  $('escola').textContent=r.escola||'';
+  const o=lerLS();
+  if(o&&o.func&&o.tel&&st.servs.some(s=>s.id===o.func)){st.func=o.func;st.tel=o.tel}
+  render();
+})();
+})();
+</script>
+</body>
+</html>

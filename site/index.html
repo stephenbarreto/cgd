@@ -40,6 +40,8 @@ textarea.in{min-height:76px;resize:vertical}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
 .btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+a.btn{text-decoration:none}
+a.btn:not(.sec):not(.ghost){color:#fff}
 .card{background:var(--folha);border:1px solid var(--linha);border-radius:var(--r);box-shadow:var(--sombra)}
 .pad{padding:16px}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#e8e3d3;color:#4a4636}
@@ -184,6 +186,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
 <symbol id="i-school" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11"/></symbol>
@@ -236,7 +239,7 @@ const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:tr
 const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
 const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{}},
   rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
-  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi()});
+  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi()});
 const G={ui:novoUi(),M:null};
 const me=()=>S.user;
 const ehDesk=u=>DESK.includes(u.perfil);
@@ -371,6 +374,7 @@ async function carregarAba(u,tab){
     return;
   }
   if(tab.startsWith('b-')){await loadBib(eid);return}
+  if(tab.startsWith('q-')){await loadAg(eid);return}
   if(tab==='retirar'){await Promise.all([loadEstoque(eid),loadRecentes(eid)])}
   else if(tab==='estoque')await loadEstoque(eid);
   else if(tab==='receber')await loadRemessasEscola(eid);
@@ -408,6 +412,7 @@ async function loadRemessasEscola(eid){
 /* ---------- casca do celular ---------- */
 function abasDe(u){
   if(modoBib(u))return abasBib(u);
+  if(modoEq(u))return abasEq(u);
   const t=[['retirar','retirar','Retirar']];
   if(podeGerir(u))t.push(['receber','receber','Receber']);
   t.push(['estoque','estoque','Estoque'],['avisos','bell','Avisos'],['mais','menu','Mais']);
@@ -421,7 +426,7 @@ function logoEscola(){
 function vMobile(u){
   const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&S.nAv?'<span class="badge">'+S.nAv+'</span>':'')+(t[0]==='b-avisos'&&avisosBib().length?'<span class="badge">'+avisosBib().length+'</span>':'')+'</button>').join('');
   const tb=G.ui.tab;
-  const body=modoBib(u)?vBib(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
+  const body=modoBib(u)?vBib(u):modoEq(u)?vEq(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
   return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
   +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'</nav></div>';
 }
@@ -666,6 +671,7 @@ function vMais(u){
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
   +mi('hist','hist','Histórico','Tudo que entrou e saiu, com opção de estorno')
   +(podeGerir(u)?'<button class="menu-i" data-act="modoBib" type="button">'+ic('book')+'<span>Biblioteca<br><span class="small muted" style="font-weight:400">Empréstimos, devoluções e acervo de livros</span></span>'+ic('chev','chev')+'</button>'+mi('inv','clip','Inventário','Contar o que existe e acertar o estoque')+mi('cad','sliders','Cadastros da escola','Funcionários e salas')+mi('copia','db','Cópia de dados','Baixar uma cópia de segurança da escola'):'')
+  +(ehEqp(u)?'<button class="menu-i" data-act="modoEq" type="button">'+ic('cal')+'<span>Equipamentos<br><span class="small muted" style="font-weight:400">Agenda de projetor, caixa de som, notebook</span></span>'+ic('chev','chev')+'</button>':'')
   +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
 }
 /* ---------- Histórico ---------- */
@@ -972,6 +978,7 @@ function vBMais(u){
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
   +mi('bhist','hist','Histórico de empréstimos','Quem pegou, quando e se já devolveu')
   +'<button class="menu-i" data-act="bcsv" type="button">'+ic('download')+'<span>Livros emprestados (planilha)<br><span class="small muted" style="font-weight:400">Arquivo CSV para abrir no Excel</span></span>'+ic('chev','chev')+'</button>'
+  +(podeGerir(u)?'<button class="menu-i" data-act="modoEq" type="button">'+ic('cal')+'<span>Equipamentos<br><span class="small muted" style="font-weight:400">Agenda de projetor, caixa de som, notebook</span></span>'+ic('chev','chev')+'</button>':'')
   +(podeGerir(u)?'<button class="menu-i" data-act="modoMat" type="button">'+ic('estoque')+'<span>Material da escola<br><span class="small muted" style="font-weight:400">Voltar para retirada, estoque e recebimento</span></span>'+ic('chev','chev')+'</button>':'')
   +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>'
   +'<p class="small muted" style="margin-top:14px">Dados dos leitores: apenas nome, ano, professora e turno. Só a biblioteca e a direção da escola enxergam esses dados.</p>';
@@ -1104,8 +1111,8 @@ const ACT_BIB={
   bcsv(){const L=abertos();
     const rows=[['Livro','Código','Leitor','Dados do leitor','Retirada','Devolução prevista','Situação']].concat(L.map(e=>{const l=livro(e.livro_id);return[l.titulo,l.codigo_barras,e.leitor_nome,infoLeitor(e),br(e.retirado_em),br(e.prevista_em),statusEmp(e)[0]]}));
     baixar('livros-emprestados-'+D(0)+'.csv',csvTxt(rows));toast('Planilha baixada.')},
-  async modoBib(){G.ui.bib=true;await abrirAba('b-emprestar')},
-  async modoMat(){G.ui.bib=false;await abrirAba('retirar')}
+  async modoBib(){G.ui.bib=true;G.ui.eqm=false;await abrirAba('b-emprestar')},
+  async modoMat(){G.ui.bib=false;G.ui.eqm=false;await abrirAba('retirar')}
 };
 const BUSCAS_BIB={
   bnome:v=>{G.ui.bem.nome=v;const r=$('#res-bsug');if(r)r.innerHTML=htmlSug()},
@@ -1113,6 +1120,187 @@ const BUSCAS_BIB={
   bacq:v=>{G.ui.bac.q=v;const r=$('#res-bac');if(r)r.innerHTML=listaAcervo()},
   bhq:v=>{G.ui.bh.q=v;const r=$('#res-bh');if(r)r.innerHTML=listaBH()}
 };
+/* ---------- Equipamentos: agenda, agendamento no balcão, cadastro e link dos professores ---------- */
+const ehEqp=u=>u.perfil==='auxiliar_secretaria'||u.perfil==='vice_direcao'||u.perfil==='direcao';
+const modoEq=u=>ehEqp(u)&&!!G.ui.eqm;
+function agUi(){return {eqm:false,ag:{data:D(0),equip:'',func:'',hor:0,erro:'',ver:false}}}
+const HORS=['1º horário','2º horário','3º horário','4º horário (depois do recreio)'];
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const eidEq=()=>S.escola&&S.escola.id;
+const diaSem=s=>DSEM[new Date(s+'T12:00:00Z').getUTCDay()];
+const fmtTel=t=>{t=String(t||'');return t.length===11?'('+t.slice(0,2)+') '+t.slice(2,7)+'-'+t.slice(7):t.length===10?'('+t.slice(0,2)+') '+t.slice(2,6)+'-'+t.slice(6):t};
+const linkAgenda=()=>S.agLink?location.origin+'/agendar.html?c='+S.agLink:'';
+async function loadAg(eid){
+  S.equips=[];S.agend=[];S.contatos=[];
+  if(!eid)return;
+  const [e,a,c]=await Promise.all([
+    q(sb.from('equipamentos').select('id,nome,quantidade,ativo').eq('escola_id',eid).order('nome')),
+    lerTudo((x,y)=>sb.from('agendamentos').select('id,equipamento_id,funcionario_id,data,horario,origem,cancelado_em,cancelado_motivo,cancelado_pelo_professor').eq('escola_id',eid).gte('data',D(-1)).lte('data',D(8)).order('data').order('horario').order('id').range(x,y)),
+    q(sb.from('funcionario_contatos').select('funcionario_id,telefone').eq('escola_id',eid))]);
+  S.equips=e;S.agend=a;S.contatos=c;
+  try{S.agLink=await q(sb.rpc('agenda_link_codigo',{p_escola:eid}))}catch(x){S.agLink=S.agLink||''}
+}
+const equipDe=id=>(S.equips||[]).find(e=>e.id===id)||{nome:'—',quantidade:1};
+const telDe=fid=>((S.contatos||[]).find(c=>c.funcionario_id===fid)||{}).telefone||'';
+const ativosEm=(eqId,data,h)=>(S.agend||[]).filter(a=>a.equipamento_id===eqId&&a.data===data&&a.horario===h&&!a.cancelado_em);
+const funcsAtivas=()=>S.funcs.filter(f=>f.escola_id===eidEq()&&f.ativo).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+function chipsDia(sel,act){
+  let h='<div class="chips" role="group" aria-label="Dia">';
+  for(let i=0;i<=7;i++){const d=D(i);h+='<button class="chip'+(d===sel?' on':'')+'" data-act="'+act+'" data-v="'+d+'" type="button">'+(i===0?'Hoje':diaSem(d))+' '+d.slice(8)+'/'+d.slice(5,7)+'</button>'}
+  return h+'</div>';
+}
+function abasEq(u){return [['q-agenda','cal','Agenda'],['q-balcao','plus','Agendar'],['q-equip','box','Equipamentos'],['q-mais','menu','Mais']]}
+
+/* ---- agenda do dia ---- */
+function linhaAg(a){
+  const f=a.funcionario_id,tel=telDe(f);
+  return '<div class="kv" style="align-items:center"><div style="min-width:0"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b><div class="small muted">'+esc(nFunc(f))+' · '+(a.origem==='link'?'pelo link':'no balcão')+(tel?'':' · sem telefone')+'</div></div>'
+   +'<button class="btn sec sm" data-act="eqcancelar" data-id="'+a.id+'" type="button">Cancelar</button></div>';
+}
+function vQAgenda(u){
+  const A=G.ui.ag,L=(S.agend||[]).filter(a=>a.data===A.data),ativos=L.filter(a=>!a.cancelado_em),canc=L.filter(a=>a.cancelado_em);
+  let h='<h2>Agenda de equipamentos</h2><div class="muted" style="margin-bottom:10px">'+diaSem(A.data)+', '+br(A.data)+' · '+ativos.length+' agendamento(s)</div>'+chipsDia(A.data,'eqdia');
+  if(!(S.equips||[]).length)return h+'<div class="empty">Nenhum equipamento cadastrado. '+(podeGerir(u)?'Cadastre na aba Equipamentos.':'A direção ou a vice-direção cadastra na aba Equipamentos.')+'</div>';
+  [1,2,3,4].forEach(n=>{
+    const x=ativos.filter(a=>a.horario===n);
+    if(n===4)h+='<div class="small muted" style="text-align:center;margin:10px 0;letter-spacing:.06em;text-transform:uppercase">— recreio —</div>';
+    h+='<div class="card pad" style="margin-bottom:8px"><h3 style="margin-bottom:6px">'+HORS[n-1]+'</h3>'+(x.length?x.map(linhaAg).join(''):'<div class="small muted">Nenhum agendamento.</div>')+'</div>';
+  });
+  if(canc.length)h+='<h3 class="sec-h">Cancelados</h3>'+canc.map(a=>'<div class="card pad" style="margin-bottom:8px;opacity:.8"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b> · '+HORS[a.horario-1]+'<div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+esc(a.cancelado_motivo||'')+'</div></div>').join('');
+  return h;
+}
+
+/* ---- agendar no balcão ---- */
+function vQBalcao(u){
+  const A=G.ui.ag,E=(S.equips||[]).filter(e=>e.ativo),F=funcsAtivas();
+  if(!E.length)return '<h2>Agendar no balcão</h2><div class="empty">Nenhum equipamento cadastrado.</div>';
+  if(!A.equip||!E.some(e=>e.id===A.equip))A.equip=E[0].id;
+  const eq=E.find(e=>e.id===A.equip);
+  const slots=[1,2,3,4].map(n=>{const x=ativosEm(eq.id,A.data,n),livres=eq.quantidade-x.length;
+    return '<button class="chip'+(A.hor===n?' on':'')+'" data-act="eqhor" data-h="'+n+'" type="button"'+(livres<=0?' disabled':'')+' style="width:100%;justify-content:space-between;display:flex;border-radius:12px;margin-bottom:8px;min-height:50px;text-align:left"><span>'+HORS[n-1]+'</span><span class="small">'+(livres>0?livres+(livres===1?' livre':' livres'):'Já agendado por '+esc(x.map(a=>nFunc(a.funcionario_id)).join(', ')))+'</span></button>'}).join('');
+  return '<h2>Agendar no balcão</h2><div class="muted" style="margin-bottom:10px">Para quem pediu pessoalmente ou por telefone. Aqui não vale o limite de 2 horários.</div>'
+   +campo('ag-eq','Equipamento','<select class="in" id="ag-eq" data-bind="ui.ag.equip" data-re>'+E.map(e=>'<option value="'+e.id+'"'+(e.id===A.equip?' selected':'')+'>'+esc(e.nome)+' ('+e.quantidade+')</option>').join('')+'</select>')
+   +'<label>Dia</label>'+chipsDia(A.data,'eqdia')
+   +'<div style="height:6px"></div><label>Horário</label>'+slots
+   +campo('ag-fu','Servidor','<select class="in" id="ag-fu" data-bind="ui.ag.func"><option value="">Escolha o servidor</option>'+F.map(f=>'<option value="'+f.id+'"'+(f.id===A.func?' selected':'')+'>'+esc(f.nome)+'</option>').join('')+'</select>')
+   +(A.erro?'<div class="err" role="alert">'+esc(A.erro)+'</div>':'')
+   +'<button class="btn big" data-act="eqagendar" type="button">'+ic('check')+' Agendar</button>';
+}
+
+/* ---- equipamentos ---- */
+function vQEquip(u){
+  const L=(S.equips||[]).slice().sort((a,b)=>b.ativo-a.ativo||a.nome.localeCompare(b.nome,'pt'));
+  return '<h2>Equipamentos</h2><div class="muted" style="margin-bottom:12px">Projetor, caixa de som, notebook... Informe quantas unidades a escola tem.</div>'
+   +(podeGerir(u)?'<button class="btn big" style="margin-bottom:12px" data-act="eqnovo" type="button">'+ic('plus')+' Novo equipamento</button>':'')
+   +(L.length?L.map(e=>'<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;'+(e.ativo?'':'opacity:.65')+'"><div><b>'+esc(e.nome)+'</b><div class="small muted">'+e.quantidade+(e.quantidade===1?' unidade':' unidades')+(e.ativo?'':' · desativado')+'</div></div>'
+     +(podeGerir(u)?'<div style="display:flex;gap:6px"><button class="btn sec sm" data-act="eqedit" data-id="'+e.id+'" type="button">Editar</button><button class="btn sec sm" data-act="eqativo" data-id="'+e.id+'" type="button">'+(e.ativo?'Desativar':'Ativar')+'</button></div>':'')+'</div>').join(''):'<div class="empty">Nenhum equipamento cadastrado.</div>');
+}
+
+/* ---- mais: link dos professores, telefones ---- */
+function vQTel(u){
+  const F=funcsAtivas(),n=norm(G.ui.ag.q||'');const L=n?F.filter(f=>norm(f.nome).includes(n)):F;
+  const sem=F.filter(f=>!telDe(f.id)).length;
+  return '<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button><h2>Telefones dos professores</h2>'
+   +'<div class="muted" style="margin-bottom:10px">O professor só consegue agendar pelo link se o telefone dele estiver aqui. O nome e o telefone dele são a identificação.</div>'
+   +(sem?'<div class="small" style="margin-bottom:10px"><b>'+sem+'</b> sem telefone cadastrado.</div>':'')
+   +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar servidor" data-search="eqq" value="'+esc(G.ui.ag.q||'')+'" aria-label="Buscar"></div><div id="res-eqq">'+listaQTel(L)+'</div>';
+}
+function listaQTel(L){
+  return L.length?L.map(f=>{const t=telDe(f.id);return '<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+esc(f.nome)+'</b><div class="small muted">'+esc(f.funcao)+' · '+(t?esc(fmtTel(t)):'<span style="color:var(--erro)">sem telefone</span>')+'</div></div><button class="btn sec sm" data-act="eqtel" data-id="'+f.id+'" type="button">'+(t?'Alterar':'Cadastrar')+'</button></div>'}).join(''):'<div class="empty">Nenhum servidor encontrado.</div>';
+}
+function vQMais(u){
+  if(G.ui.sub==='etel')return vQTel(u);
+  const url=linkAgenda();
+  return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
+   +'<div class="card pad" style="margin-bottom:12px"><h3>Link para os professores</h3><p class="small muted" style="margin:4px 0 10px">Mande este link no grupo de WhatsApp. O professor escolhe o nome, digita o telefone e agenda sem senha.</p>'
+   +(url?'<div class="mono small" style="word-break:break-all;background:var(--papel);border-radius:10px;padding:10px;margin-bottom:10px">'+esc(url)+'</div>'
+     +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" data-act="eqcopiar" type="button">'+ic('copy','sm')+' Copiar</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Agendamento de equipamentos da escola. Escolha seu nome, digite seu telefone e marque o horário: '+url)+'">Enviar no WhatsApp</a>'
+     +(podeGerir(u)?'<button class="btn sec sm" data-act="eqtrocar" type="button">Trocar link</button>':'')+'</div>':'<div class="small muted">Link indisponível agora. Atualize a página.</div>')+'</div>'
+   +'<button class="menu-i" data-act="sub" data-s="etel" type="button">'+ic('users')+'<span>Telefones dos professores<br><span class="small muted" style="font-weight:400">Cadastre o telefone de cada servidor</span></span>'+ic('chev','chev')+'</button>'
+   +(podeGerir(u)?'<button class="menu-i" data-act="modoBib" type="button">'+ic('book')+'<span>Biblioteca<br><span class="small muted" style="font-weight:400">Empréstimos, devoluções e acervo de livros</span></span>'+ic('chev','chev')+'</button>':'')
+   +'<button class="menu-i" data-act="modoMat" type="button">'+ic('estoque')+'<span>Material da escola<br><span class="small muted" style="font-weight:400">Voltar para retirada, estoque e recebimento</span></span>'+ic('chev','chev')+'</button>'
+   +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
+}
+function vEq(u){const t=G.ui.tab;return t==='q-agenda'?vQAgenda(u):t==='q-balcao'?vQBalcao(u):t==='q-equip'?vQEquip(u):vQMais(u)}
+
+/* ---- janelas ---- */
+MV.eqform=M=>bloco(M.id?'Editar equipamento':'Novo equipamento',
+  campo('eq-n','Nome','<input class="in" id="eq-n" data-bind="M.v.nome" value="'+esc(M.v.nome)+'" placeholder="Ex.: Projetor" autocomplete="off">')
+  +campo('eq-q','Quantas unidades a escola tem','<input class="in" id="eq-q" type="number" min="1" max="99" inputmode="numeric" data-bind="M.v.qtd" value="'+esc(M.v.qtd)+'">')
+  +(M.erro?'<div class="err" role="alert">'+esc(M.erro)+'</div>':'')
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="eqformok" type="button">Salvar</button></div>');
+MV.eqtel=M=>bloco('Telefone de '+esc(M.nome),
+  campo('et-t','Telefone com DDD','<input class="in" id="et-t" type="tel" inputmode="tel" data-bind="M.v.tel" value="'+esc(M.v.tel)+'" placeholder="(38) 99999-9999" autocomplete="off"><span class="small muted">Deixe em branco para remover.</span>')
+  +(M.erro?'<div class="err" role="alert">'+esc(M.erro)+'</div>':'')
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="eqtelok" type="button">Salvar</button></div>');
+MV.eqcanc=M=>{const a=(S.agend||[]).find(x=>x.id===M.id)||{};
+  return bloco('Cancelar agendamento','<div class="card pad" style="margin-bottom:12px"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b><div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+br(a.data)+' · '+esc(HORS[(a.horario||1)-1])+'</div></div>'
+  +campo('ec-m','Motivo (o professor vai ler)','<textarea class="in" id="ec-m" data-bind="M.v.motivo" placeholder="Ex.: o projetor foi para conserto">'+esc(M.v.motivo)+'</textarea>')
+  +(M.erro?'<div class="err" role="alert">'+esc(M.erro)+'</div>':'')
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Voltar</button><button class="btn warn" data-act="eqcancok" type="button">Cancelar agendamento</button></div>')};
+MV.eqwa=M=>bloco('Agendamento cancelado','<div class="ok-big"><div class="c">'+ic('check')+'</div></div><p>'+(M.tel?'Avise o professor pelo WhatsApp:':'Este servidor não tem telefone cadastrado. Avise pessoalmente.')+'</p>'
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Fechar</button>'+(M.tel?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/55'+esc(M.tel)+'?text='+encodeURIComponent(M.texto)+'">Avisar no WhatsApp</a>':'')+'</div>');
+MV.eqtrocar=M=>bloco('Trocar o link','<p>O link atual deixa de funcionar. Os professores precisam receber o link novo. Os agendamentos já feitos continuam.</p>'
+  +(M.erro?'<div class="err" role="alert">'+esc(M.erro)+'</div>':'')+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Voltar</button><button class="btn warn" data-act="eqtrocarok" type="button">Trocar o link</button></div>');
+
+/* ---- ações ---- */
+const ACT_EQ={
+  eqdia(el){G.ui.ag.data=el.dataset.v;G.ui.ag.hor=0;G.ui.ag.erro='';render()},
+  eqhor(el){G.ui.ag.hor=+el.dataset.h;G.ui.ag.erro='';render()},
+  async eqagendar(el){
+    const A=G.ui.ag;A.erro='';
+    if(!A.hor)A.erro='Escolha o horário.';else if(!A.func)A.erro='Escolha o servidor.';
+    if(A.erro){render();return}
+    el.disabled=true;
+    try{await q(sb.rpc('agendar_balcao',{p_equip:A.equip,p_func:A.func,p_data:A.data,p_hor:A.hor}));
+      const nome=nFunc(A.func),eq=equipDe(A.equip).nome,h=A.hor;A.func='';A.hor=0;await loadAg(eidEq());render();toast(eq+' agendado para '+nome+' ('+HORS[h-1]+').')}
+    catch(x){A.erro=msgErro(x);try{await loadAg(eidEq())}catch(e){}render()}
+  },
+  eqcancelar(el){abrirM({kind:'eqcanc',id:el.dataset.id,v:{motivo:''},erro:''})},
+  async eqcancok(el){
+    const M=G.M;el.disabled=true;
+    try{const r=await q(sb.rpc('cancelar_agendamento',{p_id:M.id,p_motivo:M.v.motivo}));
+      const txt='Olá, '+r.nome+'. Seu agendamento de '+r.equipamento+' em '+br(r.data)+' ('+HORS[r.horario-1]+') foi cancelado pela escola.'+(M.v.motivo.trim()?' Motivo: '+M.v.motivo.trim()+'.':'')+' Qualquer dúvida, procure a secretaria.';
+      await loadAg(eidEq());abrirM({kind:'eqwa',tel:r.telefone||'',texto:txt});render()}
+    catch(x){erroM(msgErro(x));el.disabled=false}
+  },
+  eqnovo(){abrirM({kind:'eqform',id:null,v:{nome:'',qtd:'1'},erro:''})},
+  eqedit(el){const e=equipDe(el.dataset.id);abrirM({kind:'eqform',id:e.id,v:{nome:e.nome,qtd:String(e.quantidade)},erro:''})},
+  async eqformok(el){
+    const M=G.M,nome=M.v.nome.trim(),qt=parseInt(M.v.qtd,10);
+    if(nome.length<2)return erroM('Informe o nome do equipamento.');
+    if(!(qt>=1&&qt<=99))return erroM('A quantidade deve ser de 1 a 99.');
+    el.disabled=true;
+    try{if(M.id)await q(sb.from('equipamentos').update({nome,quantidade:qt}).eq('id',M.id));
+      else await q(sb.from('equipamentos').insert({escola_id:eidEq(),nome,quantidade:qt}));
+      fecharM();await loadAg(eidEq());render();toast('Equipamento salvo.')}
+    catch(x){erroM(x&&x.code==='23505'?'Já existe um equipamento com este nome.':msgErro(x));el.disabled=false}
+  },
+  async eqativo(el){
+    const e=equipDe(el.dataset.id);
+    try{await q(sb.from('equipamentos').update({ativo:!e.ativo}).eq('id',e.id));await loadAg(eidEq());render();toast(e.ativo?'Equipamento desativado. Os agendamentos já feitos continuam.':'Equipamento ativado.')}
+    catch(x){toast(msgErro(x),true)}
+  },
+  eqtel(el){const f=S.funcs.find(x=>x.id===el.dataset.id);abrirM({kind:'eqtel',id:f.id,nome:f.nome,v:{tel:fmtTel(telDe(f.id))},erro:''})},
+  async eqtelok(el){
+    const M=G.M;el.disabled=true;
+    try{await q(sb.rpc('salvar_telefone',{p_func:M.id,p_tel:M.v.tel}));fecharM();await loadAg(eidEq());render();toast('Telefone salvo.')}
+    catch(x){erroM(msgErro(x));el.disabled=false}
+  },
+  async eqcopiar(){
+    const u=linkAgenda();
+    try{await navigator.clipboard.writeText(u);toast('Link copiado.')}
+    catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Link copiado.')}catch(x){toast('Não foi possível copiar. Selecione o link e copie.',true)}t.remove()}
+  },
+  eqtrocar(){abrirM({kind:'eqtrocar',erro:''})},
+  async eqtrocarok(el){
+    el.disabled=true;
+    try{S.agLink=await q(sb.rpc('agenda_trocar_link',{p_escola:eidEq()}));fecharM();render();toast('Link trocado. Envie o link novo aos professores.')}
+    catch(x){erroM(msgErro(x));el.disabled=false}
+  },
+  async modoEq(){G.ui.eqm=true;G.ui.bib=false;await abrirAba('q-agenda')}
+};
+const BUSCAS_EQ={eqq:v=>{G.ui.ag.q=v;const n=norm(v),F=funcsAtivas(),r=$('#res-eqq');if(r)r.innerHTML=listaQTel(n?F.filter(f=>norm(f.nome).includes(n)):F)}};
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -1469,7 +1657,7 @@ document.addEventListener('click',async ev=>{
     case 'okNovoUsr':await okNovoUsr();break;
     case 'redefSenha':await redefSenha(d.id);break;
     case 'togUsr':await togUsr(d.id);break;
-    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);break;
+    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);break;
     case 'sugPick':{const it=G.M.sug[Number(d.i)];if(it){Object.assign(G.M.v,it.v);$('#modal').innerHTML=vModal()}break}
     case 'logoRm':{await q(sb.from('escolas').update({logo_path:null}).eq('id',d.e));await carregarBase();toast('Logo removida.');render();break}
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
@@ -1479,7 +1667,7 @@ const buscas={ret:v=>{G.ui.ret.q=v;const r=$('#res-ret');if(r)r.innerHTML=listaR
   hq:v=>{G.ui.hf.q=v},eq:v=>{G.ui.eq=v;render();refocar('[data-search=eq]')},mq:v=>{G.ui.fil.q=v;const r=$('#res-mov');if(r){const L=movFiltrados();r.innerHTML=linhasMov(L,me());$('#cnt-mov').textContent=L.length+' registro(s) (até 200 mais recentes)'}},
   rq:v=>{G.ui.rq=v;render();refocar('[data-search=rq]')},
   sugq:v=>{if(G.M){G.M.sugq=v;const r=$('#res-sug');if(r)r.innerHTML=listaSug(G.M)}}};
-Object.assign(buscas,BUSCAS_BIB);
+Object.assign(buscas,BUSCAS_BIB,BUSCAS_EQ);
 document.addEventListener('input',ev=>{
   const t=ev.target;
   if(t.dataset.search&&buscas[t.dataset.search]){buscas[t.dataset.search](t.value);return}
