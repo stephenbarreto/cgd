@@ -139,6 +139,16 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .linha-it{display:flex;gap:8px;margin:8px 0;align-items:center}
 @media(max-width:899px){.d-shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px}.side .brand,.side .who{display:none}.nav{width:auto;padding:9px 12px}.d-main{padding:18px 14px 40px}.two{grid-template-columns:1fr}}
 @media print{.side,.noprint,.m-tabs,.m-top,.toast,.faixa-teste{display:none!important}body{background:#fff}body.modo-teste::after{display:none}.d-shell{display:block}.d-main{padding:0;max-width:none}.printhead{display:flex;align-items:center;gap:14px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}.printhead img{height:56px}.tw{box-shadow:none;border:0}.tb{font-size:11px}.tb th{background:#eee!important;-webkit-print-color-adjust:exact}}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin:20px 0 8px}
+.codebox{display:flex;gap:8px}.codebox .in{flex:1;font-variant-numeric:tabular-nums}.codebox .btn{min-width:54px;padding:0 14px}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.mono{font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.capa{flex:none;width:54px;aspect-ratio:3/4;border-radius:4px 8px 8px 4px;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#fff;font:700 24px Georgia,serif;border:1px solid rgba(0,0,0,.15);box-shadow:2px 2px 0 rgba(31,58,95,.12)}
+.capa.g{width:112px;font-size:44px}
+.sug{margin:-6px 0 14px;border:1.5px solid var(--info);background:var(--info-bg);border-radius:12px;padding:8px}
+.sug h4{margin:2px 4px 8px;font-size:13px;color:var(--info)}
+.sug button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:var(--folha);border:1px solid var(--linha);border-radius:10px;padding:9px 12px;margin-bottom:6px;color:var(--texto)}
+.video{width:100%;aspect-ratio:4/3;background:#16293f;border-radius:12px;object-fit:cover;display:block;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -174,6 +184,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
 <symbol id="i-school" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11"/></symbol>
 </defs></svg>
 <div id="faixa"></div>
 <div id="app"></div>
@@ -188,7 +201,8 @@ const CGD_URL='https://aeqqvrgeoknlijjbwzia.supabase.co';
 const CGD_CHAVE='sb_publishable_TlmknsuDcEmm5tuiBHcz1A_v81scAXk';
 const DOMINIO='@cgd.local',FUSO='America/Sao_Paulo',PREFIXO_TESTE='[TESTE]';
 const CATS={alimentacao:'Alimentação',limpeza:'Limpeza',pedagogico:'Pedagógico',uso_secretaria_escola:'Uso da secretaria'};
-const PERFIS={secretaria:'Secretaria',nutricionista:'Nutricionista',direcao:'Direção',vice_direcao:'Vice-direção',auxiliar_secretaria:'Auxiliar de secretaria',merendeira:'Merendeira'};
+const PERFIS={secretaria:'Secretaria',nutricionista:'Nutricionista',direcao:'Direção',vice_direcao:'Vice-direção',auxiliar_secretaria:'Auxiliar de secretaria',merendeira:'Merendeira',auxiliar_biblioteca:'Auxiliar de biblioteca',bibliotecario:'Bibliotecário(a)'};
+const ANOS=['Educação infantil','1º ano','2º ano','3º ano','4º ano','5º ano'],TURNOS=['Manhã','Tarde','Integral'],ASSUNTOS=['Literatura infantil','Literatura juvenil','Romance e contos','Poesia','Didático e consulta','Outros'],PAL=['#1f3a5f','#3A5A9C','#2E8B3A','#8A3B5A','#B77400','#5B4B9A'];
 const TIPOS={entrada:'Entrada',retirada:'Retirada',devolucao:'Devolução',perda:'Perda',avaria:'Avaria',vencimento:'Vencimento',ajuste_inventario:'Ajuste de inventário',estorno:'Estorno'};
 const LOCAIS=['Curral de Dentro','Maristela','Zona rural'];
 const RECURSOS={PNAE:'PNAE',PDDE:'PDDE',recurso_proprio:'Recurso próprio',outro:'Outro'};
@@ -219,10 +233,10 @@ const temLib=typeof supabase!=='undefined';
 const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 
 /* ---------- estado ---------- */
-const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],loading:false};
+const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},loading:false};
 const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{}},
   rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
-  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:''});
+  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi()});
 const G={ui:novoUi(),M:null};
 const me=()=>S.user;
 const ehDesk=u=>DESK.includes(u.perfil);
@@ -248,7 +262,7 @@ function msgErro(e){
 async function q(p){const r=await p;if(r.error)throw r.error;return r.data}
 async function lerTudo(montar){const out=[];for(let de=0;;de+=1000){const d=await q(montar(de,de+999));out.push(...d);if(d.length<1000)break}return out}
 function abrirM(o){G.M=o;$('#modal').innerHTML=vModal();document.body.classList.add('travado')}
-function fecharM(){G.M=null;$('#modal').innerHTML='';document.body.classList.remove('travado')}
+function fecharM(){if(typeof pararCam==='function')pararCam();G.M=null;$('#modal').innerHTML='';document.body.classList.remove('travado')}
 function erroM(m){if(G.M)G.M.erro=m;$('#modal').innerHTML=vModal()}
 const bloco=(t,body)=>'<div class="ov" data-act="ovfechar"><div class="sheet" role="dialog" aria-modal="true">'+(t?'<h3>'+t+'</h3>':'')+body+'</div></div>';
 const botoesM=(ok,rot,cls)=>'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn '+(cls||'')+'" data-act="'+ok+'" type="button">'+rot+'</button></div>';
@@ -291,7 +305,7 @@ async function entrar(){
     await carregarBase();
     S.escola=ehDesk(p)?null:S.escolas.find(e=>e.id===p.escola_id)||null;
     G.ui.eEsc=G.ui.cEsc=(S.escolas[0]||{}).id||null;
-    G.ui.tab=ehDesk(p)?'painel':(p.perfil==='merendeira'||p.perfil==='auxiliar_secretaria'?'retirar':'retirar');
+    G.ui.tab=ehDesk(p)?'painel':(ehBib(p)?'b-emprestar':'retirar');
     S.loading=false;
     await abrirAba(G.ui.tab,true);
   }catch(e){S.loading=false;S.erroCarga=msgErro(e);render()}
@@ -321,6 +335,7 @@ function marcarTeste(){
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t?'#bf360c':'#1f3a5f';
 }
 function render(){
+  const a0=document.activeElement;if(a0&&a0!==document.body&&a0.blur)a0.blur();
   const u=me(),y=window.scrollY;
   if(!temLib){$('#app').innerHTML='<div class="login"><div class="wrap"><p class="err">Não foi possível carregar o componente de acesso. Verifique a internet e recarregue a página.</p></div></div>';return}
   if(S.loading){$('#app').innerHTML='<div class="login"><div class="wrap"><div class="logos">'+LOGOS+'</div><p class="sub">Carregando seus dados...</p></div></div>';return}
@@ -354,6 +369,7 @@ async function carregarAba(u,tab){
     else if(tab==='copia')await loadCopia();
     return;
   }
+  if(tab.startsWith('b-')){await loadBib(eid);return}
   if(tab==='retirar'){await Promise.all([loadEstoque(eid),loadRecentes(eid)])}
   else if(tab==='estoque')await loadEstoque(eid);
   else if(tab==='receber')await loadRemessasEscola(eid);
@@ -390,15 +406,16 @@ async function loadRemessasEscola(eid){
 }
 /* ---------- casca do celular ---------- */
 function abasDe(u){
+  if(modoBib(u))return abasBib(u);
   const t=[['retirar','retirar','Retirar']];
   if(podeGerir(u))t.push(['receber','receber','Receber']);
   t.push(['estoque','estoque','Estoque'],['avisos','bell','Avisos'],['mais','menu','Mais']);
   return t;
 }
 function vMobile(u){
-  const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&S.nAv?'<span class="badge">'+S.nAv+'</span>':'')+'</button>').join('');
+  const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&S.nAv?'<span class="badge">'+S.nAv+'</span>':'')+(t[0]==='b-avisos'&&avisosBib().length?'<span class="badge">'+avisosBib().length+'</span>':'')+'</button>').join('');
   const tb=G.ui.tab;
-  const body=tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
+  const body=modoBib(u)?vBib(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
   return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt=""><img src="emear.webp" alt=""></div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
   +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'</nav></div>';
 }
@@ -640,7 +657,7 @@ function vMais(u){
   const mi=(k,i,t,d)=>'<button class="menu-i" data-act="sub" data-s="'+k+'" type="button">'+ic(i)+'<span>'+t+'<br><span class="small muted" style="font-weight:400">'+d+'</span></span>'+ic('chev','chev')+'</button>';
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
   +mi('hist','hist','Histórico','Tudo que entrou e saiu, com opção de estorno')
-  +(podeGerir(u)?mi('inv','clip','Inventário','Contar o que existe e acertar o estoque')+mi('cad','sliders','Cadastros da escola','Funcionários e salas')+mi('copia','db','Cópia de dados','Baixar uma cópia de segurança da escola'):'')
+  +(podeGerir(u)?'<button class="menu-i" data-act="modoBib" type="button">'+ic('book')+'<span>Biblioteca<br><span class="small muted" style="font-weight:400">Empréstimos, devoluções e acervo de livros</span></span>'+ic('chev','chev')+'</button>'+mi('inv','clip','Inventário','Contar o que existe e acertar o estoque')+mi('cad','sliders','Cadastros da escola','Funcionários e salas')+mi('copia','db','Cópia de dados','Baixar uma cópia de segurança da escola'):'')
   +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
 }
 /* ---------- Histórico ---------- */
@@ -697,6 +714,322 @@ async function salvarInv(id,campo_,val){
   try{await q(sb.from('inventario_itens').update({[campo_]:v}).eq('id',id));x[campo_]=v;const d=$('#df-'+id);if(d&&campo_==='qtd_contada'){d.innerHTML=v!==null&&v!==Number(x.qtd_sistema)?'<span class="pill baixo">Diferença '+fmt(v-Number(x.qtd_sistema))+'</span>':''}}
   catch(e){toast(msgErro(e),true)}
 }
+/* ---------- Biblioteca (acervo, empréstimo, devolução) ---------- */
+const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+const ehBib=u=>u.perfil==='auxiliar_biblioteca'||u.perfil==='bibliotecario';
+const modoBib=u=>ehBib(u)||(podeGerir(u)&&!!G.ui.bib);
+function bemNovo(){return {cod:'',tipo:'aluno',nome:'',ano:'',prof:'',turno:'',prev:D(7),erro:''}}
+function bcadNovo(){return {qtd:1,cod:'',titulo:'',autor:'',editora:'',assunto:ASSUNTOS[0],capa:null,erro:''}}
+function bibUi(){return {bib:false,bem:bemNovo(),bcad:bcadNovo(),bac:{q:'',f:'todos',cad:false},bdev:{q:''},bh:{q:''},scan:null}}
+const corLivro=t=>PAL[[...String(t)].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length];
+const livro=id=>S.livros.find(l=>l.id===id)||{titulo:'(livro removido)',autor:'',codigo_barras:'',editora:'',assunto:'',exemplares:1};
+const livroPorCod=c=>S.livros.find(l=>l.codigo_barras===String(c).trim());
+const abertosDe=id=>S.emps.filter(x=>x.livro_id===id&&!x.devolvido_em);
+const qtdL=l=>Math.max(1,Number(l.exemplares)||1);
+const dispL=l=>qtdL(l)-abertosDe(l.id).length;
+const prazo=e=>diasEntre(D(0),e.prevista_em);
+function statusEmp(e){
+  if(e.devolvido_em)return['Devolvido em '+br(e.devolvido_em).slice(0,5),'info'];
+  const d=prazo(e);
+  if(d<0)return['Atrasado há '+(-d)+(d===-1?' dia':' dias'),'zero'];
+  if(d===0)return['Vence hoje','baixo'];
+  if(d===1)return['Vence amanhã','baixo'];
+  return['No prazo até '+br(e.prevista_em).slice(0,5),'ok'];
+}
+function statusLivro(l){const ab=abertosDe(l.id);if(qtdL(l)===1)return ab.length?statusEmp(ab[0]):['Disponível','ok'];const d=dispL(l);return d>0?[d+' de '+qtdL(l)+' disponíveis','ok']:['Todos emprestados','baixo']}
+const infoLeitor=e=>e.leitor_tipo==='professor'?'Professor(a)'+(e.turno?' · '+e.turno:''):[e.ano,e.professora?'Profª '+e.professora:'',e.turno].filter(Boolean).join(' · ');
+const abertos=()=>S.emps.filter(e=>!e.devolvido_em).sort((a,b)=>a.prevista_em<b.prevista_em?-1:1);
+const avisosBib=()=>abertos().filter(e=>prazo(e)<=1);
+const capaHtml=(l,g)=>{const u=l.capa_path&&(S.capas||{})[l.capa_path];return u?'<img class="capa'+(g?' g':'')+'" src="'+esc(u)+'" alt="Capa de '+esc(l.titulo)+'">':'<div class="capa'+(g?' g':'')+'" style="background:'+corLivro(l.titulo)+'" aria-hidden="true">'+esc(String(l.titulo||'?').charAt(0))+'</div>'};
+function prefixoEtq(){
+  const n=semTeste((S.escola||{}).nome).replace(/\(.*?\)/g,'');
+  const p=n.split(/\s+/).filter(x=>x&&!/^(d[aeo]s?|e)$/i.test(x)).map(x=>x[0]).join('').toUpperCase().replace(/[^A-Z]/g,'');
+  return p.length>=3?p:'ESC';
+}
+function nextEtq(){const p=prefixoEtq();let max=0;S.livros.forEach(l=>{const m=String(l.codigo_barras||'').match(/^([A-Z0-9]+)-(\d+)$/);if(m&&m[1]===p)max=Math.max(max,Number(m[2]))});return p+'-'+String(max+1).padStart(4,'0')}
+function leitoresRecentes(){const m={};S.emps.forEach(e=>{const k=norm(e.leitor_nome);if(!m[k]||e.retirado_em>=m[k].retirado_em)m[k]=e});return Object.entries(m).map(([k,e])=>Object.assign({},e,{k}))}
+function sugLeitor(){const B=G.ui.bem,n=norm((B.nome||'').trim());if(n.length<2)return[];return leitoresRecentes().filter(e=>norm(e.leitor_nome).includes(n)&&!(norm(e.leitor_nome)===n&&B.turno)).sort((a,b)=>a.retirado_em<b.retirado_em?1:-1).slice(0,4)}
+function htmlSug(){const L=sugLeitor();if(!L.length)return'';return'<div class="sug"><h4>Já pegaram livro antes. Toque para preencher.</h4>'+L.map(e=>'<button data-act="bpick" data-k="'+esc(e.k)+'" type="button"><b>'+esc(e.leitor_nome)+'</b><span class="small muted">'+esc(infoLeitor(e))+'</span><span class="small muted">Última retirada em '+br(e.retirado_em)+'</span></button>').join('')+'</div>'}
+function cardEmp(e,btn){const l=livro(e.livro_id);const s=statusEmp(e);return'<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+esc(l.titulo)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></div><div class="small muted">'+esc(e.leitor_nome)+' · '+esc(infoLeitor(e))+'</div><div class="small muted">Retirado em '+br(e.retirado_em)+' · devolução prevista '+br(e.prevista_em)+'</div>'+(btn||'')+'</div>'}
+
+/* ---------- dados ---------- */
+async function assinarCapas(){
+  S.capas=S.capas||{};
+  const falta=[...new Set(S.livros.map(l=>l.capa_path).filter(p=>p&&!S.capas[p]))];
+  for(let i=0;i<falta.length;i+=100){
+    try{const {data}=await sb.storage.from('capas-livros').createSignedUrls(falta.slice(i,i+100),3600);
+      (data||[]).forEach(x=>{if(x.signedUrl&&x.path)S.capas[x.path]=x.signedUrl})}catch(e){}
+  }
+}
+async function loadBib(eid){
+  if(!eid){S.livros=[];S.emps=[];return}
+  const [lv,em]=await Promise.all([
+    lerTudo((a,b)=>sb.from('v_livros').select('id,escola_id,codigo_barras,titulo,autor,editora,assunto,exemplares,capa_path,ativo,disponiveis').eq('escola_id',eid).eq('ativo',true).order('titulo').order('id').range(a,b)),
+    lerTudo((a,b)=>sb.from('emprestimos').select('id,livro_id,leitor_nome,leitor_tipo,ano,professora,turno,retirado_em,prevista_em,devolvido_em').eq('escola_id',eid).or('devolvido_em.is.null,retirado_em.gte.'+D(-365)).order('retirado_em',{ascending:false}).order('id').range(a,b))]);
+  S.livros=lv;S.emps=em;await assinarCapas();
+}
+
+/* ---------- câmera e leitura de código ---------- */
+let camStream=null,camTimer=null;
+function pararCam(){clearInterval(camTimer);camTimer=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+async function ligarCam(){
+  const msg=t=>{const m=$('#scan-msg');if(m)m.textContent=t};
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador não abre a câmera. Digite o código do livro.');return}
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#scan-v');if(!v){pararCam();return}
+    v.srcObject=camStream;await v.play().catch(()=>{});
+    if(!('BarcodeDetector' in window)){msg('A câmera abriu, mas este aparelho não lê o código sozinho. Digite o código do livro.');return}
+    const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128','code_39','qr_code']});
+    msg('Aponte a câmera para o código de barras do livro.');
+    camTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length)scanResultado(r[0].rawValue)}catch(e){}},350);
+  }catch(e){msg('Não foi possível abrir a câmera (permissão negada ou aparelho sem câmera). Digite o código do livro.')}
+}
+function scanResultado(cod){
+  pararCam();const para=G.ui.scan&&G.ui.scan.para;fecharM();G.ui.scan=null;
+  cod=String(cod||'').trim();if(!cod)return;
+  if(para==='emp'){G.ui.bem.cod=cod;G.ui.bem.erro=''}
+  if(para==='cad'){G.ui.bcad.cod=cod;G.ui.bcad.erro=''}
+  if(para==='dev'){const l=livroPorCod(cod);const L=l?abertosDe(l.id):[];
+    if(!L.length){render();toast(l?'Este livro não está emprestado.':'Código não encontrado no acervo.',true);return}
+    if(L.length===1){abrirM({kind:'bdev',id:L[0].id,nova:L[0].prevista_em,erro:''});return}
+    G.ui.bdev.q=l.codigo_barras;G.ui.tab='b-devolver';render();toast(L.length+' exemplares emprestados. Escolha quem está devolvendo.');return}
+  render();
+}
+async function ligarCamFoto(){
+  const msg=t=>{const m=$('#foto-msg');if(m)m.textContent=t};
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Este navegador não abre a câmera aqui. Use a opção abaixo.');return}
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});
+    const v=$('#foto-v');if(!v){pararCam();return}
+    v.srcObject=camStream;await v.play().catch(()=>{});msg('Encaixe a capa inteira na moldura e toque em Tirar foto.');
+  }catch(e){msg('Não foi possível abrir a câmera (permissão negada ou aparelho sem câmera). Use a opção abaixo.')}
+}
+function capaPadrao(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{ok(cortarCapa(im,im.width,im.height))};im.src=fr.result};fr.readAsDataURL(file)})}
+function cortarCapa(fonte,w,h){const W=360,H=480;const k=Math.max(W/w,H/h);const sw=W/k,sh=H/k;const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(fonte,(w-sw)/2,(h-sh)/2,sw,sh,0,0,W,H);return c.toDataURL('image/jpeg',.72)}
+
+/* ---------- telas ---------- */
+function vBEmprestar(u){
+  const B=G.ui.bem;if(!B.prev)B.prev=D(7);
+  const cod=B.cod.trim();const l=cod?livroPorCod(cod):null;const alu=B.tipo==='aluno';
+  const profs=[...new Set(S.funcs.filter(f=>f.escola_id===u.escola_id&&f.ativo&&/professor/i.test(f.funcao)).map(f=>f.nome))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const chips=(arr,cur,act)=>arr.map(v=>'<button class="chip '+(cur===v?'on':'')+'" data-act="'+act+'" data-v="'+esc(v)+'" type="button">'+esc(v)+'</button>').join('');
+  let lb='<p class="small muted" style="margin:8px 0 0">Toque na câmera para ler o código do livro ou digite o número.</p>';
+  if(l&&dispL(l)>0)lb='<div class="card pad" style="display:flex;gap:12px;align-items:center;margin-top:10px">'+capaHtml(l)+'<div style="min-width:0"><b>'+esc(l.titulo)+'</b><div class="small muted">'+esc(l.autor)+'</div><span class="pill ok">'+(qtdL(l)>1?dispL(l)+' de '+qtdL(l)+' exemplares disponíveis':'Disponível')+'</span></div></div>';
+  else if(l){const ab=abertosDe(l.id).sort((x,y)=>x.prevista_em<y.prevista_em?-1:1);lb='<div class="aviso r" style="margin-top:10px">'+ic('alert')+'<div><b>'+(qtdL(l)>1?'Todos os '+qtdL(l)+' exemplares estão emprestados':'Livro já emprestado')+'</b><span class="small muted">'+esc(l.titulo)+(qtdL(l)>1?'. Próxima devolução prevista para '+br(ab[0].prevista_em)+'.':' está com '+esc(ab[0].leitor_nome)+'. Devolução prevista para '+br(ab[0].prevista_em)+'.')+'</span></div></div>'}
+  else if(cod)lb='<div class="aviso" style="margin-top:10px">'+ic('alert')+'<div><b>Código não encontrado no acervo</b><span class="small muted">Cadastre o livro antes de emprestar.</span><br><button class="btn sec sm" style="margin-top:8px" data-act="bCadDoEmp" type="button">Cadastrar este livro</button></div></div>';
+  const dias=diasEntre(D(0),B.prev);const dsem=new Date(B.prev+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});
+  return '<h2>Emprestar livro</h2><div class="muted">Retirada hoje, '+br(D(0))+'.</div>'
+  +'<div class="lbl">1. Livro</div><div class="codebox"><input class="in" id="b-cod" aria-label="Código de barras do livro" placeholder="Código de barras" autocomplete="off" data-bind="ui.bem.cod" data-re="1" value="'+esc(B.cod)+'"><button class="btn" data-act="bscan" data-for="emp" type="button" aria-label="Ler código pela câmera">'+ic('scan')+'</button></div>'+lb
+  +'<div class="lbl">2. Quem pegou</div><div class="chips"><button class="chip '+(alu?'on':'')+'" data-act="btipo" data-t="aluno" type="button">Aluno</button><button class="chip '+(!alu?'on':'')+'" data-act="btipo" data-t="professor" type="button">Professor(a)</button></div>'
+  +'<div class="field"><label for="b-nome">Nome completo</label><input class="in" id="b-nome" autocomplete="off" placeholder="Comece a digitar o nome" data-search="bnome" value="'+esc(B.nome)+'"></div><div id="res-bsug">'+htmlSug()+'</div>'
+  +(alu?'<div class="field"><label>Ano</label><div class="wrapchips">'+chips(ANOS,B.ano,'bano')+'</div></div><div class="field"><label for="b-prof">Professora</label><input class="in" id="b-prof" list="dl-prof" autocomplete="off" placeholder="Nome da professora" data-bind="ui.bem.prof" value="'+esc(B.prof)+'"><datalist id="dl-prof">'+profs.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist></div>':'')
+  +'<div class="field"><label>Turno</label><div class="wrapchips">'+chips(TURNOS,B.turno,'bturno')+'</div></div>'
+  +'<div class="lbl">3. Prazo de devolução</div><div class="card pad"><div class="kv"><span class="muted">Retirada</span><b>Hoje, '+br(D(0))+'</b></div><div class="field" style="margin:12px 0 8px"><label for="b-prev">Devolução em</label><input class="in" id="b-prev" type="date" min="'+D(1)+'" max="'+D(60)+'" data-bind="ui.bem.prev" data-re="1" value="'+B.prev+'"></div><div class="small muted">'+(isNaN(dias)?'':dias+(dias===1?' dia':' dias')+' · '+dsem+'. ')+'Já vem pré-definido em 7 dias.</div><div class="wrapchips" style="margin-top:10px">'+[7,14,21].map(n=>'<button class="chip '+(dias===n?'on':'')+'" data-act="bprazo" data-n="'+n+'" type="button">'+n+' dias</button>').join('')+'</div></div>'
+  +(B.erro?'<div class="err" role="alert" style="margin-top:12px">'+esc(B.erro)+'</div>':'')
+  +'<div style="margin-top:18px"><button class="btn big" data-act="bemprestar" type="button">'+ic('check')+' Registrar empréstimo</button></div>';
+}
+function vBDevolver(u){
+  return '<h2>Devolver livro</h2><div class="muted">Leia o código do livro ou escolha na lista.</div><button class="btn big" style="margin:14px 0 8px" data-act="bscan" data-for="dev" type="button">'+ic('scan')+' Ler código do livro</button>'
+  +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar por livro, nome ou código" data-search="bdevq" value="'+esc(G.ui.bdev.q||'')+'" aria-label="Buscar empréstimo"></div><div id="res-bdev">'+listaBDev()+'</div>';
+}
+function listaBDev(){
+  const n=norm(G.ui.bdev.q||'');let L=abertos();
+  if(n)L=L.filter(e=>norm(e.leitor_nome+' '+livro(e.livro_id).titulo+' '+livro(e.livro_id).codigo_barras).includes(n));
+  return '<div class="small muted" style="margin:6px 0 10px">'+L.length+' emprestado(s) agora</div>'+(L.length?L.map(e=>cardEmp(e,'<button class="btn sec sm" style="margin-top:8px" data-act="bdevAbrir" data-id="'+e.id+'" type="button">'+ic('receber','sm')+' Devolver este livro</button>')).join(''):'<div class="empty">Nenhum livro emprestado.</div>');
+}
+function listaAcervo(){
+  const A=G.ui.bac;let L=S.livros.slice();
+  if(A.q){const n=norm(A.q);L=L.filter(l=>norm(l.titulo+' '+l.autor+' '+l.codigo_barras).includes(n))}
+  if(A.f==='disp')L=L.filter(l=>dispL(l)>0);
+  if(A.f==='emp')L=L.filter(l=>dispL(l)<qtdL(l));
+  L.sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
+  if(!L.length)return'<div class="empty">Nenhum livro encontrado.</div>';
+  return L.slice(0,80).map(l=>{const s=statusLivro(l);
+    return'<button class="tile" data-act="blivro" data-id="'+l.id+'" type="button">'+capaHtml(l)+'<div style="min-width:0"><div class="nm">'+esc(l.titulo)+'</div><div class="sd">'+esc(l.autor)+' · '+esc(l.codigo_barras)+(qtdL(l)>1?' · '+qtdL(l)+' exemplares':'')+'</div></div><div class="qt" style="font-size:14px"><span class="pill '+s[1]+'">'+s[0]+'</span></div></button>'}).join('')+(L.length>80?'<p class="small muted">Mostrando 80 de '+L.length+'. Refine a busca.</p>':'');
+}
+function vBAcervo(u){
+  if(G.ui.bac.cad)return vBCad(u);
+  const A=G.ui.bac;const tot=S.livros.length,exs=S.livros.reduce((n,l)=>n+qtdL(l),0);
+  return '<h2>Acervo</h2><div class="muted">'+tot+' títulos · '+exs+' exemplares · '+abertos().length+' emprestados agora</div><button class="btn big" style="margin:14px 0 8px" data-act="bCadAbrir" type="button">'+ic('plus')+' Cadastrar livro</button>'
+  +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar por título, autor ou código" data-search="bacq" value="'+esc(A.q)+'" aria-label="Buscar no acervo"></div>'
+  +'<div class="chips">'+[['todos','Todos'],['disp','Disponíveis'],['emp','Emprestados']].map(c=>'<button class="chip '+(A.f===c[0]?'on':'')+'" data-act="bfiltro" data-v="'+c[0]+'" type="button">'+c[1]+'</button>').join('')+'</div>'
+  +'<div class="lista" id="res-bac">'+listaAcervo()+'</div>';
+}
+function vBCad(u){
+  const C=G.ui.bcad;const cod=C.cod.trim();const dup=cod?livroPorCod(cod):null;
+  const etq=cod&&!dup&&/^[A-Z0-9]+-\d{4}$/.test(cod);
+  const passo=(n)=>'<div class="step"><button data-act="bcadq" data-d="-1" type="button" aria-label="Menos um">'+ic('minus')+'</button><b style="min-width:'+n+'px;text-align:center;font-size:18px">'+C.qtd+'</b><button data-act="bcadq" data-d="1" type="button" aria-label="Mais um">'+ic('plus')+'</button></div>';
+  return '<button class="btn ghost" data-act="bCadFechar" type="button">'+ic('back','sm')+' Voltar ao acervo</button><h2>Cadastrar livro</h2><div class="muted">Leia o código, tire a foto da capa e digite os dados.</div>'
+  +'<div class="lbl">1. Código</div><div class="codebox"><input class="in" id="c-cod" aria-label="Código de barras do livro" placeholder="Código de barras" autocomplete="off" data-bind="ui.bcad.cod" data-re="1" value="'+esc(C.cod)+'"><button class="btn" data-act="bscan" data-for="cad" type="button" aria-label="Ler código pela câmera">'+ic('scan')+'</button></div>'
+  +'<button class="btn ghost" style="margin-top:6px;text-align:left" data-act="bEtiqueta" type="button">Livro sem código ou código repetido? Gerar etiqueta da escola</button>'
+  +(dup?'<div class="aviso" style="margin-top:8px">'+ic('alert')+'<div><b>Este livro já está no acervo</b><span class="small muted">'+esc(dup.titulo)+' · '+qtdL(dup)+(qtdL(dup)>1?' exemplares':' exemplar')+'. Se você tem mais um igual, some ao livro existente em vez de cadastrar de novo.</span><div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">'+passo(28)+'<button class="btn sm" data-act="bSomar" type="button">Somar ao livro existente</button></div></div></div>':'')
+  +(etq?'<p class="small" style="margin:8px 0 0;color:var(--ok);font-weight:700">Etiqueta da escola gerada. Imprima e cole no livro.</p>':'')
+  +(dup?'':'<div class="field" style="margin-top:14px"><label>Quantidade de exemplares</label>'+passo(36)+'<span class="small muted">Quantos livros iguais a este a escola tem.</span></div>')+'<div class="lbl">2. Dados do livro</div>'
+  +'<div class="field"><label for="c-tit">Título</label><input class="in" id="c-tit" placeholder="Como está na capa" data-bind="ui.bcad.titulo" value="'+esc(C.titulo)+'"></div>'
+  +'<div class="field"><label for="c-aut">Autor</label><input class="in" id="c-aut" placeholder="Nome do autor" data-bind="ui.bcad.autor" value="'+esc(C.autor)+'"></div>'
+  +'<div class="field"><label for="c-edi">Editora (opcional)</label><input class="in" id="c-edi" data-bind="ui.bcad.editora" value="'+esc(C.editora)+'"></div>'
+  +'<div class="field"><label for="c-ass">Assunto</label><select class="in" id="c-ass" data-bind="ui.bcad.assunto">'+ASSUNTOS.map(a=>'<option'+(C.assunto===a?' selected':'')+'>'+a+'</option>').join('')+'</select></div>'
+  +'<div class="field"><label>Foto da capa</label>'+(C.capa?'<img src="'+C.capa+'" alt="Foto da capa" style="width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:6px 10px 10px 6px;border:1px solid var(--linha);display:block;margin:4px 0 8px"><div style="display:flex;gap:8px"><button class="btn sec sm" data-act="bfoto" type="button">'+ic('camera','sm')+' Tirar outra foto</button><button class="btn ghost sm" data-act="brmCapa" type="button">Remover</button></div>':'<button class="btn sec big" data-act="bfoto" type="button">'+ic('camera')+' Tirar foto da capa</button>')+'<span class="small muted">A câmera mostra uma moldura. Todas as capas saem no mesmo tamanho (3 por 4).</span></div>'
+  +(C.erro?'<div class="err" role="alert">'+esc(C.erro)+'</div>':'')
+  +'<div class="sticky"><button class="btn big" data-act="bsalvarLivro" type="button">'+ic('check')+' Salvar no acervo</button></div>';
+}
+function vBAvisos(u){
+  const L=avisosBib();
+  return '<h2>Avisos</h2><div class="muted" style="margin-bottom:12px">O aviso aparece um dia antes do vencimento e a cada dia de atraso.</div>'
+  +(L.length?L.map(e=>{const l=livro(e.livro_id);const s=statusEmp(e);const atr=prazo(e)<0;
+    return'<div class="aviso '+(atr?'r':'')+'" style="flex-direction:column;gap:8px"><div><span class="pill '+s[1]+'">'+s[0]+'</span></div><b>'+esc(e.leitor_nome)+' está com “'+esc(l.titulo)+'”</b><span class="small muted">'+esc(infoLeitor(e))+'<br>Retirado em '+br(e.retirado_em)+'. Devolução prevista para '+br(e.prevista_em)+'.</span><div><button class="btn sm" data-act="bdevAbrir" data-id="'+e.id+'" type="button">Devolução ou novo prazo</button></div></div>'}).join(''):'<div class="empty">Nenhum livro perto de vencer ou atrasado.</div>');
+}
+function listaBH(){
+  const n=norm(G.ui.bh.q||'');let L=S.emps.slice();
+  if(n)L=L.filter(e=>norm(e.leitor_nome+' '+livro(e.livro_id).titulo).includes(n));
+  return '<div class="small muted" style="margin:6px 0 10px">'+L.length+' registro(s) no último ano</div>'+(L.length?L.slice(0,60).map(e=>cardEmp(e)).join(''):'<div class="empty">Nenhum empréstimo encontrado.</div>');
+}
+function vBHist(u){
+  return '<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button><h2>Histórico de empréstimos</h2><div class="muted" style="margin-bottom:12px">Nada é apagado: os empréstimos ficam registrados mesmo depois da devolução.</div>'
+  +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar leitor ou livro" data-search="bhq" value="'+esc(G.ui.bh.q||'')+'" aria-label="Buscar"></div><div id="res-bh">'+listaBH()+'</div>';
+}
+function vBMais(u){
+  if(G.ui.sub==='bhist')return vBHist(u);
+  const mi=(k,i,t,d)=>'<button class="menu-i" data-act="sub" data-s="'+k+'" type="button">'+ic(i)+'<span>'+t+'<br><span class="small muted" style="font-weight:400">'+d+'</span></span>'+ic('chev','chev')+'</button>';
+  return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
+  +mi('bhist','hist','Histórico de empréstimos','Quem pegou, quando e se já devolveu')
+  +'<button class="menu-i" data-act="bcsv" type="button">'+ic('download')+'<span>Livros emprestados (planilha)<br><span class="small muted" style="font-weight:400">Arquivo CSV para abrir no Excel</span></span>'+ic('chev','chev')+'</button>'
+  +(podeGerir(u)?'<button class="menu-i" data-act="modoMat" type="button">'+ic('estoque')+'<span>Material da escola<br><span class="small muted" style="font-weight:400">Voltar para retirada, estoque e recebimento</span></span>'+ic('chev','chev')+'</button>':'')
+  +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>'
+  +'<p class="small muted" style="margin-top:14px">Dados dos leitores: apenas nome, ano, professora e turno. Só a biblioteca e a direção da escola enxergam esses dados.</p>';
+}
+function abasBib(u){return [['b-emprestar','book','Emprestar'],['b-devolver','receber','Devolver'],['b-acervo','estoque','Acervo'],['b-avisos','bell','Avisos'],['b-mais','menu','Mais']]}
+function vBib(u){const t=G.ui.tab;return t==='b-emprestar'?vBEmprestar(u):t==='b-devolver'?vBDevolver(u):t==='b-acervo'?vBAcervo(u):t==='b-avisos'?vBAvisos(u):vBMais(u)}
+
+/* ---------- janelas ---------- */
+MV.bscan=M=>bloco('Ler código de barras','<video id="scan-v" class="video" playsinline muted autoplay></video><p class="small muted" id="scan-msg">Abrindo a câmera…</p>'
+  +'<div class="field"><label for="scan-c">Ou digite o código</label><div class="codebox"><input class="in" id="scan-c" autocomplete="off"><button class="btn" data-act="bscanok" type="button">OK</button></div></div>'
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button></div>');
+MV.bdev=M=>{
+  const e=S.emps.find(x=>x.id===M.id);if(!e)return'';const l=livro(e.livro_id);const s=statusEmp(e);
+  return bloco('Devolução do livro','<div style="display:flex;gap:12px;align-items:center">'+capaHtml(l)+'<div style="min-width:0"><b>'+esc(l.titulo)+'</b><div class="small muted mono">'+esc(l.codigo_barras)+'</div></div></div>'
+  +'<div style="margin:12px 0"><div class="kv"><span class="muted">Quem pegou</span><b>'+esc(e.leitor_nome)+'</b></div><div class="kv"><span class="muted">Dados</span><span>'+esc(infoLeitor(e))+'</span></div><div class="kv"><span class="muted">Retirado em</span><span>'+br(e.retirado_em)+'</span></div><div class="kv"><span class="muted">Devolução prevista</span><span>'+br(e.prevista_em)+'</span></div><div class="kv"><span class="muted">Situação</span><span class="pill '+s[1]+'">'+s[0]+'</span></div></div>'
+  +'<div class="card pad" style="margin-bottom:12px"><div class="field" style="margin-bottom:8px"><label for="b-nova">Novo prazo (se o leitor vai ficar mais tempo)</label><input class="in" id="b-nova" type="date" min="'+e.retirado_em+'" max="'+new Date(new Date(e.retirado_em+'T12:00:00Z').getTime()+60*864e5).toISOString().slice(0,10)+'" data-bind="M.nova" value="'+esc(M.nova||e.prevista_em)+'"></div><button class="btn sec sm" data-act="bprorrogar" type="button">Salvar novo prazo</button></div>'
+  +erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="bdevolver" type="button">Registrar devolução</button></div>');
+};
+MV.blivro=M=>{
+  const l=livro(M.id);const q=qtdL(l);const ab=abertosDe(l.id);const st=statusLivro(l);const H=S.emps.filter(e=>e.livro_id===l.id&&e.devolvido_em).slice(0,5);
+  return bloco(esc(l.titulo),'<div style="display:flex;gap:14px;align-items:flex-start">'+capaHtml(l,1)+'<div style="min-width:0"><div>'+esc(l.autor)+'</div><div class="small muted">'+esc(l.editora||'Editora não informada')+(l.assunto?' · '+esc(l.assunto):'')+'</div><div class="mono small" style="margin-top:6px">'+esc(l.codigo_barras)+'</div><div style="margin-top:8px"><span class="pill '+st[1]+'">'+st[0]+'</span></div></div></div>'
+  +'<div class="card pad" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>Exemplares no acervo</b><div class="small muted">Mudanças ficam registradas.</div></div><div class="step"><button data-act="bqtd" data-d="-1" type="button" aria-label="Dar baixa em um exemplar"'+(q<=1||q<=ab.length?' disabled':'')+'>'+ic('minus')+'</button><b style="min-width:28px;text-align:center;font-size:18px">'+q+'</b><button data-act="bqtd" data-d="1" type="button" aria-label="Somar um exemplar">'+ic('plus')+'</button></div></div></div>'
+  +(ab.length?'<h3 class="sec-h" style="font-size:15px">Emprestados agora</h3>'+ab.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+esc(infoLeitor(e))+' · devolução '+br(e.prevista_em)+'</span></span><span class="pill '+statusEmp(e)[1]+'">'+statusEmp(e)[0]+'</span></div>').join(''):'')
+  +'<h3 class="sec-h" style="font-size:15px">Últimas devoluções</h3>'+(H.length?H.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+br(e.retirado_em)+' a '+br(e.devolvido_em)+'</span></span></div>').join(''):'<p class="muted small">Nenhuma devolução ainda.</p>')
+  +erroHtml(M)+'<div class="acts"><button class="btn" data-act="fechar" type="button">Fechar</button></div>');
+};
+MV.bfoto=M=>{
+  const L='position:absolute;background:rgba(255,255,255,.55)';
+  return bloco('Foto da capa','<div id="foto-box" style="position:relative;width:100%;max-width:300px;margin:0 auto;aspect-ratio:3/4;background:#16293f;border-radius:12px;overflow:hidden">'
+  +'<video id="foto-v" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;display:block"></video>'
+  +'<div style="position:absolute;left:8%;right:8%;top:8%;bottom:8%;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 999px rgba(10,25,40,.55)"><div style="'+L+';left:50%;top:0;bottom:0;width:1px"></div><div style="'+L+';top:50%;left:0;right:0;height:1px"></div></div></div>'
+  +'<p class="small" style="text-align:center;margin:10px 0 2px"><b>Deixe a capa preencher a moldura</b>, de frente e bem reta, a cerca de 25 cm. Evite sombra e reflexo.</p>'
+  +'<p class="small muted" id="foto-msg" style="text-align:center;margin:0 0 10px">Abrindo a câmera…</p>'
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="bfotoTirar" type="button">'+ic('camera')+' Tirar foto</button></div>'
+  +'<div style="text-align:center;margin-top:12px"><label class="btn ghost sm" style="cursor:pointer">Câmera do aparelho ou galeria<input type="file" accept="image/*" capture="environment" data-capa style="display:none"></label><div class="small muted">A foto escolhida é cortada no mesmo formato da moldura.</div></div>');
+};
+MV.bokcad=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><div style="margin:12px 0">'+M.linhas.map(l=>'<div class="kv"><span>'+esc(l)+'</span></div>').join('')+'</div><div class="acts"><button class="btn sec" data-act="bCadVer" type="button">Ver acervo</button><button class="btn" data-act="bCadOutro" type="button">Cadastrar outro livro</button></div>');
+
+/* ---------- ações ---------- */
+const eidBib=()=>S.escola&&S.escola.id;
+async function recarregarBib(){await loadBib(eidBib())}
+const ACT_BIB={
+  btipo(el){G.ui.bem.tipo=el.dataset.t;render()},
+  bano(el){G.ui.bem.ano=el.dataset.v;render()},
+  bturno(el){G.ui.bem.turno=el.dataset.v;render()},
+  bprazo(el){G.ui.bem.prev=D(Number(el.dataset.n));render()},
+  bpick(el){const e=leitoresRecentes().find(x=>x.k===el.dataset.k);if(!e)return;Object.assign(G.ui.bem,{nome:e.leitor_nome,tipo:e.leitor_tipo,ano:e.ano||'',prof:e.professora||'',turno:e.turno||''});render()},
+  bscan(el){G.ui.scan={para:el.dataset.for};abrirM({kind:'bscan'});setTimeout(ligarCam,60)},
+  bscanok(){const c=$('#scan-c');scanResultado(c&&c.value)},
+  bfoto(){abrirM({kind:'bfoto'});setTimeout(ligarCamFoto,60)},
+  bfotoTirar(){const v=$('#foto-v');if(!v||!v.videoWidth){toast('A câmera ainda não abriu. Use a opção abaixo.',true);return}
+    G.ui.bcad.capa=cortarCapa(v,v.videoWidth,v.videoHeight);fecharM();render()},
+  brmCapa(){G.ui.bcad.capa=null;render()},
+  bCadDoEmp(){G.ui.bcad=bcadNovo();G.ui.bcad.cod=G.ui.bem.cod.trim();G.ui.bac.cad=true;G.ui.tab='b-acervo';G.reset=true;render()},
+  bCadAbrir(){G.ui.bcad=bcadNovo();G.ui.bac.cad=true;G.reset=true;render()},
+  bCadFechar(){G.ui.bac.cad=false;G.reset=true;render()},
+  bCadOutro(){fecharM();G.ui.bcad=bcadNovo();G.ui.bac.cad=true;G.reset=true;render()},
+  bCadVer(){fecharM();G.ui.bac.cad=false;G.ui.bac.q='';G.reset=true;render()},
+  bEtiqueta(){G.ui.bcad.cod=nextEtq();G.ui.bcad.erro='';render()},
+  bcadq(el){G.ui.bcad.qtd=Math.max(1,Math.min(99,G.ui.bcad.qtd+Number(el.dataset.d)));render()},
+  bfiltro(el){G.ui.bac.f=el.dataset.v;render()},
+  blivro(el){abrirM({kind:'blivro',id:el.dataset.id,erro:''})},
+  bdevAbrir(el){const e=S.emps.find(x=>x.id===el.dataset.id);abrirM({kind:'bdev',id:el.dataset.id,nova:e&&e.prevista_em,erro:''})},
+  async bemprestar(el){
+    const u=me(),B=G.ui.bem;B.erro='';const cod=B.cod.trim();const l=cod?livroPorCod(cod):null;const nome=B.nome.replace(/\s+/g,' ').trim();const alu=B.tipo==='aluno';
+    if(!cod)B.erro='Leia ou digite o código do livro.';
+    else if(!l)B.erro='Código não encontrado no acervo. Cadastre o livro antes.';
+    else if(dispL(l)<=0)B.erro='Não há exemplar disponível deste livro.';
+    else if(nome.length<3)B.erro='Informe o nome completo de quem pegou o livro.';
+    else if(alu&&!B.ano)B.erro='Escolha o ano do aluno.';
+    else if(alu&&!B.prof.trim())B.erro='Informe a professora do aluno.';
+    else if(!B.turno)B.erro='Escolha o turno.';
+    const dias=diasEntre(D(0),B.prev);
+    if(!B.erro&&!(dias>=1&&dias<=60))B.erro='O prazo deve ficar entre 1 e 60 dias.';
+    if(B.erro){render();return}
+    el.disabled=true;
+    await q(sb.rpc('emprestar_livro',{p_livro:l.id,p_leitor:nome,p_tipo:B.tipo,p_ano:alu?B.ano:null,p_professora:alu?B.prof.trim():null,p_turno:B.turno,p_dias:dias}));
+    G.ui.bem=bemNovo();await recarregarBib();render();
+    okM('Empréstimo registrado',[l.titulo,nome+' · '+(alu?B.ano:'Professor(a)'),'Devolução prevista para '+br(D(dias))]);
+  },
+  async bdevolver(el){
+    const e=S.emps.find(x=>x.id===G.M.id);if(!e||e.devolvido_em){fecharM();render();return}
+    el.disabled=true;
+    try{await q(sb.rpc('devolver_livro',{p_emprestimo:e.id}))}catch(x){erroM(msgErro(x));return}
+    fecharM();await recarregarBib();render();toast('Devolução registrada.');
+  },
+  async bprorrogar(el){
+    const M=G.M,e=S.emps.find(x=>x.id===M.id);if(!e)return;
+    if(!M.nova){erroM('Escolha a nova data.');return}
+    el.disabled=true;
+    try{await q(sb.rpc('prorrogar_emprestimo',{p_emprestimo:e.id,p_nova_data:M.nova}))}catch(x){erroM(msgErro(x));return}
+    fecharM();await recarregarBib();render();toast('Novo prazo salvo: '+br(M.nova)+'.');
+  },
+  async bqtd(el){
+    const l=livro(G.M.id);const novo=qtdL(l)+Number(el.dataset.d);
+    if(novo<1||novo<abertosDe(l.id).length){erroM('Não dá para baixar: há exemplares emprestados.');return}
+    el.disabled=true;
+    try{await q(sb.from('livros').update({exemplares:novo}).eq('id',l.id))}catch(x){erroM(msgErro(x));return}
+    await recarregarBib();G.M.erro='';render();$('#modal').innerHTML=vModal();
+  },
+  async bSomar(el){
+    const o=livroPorCod(G.ui.bcad.cod);if(!o)return;const n=G.ui.bcad.qtd;
+    el.disabled=true;
+    await q(sb.from('livros').update({exemplares:qtdL(o)+n}).eq('id',o.id));
+    await recarregarBib();G.ui.bcad=bcadNovo();render();
+    abrirM({kind:'bokcad',titulo:'Exemplares somados',linhas:[o.titulo,'Agora são '+(qtdL(o)+n)+' exemplares no acervo']});
+  },
+  async bsalvarLivro(el){
+    const C=G.ui.bcad;C.erro='';const cod=C.cod.trim();
+    if(!cod)C.erro='Leia o código de barras ou gere uma etiqueta da escola.';
+    else if(livroPorCod(cod))C.erro='Este código já está no acervo. Some ao livro existente.';
+    else if(C.titulo.trim().length<2)C.erro='Informe o título do livro.';
+    if(C.erro){render();return}
+    el.disabled=true;
+    let path=null;
+    try{
+      if(C.capa){const blob=await (await fetch(C.capa)).blob();path=eidBib()+'/'+crypto.randomUUID()+'.jpg';
+        const r=await sb.storage.from('capas-livros').upload(path,blob,{contentType:'image/jpeg'});if(r.error)throw r.error}
+      await q(sb.from('livros').insert({escola_id:eidBib(),codigo_barras:cod,titulo:C.titulo.trim(),autor:C.autor.trim()||null,editora:C.editora.trim()||null,assunto:C.assunto,exemplares:C.qtd,capa_path:path}));
+    }catch(x){C.erro=x&&x.code==='23505'?'Este código já está no acervo.':msgErro(x);render();return}
+    const t=C.titulo.trim(),n=C.qtd;G.ui.bcad=bcadNovo();await recarregarBib();render();
+    abrirM({kind:'bokcad',titulo:'Livro cadastrado',linhas:[t,n+(n>1?' exemplares':' exemplar')+' · código '+cod]});
+  },
+  bcsv(){const L=abertos();
+    const rows=[['Livro','Código','Leitor','Dados do leitor','Retirada','Devolução prevista','Situação']].concat(L.map(e=>{const l=livro(e.livro_id);return[l.titulo,l.codigo_barras,e.leitor_nome,infoLeitor(e),br(e.retirado_em),br(e.prevista_em),statusEmp(e)[0]]}));
+    baixar('livros-emprestados-'+D(0)+'.csv',csvTxt(rows));toast('Planilha baixada.')},
+  async modoBib(){G.ui.bib=true;await abrirAba('b-emprestar')},
+  async modoMat(){G.ui.bib=false;await abrirAba('retirar')}
+};
+const BUSCAS_BIB={
+  bnome:v=>{G.ui.bem.nome=v;const r=$('#res-bsug');if(r)r.innerHTML=htmlSug()},
+  bdevq:v=>{G.ui.bdev.q=v;const r=$('#res-bdev');if(r)r.innerHTML=listaBDev()},
+  bacq:v=>{G.ui.bac.q=v;const r=$('#res-bac');if(r)r.innerHTML=listaAcervo()},
+  bhq:v=>{G.ui.bh.q=v;const r=$('#res-bh');if(r)r.innerHTML=listaBH()}
+};
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -1007,12 +1340,14 @@ document.addEventListener('click',async ev=>{
     case 'okNovoUsr':await okNovoUsr();break;
     case 'redefSenha':await redefSenha(d.id);break;
     case 'togUsr':await togUsr(d.id);break;
+    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);break;
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
   }}catch(e){toast(msgErro(e),true);if(el)el.disabled=false}
 });
 const buscas={ret:v=>{G.ui.ret.q=v;const r=$('#res-ret');if(r)r.innerHTML=listaRetirar()},est:v=>{G.ui.est.q=v;const r=$('#res-est');if(r)r.innerHTML=listaEst(me())},
   hq:v=>{G.ui.hf.q=v},eq:v=>{G.ui.eq=v;render();refocar('[data-search=eq]')},mq:v=>{G.ui.fil.q=v;const r=$('#res-mov');if(r){const L=movFiltrados();r.innerHTML=linhasMov(L,me());$('#cnt-mov').textContent=L.length+' registro(s) (até 200 mais recentes)'}},
   rq:v=>{G.ui.rq=v;render();refocar('[data-search=rq]')}};
+Object.assign(buscas,BUSCAS_BIB);
 document.addEventListener('input',ev=>{
   const t=ev.target;
   if(t.dataset.search&&buscas[t.dataset.search]){buscas[t.dataset.search](t.value);return}
@@ -1028,6 +1363,7 @@ document.addEventListener('change',async ev=>{
       c.qtd=n>0?Math.min(n,Number(e.saldo)):c.qtd;render()}
     else if(t.dataset.inv)await salvarInv(t.dataset.inv,t.dataset.f,t.value);
     else if(t.dataset.nota!=null){G.ui.rec.nota=t.files[0]||null;const n=$('#nf-nome');if(n)n.textContent=G.ui.rec.nota?G.ui.rec.nota.name:'Anexar arquivo'}
+    else if(t.dataset.capa!==undefined&&t.files[0]){try{G.ui.bcad.capa=await capaPadrao(t.files[0]);fecharM();render()}catch(x){toast('Não foi possível ler a foto. Tente novamente.',true)}}
     else if(t.dataset.notarem!=null&&t.files[0])await anexarNotaDesk(t.files[0]);
   }catch(e){toast(msgErro(e),true)}
 });
