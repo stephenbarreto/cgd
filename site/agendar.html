@@ -131,12 +131,12 @@ const foot=()=>'<p class="foot">Sistema desenvolvido por <b>Stephen Barreto</b><
 function telaId(){
   const f=st.filtro.trim().toLowerCase();
   const lista=st.servs.filter(s=>!f||s.nome.toLowerCase().includes(f));
-  return '<p class="muted" style="margin:0 0 14px">Escolha seu nome e digite seu telefone. É a única identificação. Não precisa de senha.</p>'
+  return '<p class="muted" style="margin:0 0 14px">Escolha seu nome e digite seu telefone. Não precisa de senha. Na primeira vez, o telefone fica vinculado ao seu nome. Depois, só você entra com ele.</p>'
    +'<div class="card">'
    +'<div class="field"><label for="filtro">Seu nome</label><input class="in" id="filtro" data-i="filtro" placeholder="Digite para procurar" value="'+esc(st.filtro)+'" autocomplete="off">'
    +'<select class="in" id="func" data-i="func" size="'+Math.min(Math.max(lista.length,2),6)+'" style="margin-top:8px;padding:6px" aria-label="Lista de servidores">'
    +lista.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===st.func?' selected':'')+'>'+esc(s.nome)+'</option>').join('')+'</select>'
-   +(lista.length?'':'<p class="small muted">Nenhum nome encontrado. Se o seu não aparece, peça à secretaria para cadastrar seu telefone.</p>')+'</div>'
+   +(lista.length?'':'<p class="small muted">Nenhum nome encontrado. Se o seu não aparece, peça à secretaria para cadastrar seu nome.</p>')+'</div>'
    +'<div class="field"><label for="tel">Telefone com DDD</label><input class="in" id="tel" data-i="tel" inputmode="tel" autocomplete="tel" placeholder="(38) 99999-9999" value="'+esc(st.tel)+'"></div>'
    +'<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:500;color:var(--texto)"><input type="checkbox" data-i="lembrar" '+(st.lembrar?'checked':'')+' style="width:20px;height:20px"> Lembrar neste aparelho</label>'
    +(st.erro?'<div class="err" role="alert">'+esc(st.erro)+'</div>':'')

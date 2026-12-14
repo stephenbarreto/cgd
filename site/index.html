@@ -1203,12 +1203,12 @@ function vQTel(u){
   const F=funcsAtivas(),n=norm(G.ui.ag.q||'');const L=n?F.filter(f=>norm(f.nome).includes(n)):F;
   const sem=F.filter(f=>!telDe(f.id)).length;
   return '<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button><h2>Telefones dos professores</h2>'
-   +'<div class="muted" style="margin-bottom:10px">O professor só consegue agendar pelo link se o telefone dele estiver aqui. O nome e o telefone dele são a identificação.</div>'
-   +(sem?'<div class="small" style="margin-bottom:10px"><b>'+sem+'</b> sem telefone cadastrado.</div>':'')
+   +'<div class="muted" style="margin-bottom:10px">O telefone fica vinculado sozinho quando o professor entra pela primeira vez no link. Aqui você pode corrigir um telefone errado ou apagá-lo para o professor vincular de novo.</div>'
+   +(sem?'<div class="small" style="margin-bottom:10px"><b>'+sem+'</b> ainda não entraram pelo link.</div>':'')
    +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar servidor" data-search="eqq" value="'+esc(G.ui.ag.q||'')+'" aria-label="Buscar"></div><div id="res-eqq">'+listaQTel(L)+'</div>';
 }
 function listaQTel(L){
-  return L.length?L.map(f=>{const t=telDe(f.id);return '<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+esc(f.nome)+'</b><div class="small muted">'+esc(f.funcao)+' · '+(t?esc(fmtTel(t)):'<span style="color:var(--erro)">sem telefone</span>')+'</div></div><button class="btn sec sm" data-act="eqtel" data-id="'+f.id+'" type="button">'+(t?'Alterar':'Cadastrar')+'</button></div>'}).join(''):'<div class="empty">Nenhum servidor encontrado.</div>';
+  return L.length?L.map(f=>{const t=telDe(f.id);return '<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+esc(f.nome)+'</b><div class="small muted">'+esc(f.funcao)+' · '+(t?esc(fmtTel(t)):'<span class="muted">ainda não entrou pelo link</span>')+'</div></div><button class="btn sec sm" data-act="eqtel" data-id="'+f.id+'" type="button">'+(t?'Alterar':'Informar')+'</button></div>'}).join(''):'<div class="empty">Nenhum servidor encontrado.</div>';
 }
 function vQMais(u){
   if(G.ui.sub==='etel')return vQTel(u);
