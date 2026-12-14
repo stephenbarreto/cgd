@@ -151,6 +151,29 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .sug h4{margin:2px 4px 8px;font-size:13px;color:var(--info)}
 .sug button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;background:var(--folha);border:1px solid var(--linha);border-radius:10px;padding:9px 12px;margin-bottom:6px;color:var(--texto)}
 .video{width:100%;aspect-ratio:4/3;background:#16293f;border-radius:12px;object-fit:cover;display:block;margin-bottom:8px}
+/* ---- Telas grandes: mesmo layout do computador (menu lateral) para todos os perfis ---- */
+.m-who{display:none}
+.grid2{display:block}
+@media(min-width:900px){
+  .m-shell{max-width:none;margin:0;padding-bottom:0;display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+  .m-shell::before{display:none}
+  .m-top{grid-column:1/-1;padding:10px 24px}
+  .m-top .lg img{height:46px}
+  .m-tabs{position:sticky;top:66px;left:auto;bottom:auto;transform:none;width:auto;max-width:none;height:calc(100vh - 66px);grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:6px;padding:18px 14px;border-top:0;border-right:1.5px solid var(--linha);overflow:auto}
+  .m-tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 12px;border-radius:10px;font-size:15px;color:#3b4a60;text-align:left;width:100%}
+  .m-tabs button:hover{background:var(--info-bg)}
+  .m-tabs button.on{background:var(--tinta);color:#fff}
+  .m-tabs button.on::before{display:none}
+  .m-tabs .badge{position:static;margin-left:auto}
+  .m-who{display:block;margin-top:auto;border-top:1px solid var(--linha);padding-top:12px;font-size:14px}
+  .m-main{grid-column:2;grid-row:2;padding:26px 30px 40px;max-width:1240px;min-width:0;width:100%}
+  .m-main .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:10px;align-items:start}
+  .grid2>.card{margin-bottom:0!important}
+  .m-main .btn.big{max-width:420px}
+  .m-main .field,.m-main .in{max-width:560px}
+  .m-main .chips{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -429,7 +452,7 @@ function vMobile(u){
   const tb=G.ui.tab;
   const body=modoBib(u)?vBib(u):modoEq(u)?vEq(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
   return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
-  +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'</nav></div>';
+  +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'<div class="m-who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div><button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button></div></nav></div>';
 }
 /* ---------- Retirar / devolver / perda ---------- */
 function tiposRet(u){
@@ -1163,11 +1186,13 @@ function vQAgenda(u){
   const A=G.ui.ag,L=(S.agend||[]).filter(a=>a.data===A.data),ativos=L.filter(a=>!a.cancelado_em),canc=L.filter(a=>a.cancelado_em);
   let h=avisoAtrasosExt()+'<h2>Agenda de equipamentos</h2><div class="muted" style="margin-bottom:10px">'+diaSem(A.data)+', '+br(A.data)+' · '+ativos.length+' agendamento(s)</div>'+chipsDia(A.data,'eqdia');
   if(!(S.equips||[]).length)return h+'<div class="empty">Nenhum equipamento cadastrado. '+(podeGerir(u)?'Cadastre na aba Equipamentos.':'A direção ou a vice-direção cadastra na aba Equipamentos.')+'</div>';
+  h+='<div class="grid2">';
   [1,2,3,4].forEach(n=>{
     const x=ativos.filter(a=>a.horario===n);
-    if(n===4)h+='<div class="small muted" style="text-align:center;margin:10px 0;letter-spacing:.06em;text-transform:uppercase">— recreio —</div>';
+    if(n===4)h+='</div><div class="small muted" style="text-align:center;margin:10px 0;letter-spacing:.06em;text-transform:uppercase">— recreio —</div><div class="grid2">';
     h+='<div class="card pad" style="margin-bottom:8px"><h3 style="margin-bottom:6px">'+HORS[n-1]+'</h3>'+(x.length?x.map(linhaAg).join(''):'<div class="small muted">Nenhum agendamento.</div>')+'</div>';
   });
+  h+='</div>';
   if(canc.length)h+='<h3 class="sec-h">Cancelados</h3>'+canc.map(a=>'<div class="card pad" style="margin-bottom:8px;opacity:.8"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b> · '+HORS[a.horario-1]+'<div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+esc(a.cancelado_motivo||'')+'</div></div>').join('');
   return h;
 }
@@ -1194,8 +1219,8 @@ function vQEquip(u){
   const L=(S.equips||[]).slice().sort((a,b)=>b.ativo-a.ativo||a.nome.localeCompare(b.nome,'pt'));
   return '<h2>Equipamentos</h2><div class="muted" style="margin-bottom:12px">Projetor, caixa de som, notebook... Informe quantas unidades a escola tem.</div>'
    +(podeGerir(u)?'<button class="btn big" style="margin-bottom:12px" data-act="eqnovo" type="button">'+ic('plus')+' Novo equipamento</button>':'')
-   +(L.length?L.map(e=>'<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;'+(e.ativo?'':'opacity:.65')+'"><div><b>'+esc(e.nome)+'</b><div class="small muted">'+e.quantidade+(e.quantidade===1?' unidade':' unidades')+(e.ativo?'':' · desativado')+'</div></div>'
-     +(podeGerir(u)?'<div style="display:flex;gap:6px"><button class="btn sec sm" data-act="eqedit" data-id="'+e.id+'" type="button">Editar</button><button class="btn sec sm" data-act="eqativo" data-id="'+e.id+'" type="button">'+(e.ativo?'Desativar':'Ativar')+'</button></div>':'')+'</div>').join(''):'<div class="empty">Nenhum equipamento cadastrado.</div>');
+   +(L.length?'<div class="grid2">'+L.map(e=>'<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;'+(e.ativo?'':'opacity:.65')+'"><div><b>'+esc(e.nome)+'</b><div class="small muted">'+e.quantidade+(e.quantidade===1?' unidade':' unidades')+(e.ativo?'':' · desativado')+'</div></div>'
+     +(podeGerir(u)?'<div style="display:flex;gap:6px"><button class="btn sec sm" data-act="eqedit" data-id="'+e.id+'" type="button">Editar</button><button class="btn sec sm" data-act="eqativo" data-id="'+e.id+'" type="button">'+(e.ativo?'Desativar':'Ativar')+'</button></div>':'')+'</div>').join('')+'</div>':'<div class="empty">Nenhum equipamento cadastrado.</div>');
 }
 
 /* ---- mais: link dos professores, telefones ---- */
@@ -1208,7 +1233,7 @@ function vQTel(u){
    +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar servidor" data-search="eqq" value="'+esc(G.ui.ag.q||'')+'" aria-label="Buscar"></div><div id="res-eqq">'+listaQTel(L)+'</div>';
 }
 function listaQTel(L){
-  return L.length?L.map(f=>{const t=telDe(f.id);return '<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+esc(f.nome)+'</b><div class="small muted">'+esc(f.funcao)+' · '+(t?esc(fmtTel(t)):'<span class="muted">ainda não entrou pelo link</span>')+'</div></div><button class="btn sec sm" data-act="eqtel" data-id="'+f.id+'" type="button">'+(t?'Alterar':'Informar')+'</button></div>'}).join(''):'<div class="empty">Nenhum servidor encontrado.</div>';
+  return L.length?'<div class="grid2">'+L.map(f=>{const t=telDe(f.id);return '<div class="card pad" style="margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+esc(f.nome)+'</b><div class="small muted">'+esc(f.funcao)+' · '+(t?esc(fmtTel(t)):'<span class="muted">ainda não entrou pelo link</span>')+'</div></div><button class="btn sec sm" data-act="eqtel" data-id="'+f.id+'" type="button">'+(t?'Alterar':'Informar')+'</button></div>'}).join('')+'</div>':'<div class="empty">Nenhum servidor encontrado.</div>';
 }
 function vQMais(u){
   if(G.ui.sub==='etel')return vQTel(u);
