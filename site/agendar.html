@@ -85,11 +85,12 @@ const COD=new URLSearchParams(location.search).get('c')||'';
 const sb=supabase.createClient(URL_,CHAVE,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const HOR=['1º horário','2º horário','3º horário','4º horário'];
+const TUR=['Manhã','Tarde'];
+const horTxt=n=>((n-1)%4+1)+'º horário'+((n-1)%4===3?' (depois do recreio)':'')+' · '+TUR[n>4?1:0];
 const DS=['dom','seg','ter','qua','qui','sex','sáb'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const LS='cgd-agenda-'+COD;
-let st={tela:'id',grade:null,servs:[],func:'',tel:'',lembrar:true,aba:'agendar',data:'',sel:{},msgSlot:'',erro:'',busy:false,meus:null,resumo:null,filtro:''};
+let st={tela:'id',grade:null,servs:[],func:'',tel:'',lembrar:true,aba:'agendar',data:'',turno:0,sel:{},msgSlot:'',erro:'',busy:false,meus:null,resumo:null,filtro:''};
 
 function lerLS(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');return o&&typeof o==='object'?o:null}catch(e){return null}}
 function gravarLS(o){try{if(o)localStorage.setItem(LS,JSON.stringify(o));else localStorage.removeItem(LS)}catch(e){}}
@@ -149,6 +150,7 @@ function telaPrincipal(){
   if(st.aba==='meus')return h+telaMeus();
   h+='<div class="nota">'+ic('inf')+'<div>Você pode agendar no máximo <b>2 horários por dia</b> de cada equipamento.</div></div>';
   h+='<div class="dias" role="tablist" aria-label="Dia">'+dias().map((d,i)=>{const o=parseD(d);return '<button class="dia'+(d===st.data?' on':'')+'" data-a="dia" data-v="'+d+'"><span>'+(i===0?'hoje':DS[o.getDay()])+'</span><b>'+String(o.getDate()).padStart(2,'0')+'</b><span>'+MES[o.getMonth()]+'</span></button>'}).join('')+'</div>';
+  h+='<div class="abas" role="tablist" aria-label="Turno">'+TUR.map((t,i)=>'<button data-a="turno" data-v="'+i+'" class="'+(st.turno===i?'on':'')+'">'+t+'</button>').join('')+'</div>';
   if(st.erro)h+='<div class="err" role="alert">'+esc(st.erro)+'</div>';
   const eqs=(st.grade&&st.grade.equipamentos)||[];
   if(!eqs.length)return h+'<div class="card muted">Nenhum equipamento cadastrado ainda. Fale com a secretaria.</div>';
@@ -158,7 +160,7 @@ function telaPrincipal(){
 function slotBtn(e,s){
   const k=e.id+'|'+s.h;
   const meu=(s.quem||[]).some(q=>q.id===st.func);
-  const lbl=HOR[s.h-1];
+  const lbl=((s.h-1)%4+1)+'º horário';
   const msg=st.msgSlot===k;
   let cls='slot',sub='';
   if(meu){cls+=' meu';sub='Seu'}
@@ -175,27 +177,27 @@ function cardEq(e){
     else if(s&&(s.quem||[]).some(q=>q.id===st.func))msg='<div class="msg" role="status">Este horário já é seu. Para cancelar, vá em Meus agendamentos.</div>'}
   if(st.msgLim===e.id)msg='<div class="msg" role="status">Limite de 2 horários por dia neste equipamento.</div>';
   return '<section class="card" aria-label="'+esc(e.nome)+'"><div class="eq-h"><h3>'+esc(e.nome)+'</h3><small>'+e.quantidade+(e.quantidade===1?' unidade':' unidades')+'</small></div>'
-   +'<div class="slots">'+sl.filter(s=>s.h<=3).map(s=>slotBtn(e,s)).join('')+'</div>'
+   +'<div class="slots">'+sl.filter(s=>(s.h-1)%4<3&&(s.h>4?1:0)===st.turno).map(s=>slotBtn(e,s)).join('')+'</div>'
    +'<div class="recreio">Recreio</div>'
-   +'<div class="slots slot4">'+sl.filter(s=>s.h===4).map(s=>slotBtn(e,s).replace('<b>4º</b>','<b>4º horário</b> (depois do recreio)')).join('')+'</div>'+msg+'</section>';
+   +'<div class="slots slot4">'+sl.filter(s=>(s.h-1)%4===3&&(s.h>4?1:0)===st.turno).map(s=>slotBtn(e,s).replace('<b>4º</b>','<b>4º horário</b> (depois do recreio)')).join('')+'</div>'+msg+'</section>';
 }
 
 function telaMeus(){
   if(st.meus==null)return '<div class="spin">Carregando...</div>';
   if(st.erro)return '<div class="err" role="alert">'+esc(st.erro)+'</div>';
   if(!st.meus.length)return '<div class="card muted" style="text-align:center">Você não tem agendamentos de hoje em diante.</div>';
-  return '<div class="card">'+st.meus.map(m=>'<div class="item"><div><b>'+esc(m.equipamento)+'</b><div class="small muted">'+esc(fmtD(m.data))+' · '+HOR[m.horario-1]+(m.horario===4?' (depois do recreio)':'')+'</div></div><button class="btn sec sm" data-a="cancelar" data-id="'+esc(m.id)+'">Cancelar</button></div>').join('')+'</div>';
+  return '<div class="card">'+st.meus.map(m=>'<div class="item"><div><b>'+esc(m.equipamento)+'</b><div class="small muted">'+esc(fmtD(m.data))+' · '+horTxt(m.horario)+'</div></div><button class="btn sec sm" data-a="cancelar" data-id="'+esc(m.id)+'">Cancelar</button></div>').join('')+'</div>';
 }
 
 function textoWA(itens){
   const l=['Agendamento de equipamento - '+(st.grade&&st.grade.escola||''),'Servidor: '+nomeServ(st.func)];
-  itens.forEach(i=>l.push('- '+i.eq+': '+fmtD(i.data)+', '+HOR[i.h-1]+(i.h===4?' (depois do recreio)':'')));
+  itens.forEach(i=>l.push('- '+i.eq+': '+fmtD(i.data)+', '+horTxt(i.h)));
   return l.join('\n');
 }
 function telaResumo(){
   const r=st.resumo,ok=r.filter(x=>x.ok),f=r.filter(x=>!x.ok);
   let h='<div class="card"><h2>'+(ok.length?'Agendamento feito':'Nada foi agendado')+'</h2>';
-  h+=r.map(x=>'<div class="res '+(x.ok?'o':'f')+'">'+ic(x.ok?'ok':'inf')+'<div><b>'+esc(x.eq)+'</b> · '+esc(fmtD(x.data))+' · '+HOR[x.h-1]+(x.ok?'':'<div class="small">'+esc(x.erro)+'</div>')+'</div></div>').join('');
+  h+=r.map(x=>'<div class="res '+(x.ok?'o':'f')+'">'+ic(x.ok?'ok':'inf')+'<div><b>'+esc(x.eq)+'</b> · '+esc(fmtD(x.data))+' · '+horTxt(x.h)+(x.ok?'':'<div class="small">'+esc(x.erro)+'</div>')+'</div></div>').join('');
   h+='</div>';
   if(ok.length)h+='<a class="btn wa big" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(textoWA(ok))+'">'+ic('wa')+' Enviar comprovante no WhatsApp</a><div style="height:10px"></div>';
   h+='<button class="btn sec big" data-a="voltar">'+(f.length&&!ok.length?'Voltar e escolher outro horário':'Agendar mais')+'</button>';
@@ -229,6 +231,7 @@ async function acao(el){
   if(a==='sair'){gravarLS(null);st.tel='';st.func='';st.tela='id';st.sel={};st.erro='';st.filtro='';return render()}
   if(a==='aba'){st.aba=el.dataset.v;st.erro='';if(st.aba==='meus'){st.meus=null;render();await carregarMeus()}else await atualizarGrade();return render()}
   if(a==='dia'){st.data=el.dataset.v;st.sel={};st.msgSlot='';st.msgLim='';await atualizarGrade();return render()}
+  if(a==='turno'){st.turno=+el.dataset.v;st.msgSlot='';st.msgLim='';return render()}
   if(a==='slot'){
     const e=st.grade.equipamentos.find(x=>x.id===el.dataset.e),h=+el.dataset.h,s=e.slots.find(x=>x.h===h),k=e.id+'|'+h;
     st.msgSlot='';st.msgLim='';

@@ -1147,8 +1147,10 @@ const BUSCAS_BIB={
 /* ---------- Equipamentos: agenda, agendamento no balcão, cadastro e link dos professores ---------- */
 const ehEqp=u=>u.perfil==='auxiliar_secretaria'||u.perfil==='vice_direcao'||u.perfil==='direcao';
 const modoEq=u=>ehEqp(u)&&!!G.ui.eqm;
-function agUi(){return {eqm:false,ag:{data:D(0),equip:'',func:'',hor:0,erro:'',ver:false}}}
-const HORS=['1º horário','2º horário','3º horário','4º horário (depois do recreio)'];
+function agUi(){return {eqm:false,ag:{data:D(0),equip:'',func:'',hor:0,turno:0,erro:'',ver:false}}}
+const TURNOS_EQ=['Manhã','Tarde'];
+const horSimples=n=>((n-1)%4+1)+'º horário'+((n-1)%4===3?' (depois do recreio)':'');
+const horLbl=n=>horSimples(n)+' · '+TURNOS_EQ[n>4?1:0];
 const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
 const eidEq=()=>S.escola&&S.escola.id;
 const diaSem=s=>DSEM[new Date(s+'T12:00:00Z').getUTCDay()];
@@ -1186,14 +1188,17 @@ function vQAgenda(u){
   const A=G.ui.ag,L=(S.agend||[]).filter(a=>a.data===A.data),ativos=L.filter(a=>!a.cancelado_em),canc=L.filter(a=>a.cancelado_em);
   let h=avisoAtrasosExt()+'<h2>Agenda de equipamentos</h2><div class="muted" style="margin-bottom:10px">'+diaSem(A.data)+', '+br(A.data)+' · '+ativos.length+' agendamento(s)</div>'+chipsDia(A.data,'eqdia');
   if(!(S.equips||[]).length)return h+'<div class="empty">Nenhum equipamento cadastrado. '+(podeGerir(u)?'Cadastre na aba Equipamentos.':'A direção ou a vice-direção cadastra na aba Equipamentos.')+'</div>';
-  h+='<div class="grid2">';
-  [1,2,3,4].forEach(n=>{
-    const x=ativos.filter(a=>a.horario===n);
-    if(n===4)h+='</div><div class="small muted" style="text-align:center;margin:10px 0;letter-spacing:.06em;text-transform:uppercase">— recreio —</div><div class="grid2">';
-    h+='<div class="card pad" style="margin-bottom:8px"><h3 style="margin-bottom:6px">'+HORS[n-1]+'</h3>'+(x.length?x.map(linhaAg).join(''):'<div class="small muted">Nenhum agendamento.</div>')+'</div>';
+  [0,1].forEach(t=>{
+    const nT=ativos.filter(a=>(a.horario>4?1:0)===t).length;
+    h+='<h3 class="sec-h" style="margin-top:14px">'+TURNOS_EQ[t]+' <span class="small muted" style="font-weight:500">· '+nT+' agendamento(s)</span></h3><div class="grid2">';
+    [1,2,3,4].forEach(k=>{
+      const n=t*4+k,x=ativos.filter(a=>a.horario===n);
+      if(k===4)h+='</div><div class="small muted" style="text-align:center;margin:10px 0;letter-spacing:.06em;text-transform:uppercase">— recreio —</div><div class="grid2">';
+      h+='<div class="card pad" style="margin-bottom:8px"><h3 style="margin-bottom:6px">'+horSimples(n)+'</h3>'+(x.length?x.map(linhaAg).join(''):'<div class="small muted">Nenhum agendamento.</div>')+'</div>';
+    });
+    h+='</div>';
   });
-  h+='</div>';
-  if(canc.length)h+='<h3 class="sec-h">Cancelados</h3>'+canc.map(a=>'<div class="card pad" style="margin-bottom:8px;opacity:.8"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b> · '+HORS[a.horario-1]+'<div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+esc(a.cancelado_motivo||'')+'</div></div>').join('');
+  if(canc.length)h+='<h3 class="sec-h">Cancelados</h3>'+canc.map(a=>'<div class="card pad" style="margin-bottom:8px;opacity:.8"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b> · '+horLbl(a.horario)+'<div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+esc(a.cancelado_motivo||'')+'</div></div>').join('');
   return h;
 }
 
@@ -1203,11 +1208,11 @@ function vQBalcao(u){
   if(!E.length)return '<h2>Agendar no balcão</h2><div class="empty">Nenhum equipamento cadastrado.</div>';
   if(!A.equip||!E.some(e=>e.id===A.equip))A.equip=E[0].id;
   const eq=E.find(e=>e.id===A.equip);
-  const slots=[1,2,3,4].map(n=>{const x=ativosEm(eq.id,A.data,n),livres=eq.quantidade-x.length;
-    return '<button class="chip'+(A.hor===n?' on':'')+'" data-act="eqhor" data-h="'+n+'" type="button"'+(livres<=0?' disabled':'')+' style="width:100%;justify-content:space-between;display:flex;border-radius:12px;margin-bottom:8px;min-height:50px;text-align:left"><span>'+HORS[n-1]+'</span><span class="small">'+(livres>0?livres+(livres===1?' livre':' livres'):'Já agendado por '+esc(x.map(a=>nFunc(a.funcionario_id)).join(', ')))+'</span></button>'}).join('');
+  const T=A.turno?1:0,slots=[1,2,3,4].map(k=>{const n=T*4+k,x=ativosEm(eq.id,A.data,n),livres=eq.quantidade-x.length;
+    return '<button class="chip'+(A.hor===n?' on':'')+'" data-act="eqhor" data-h="'+n+'" type="button"'+(livres<=0?' disabled':'')+' style="width:100%;justify-content:space-between;display:flex;border-radius:12px;margin-bottom:8px;min-height:50px;text-align:left"><span>'+horSimples(n)+'</span><span class="small">'+(livres>0?livres+(livres===1?' livre':' livres'):'Já agendado por '+esc(x.map(a=>nFunc(a.funcionario_id)).join(', ')))+'</span></button>'}).join('');
   return '<h2>Agendar no balcão</h2><div class="muted" style="margin-bottom:10px">Para quem pediu pessoalmente ou por telefone. Aqui não vale o limite de 2 horários.</div>'
    +campo('ag-eq','Equipamento','<select class="in" id="ag-eq" data-bind="ui.ag.equip" data-re>'+E.map(e=>'<option value="'+e.id+'"'+(e.id===A.equip?' selected':'')+'>'+esc(e.nome)+' ('+e.quantidade+')</option>').join('')+'</select>')
-   +'<label>Dia</label>'+chipsDia(A.data,'eqdia')
+   +'<label>Dia</label>'+chipsDia(A.data,'eqdia')+'<label>Turno</label><div class="wrapchips" style="margin-bottom:10px">'+TURNOS_EQ.map((t,i)=>'<button class="chip'+(T===i?' on':'')+'" data-act="eqturno" data-v="'+i+'" type="button">'+t+'</button>').join('')+'</div>'
    +'<div style="height:6px"></div><label>Horário</label>'+slots
    +campo('ag-fu','Servidor','<select class="in" id="ag-fu" data-bind="ui.ag.func"><option value="">Escolha o servidor</option>'+F.map(f=>'<option value="'+f.id+'"'+(f.id===A.func?' selected':'')+'>'+esc(f.nome)+'</option>').join('')+'</select>')
    +(A.erro?'<div class="err" role="alert">'+esc(A.erro)+'</div>':'')
@@ -1261,7 +1266,7 @@ MV.eqtel=M=>bloco('Telefone de '+esc(M.nome),
   +(M.erro?'<div class="err" role="alert">'+esc(M.erro)+'</div>':'')
   +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="eqtelok" type="button">Salvar</button></div>');
 MV.eqcanc=M=>{const a=(S.agend||[]).find(x=>x.id===M.id)||{};
-  return bloco('Cancelar agendamento','<div class="card pad" style="margin-bottom:12px"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b><div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+br(a.data)+' · '+esc(HORS[(a.horario||1)-1])+'</div></div>'
+  return bloco('Cancelar agendamento','<div class="card pad" style="margin-bottom:12px"><b>'+esc(equipDe(a.equipamento_id).nome)+'</b><div class="small muted">'+esc(nFunc(a.funcionario_id))+' · '+br(a.data)+' · '+esc(horLbl(a.horario||1))+'</div></div>'
   +campo('ec-m','Motivo (o professor vai ler)','<textarea class="in" id="ec-m" data-bind="M.v.motivo" placeholder="Ex.: o projetor foi para conserto">'+esc(M.v.motivo)+'</textarea>')
   +(M.erro?'<div class="err" role="alert">'+esc(M.erro)+'</div>':'')
   +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Voltar</button><button class="btn warn" data-act="eqcancok" type="button">Cancelar agendamento</button></div>')};
@@ -1273,6 +1278,7 @@ MV.eqtrocar=M=>bloco('Trocar o link','<p>O link atual deixa de funcionar. Os pro
 /* ---- ações ---- */
 const ACT_EQ={
   eqdia(el){G.ui.ag.data=el.dataset.v;G.ui.ag.hor=0;G.ui.ag.erro='';render()},
+  eqturno(el){G.ui.ag.turno=+el.dataset.v;G.ui.ag.hor=0;G.ui.ag.erro='';render()},
   eqhor(el){G.ui.ag.hor=+el.dataset.h;G.ui.ag.erro='';render()},
   async eqagendar(el){
     const A=G.ui.ag;A.erro='';
@@ -1280,14 +1286,14 @@ const ACT_EQ={
     if(A.erro){render();return}
     el.disabled=true;
     try{await q(sb.rpc('agendar_balcao',{p_equip:A.equip,p_func:A.func,p_data:A.data,p_hor:A.hor}));
-      const nome=nFunc(A.func),eq=equipDe(A.equip).nome,h=A.hor;A.func='';A.hor=0;await loadAg(eidEq());render();toast(eq+' agendado para '+nome+' ('+HORS[h-1]+').')}
+      const nome=nFunc(A.func),eq=equipDe(A.equip).nome,h=A.hor;A.func='';A.hor=0;await loadAg(eidEq());render();toast(eq+' agendado para '+nome+' ('+horLbl(h)+').')}
     catch(x){A.erro=msgErro(x);try{await loadAg(eidEq())}catch(e){}render()}
   },
   eqcancelar(el){abrirM({kind:'eqcanc',id:el.dataset.id,v:{motivo:''},erro:''})},
   async eqcancok(el){
     const M=G.M;el.disabled=true;
     try{const r=await q(sb.rpc('cancelar_agendamento',{p_id:M.id,p_motivo:M.v.motivo}));
-      const txt='Olá, '+r.nome+'. Seu agendamento de '+r.equipamento+' em '+br(r.data)+' ('+HORS[r.horario-1]+') foi cancelado pela escola.'+(M.v.motivo.trim()?' Motivo: '+M.v.motivo.trim()+'.':'')+' Qualquer dúvida, procure a secretaria.';
+      const txt='Olá, '+r.nome+'. Seu agendamento de '+r.equipamento+' em '+br(r.data)+' ('+horLbl(r.horario)+') foi cancelado pela escola.'+(M.v.motivo.trim()?' Motivo: '+M.v.motivo.trim()+'.':'')+' Qualquer dúvida, procure a secretaria.';
       await loadAg(eidEq());abrirM({kind:'eqwa',tel:r.telefone||'',texto:txt});render()}
     catch(x){erroM(msgErro(x));el.disabled=false}
   },
