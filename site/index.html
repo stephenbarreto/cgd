@@ -12,12 +12,39 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--papel:#f4efe4;--folha:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--margem:#c9473d;--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--info:#1f3a5f;--info-bg:#e6edf7;--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07)}
+:root{--papel:#f4efe4;--folha:#fffdf8;--campo:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--head:#1f3a5f;--topo:#1f3a5f;--sobre:#fff;--sobre-t:#fff;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--bord:#d8cfba;--margem:#c9473d;--margem-l:rgba(201,71,61,.4);--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--erro-s:#a6261d;--info:#1f3a5f;--info-bg:#e6edf7;--th:#efe9d9;--nav:#3b4a60;--tab:#58667a;--off-bg:#faf7ef;--off-tx:#8a93a1;--aviso:#fff7e6;--avisotx:#5a4a1b;--grade:rgba(31,58,95,.07);--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07);--dbg:rgba(244,245,247,.88);--dtx:#1f2937;--dbd:rgba(15,23,42,.12);--dquem:#9a4a0c;color-scheme:light}
+/* temas (modo claro): o padrão "papel" são os valores acima */
+html[data-tema=azul]{--tinta:#1e4f8a;--tinta-d:#173b68;--head:#1e4f8a;--topo:#1e4f8a;--papel:#eef3f9;--folha:#ffffff;--campo:#ffffff;--linha:#cfdbea;--bord:#a9bcd3;--info:#1e4f8a;--info-bg:#e0e9f4;--th:#e0e9f4;--off-bg:#eef3f9;--aviso:#eef5ff;--avisotx:#1e3a5f}
+html[data-tema=verde]{--tinta:#1f5a43;--tinta-d:#174432;--head:#1f5a43;--topo:#1f5a43;--papel:#eef4ee;--folha:#ffffff;--campo:#ffffff;--linha:#cfe0d2;--bord:#a8c2ae;--info:#1f5a43;--info-bg:#e0ece2;--th:#e0ece2;--off-bg:#eef4ee;--aviso:#eef8f0;--avisotx:#1f4a36}
+html[data-tema=grafite]{--tinta:#3a4350;--tinta-d:#2c323c;--head:#3a4350;--topo:#3a4350;--papel:#f1f2f4;--folha:#ffffff;--campo:#ffffff;--linha:#d8dbe0;--bord:#b6bbc4;--info:#3a4350;--info-bg:#e6e8ec;--th:#e6e8ec;--off-bg:#f1f2f4;--aviso:#f4f5f7;--avisotx:#3a4350}
+html[data-tema=vinho]{--tinta:#6b2438;--tinta-d:#501b2a;--head:#6b2438;--topo:#6b2438;--papel:#f6efef;--folha:#fffafa;--campo:#fffafa;--linha:#e2d0d3;--bord:#c7aeb3;--info:#6b2438;--info-bg:#efe1e3;--th:#efe1e3;--off-bg:#f6efef;--aviso:#fbf1f2;--avisotx:#5a1e2e}
+html[data-tema=indigo]{--tinta:#3b3f8f;--tinta-d:#2c2f6b;--head:#3b3f8f;--topo:#3b3f8f;--papel:#f0f0f8;--folha:#ffffff;--campo:#ffffff;--linha:#d6d7ea;--bord:#b0b2d4;--info:#3b3f8f;--info-bg:#e4e5f3;--th:#e4e5f3;--off-bg:#f0f0f8;--aviso:#f1f1fb;--avisotx:#2f3270}
+html[data-tema=petroleo]{--tinta:#155e63;--tinta-d:#10474a;--head:#155e63;--topo:#155e63;--papel:#ecf4f4;--folha:#ffffff;--campo:#ffffff;--linha:#cde0e1;--bord:#a3c3c5;--info:#155e63;--info-bg:#dcebec;--th:#dcebec;--off-bg:#ecf4f4;--aviso:#eaf6f6;--avisotx:#134e52}
+html[data-tema=terracota]{--tinta:#9a3f1e;--tinta-d:#742f17;--head:#9a3f1e;--topo:#9a3f1e;--papel:#f7f0ea;--folha:#fffaf6;--campo:#fffaf6;--linha:#e6d3c6;--bord:#cfb29f;--info:#9a3f1e;--info-bg:#f0e3d8;--th:#f0e3d8;--off-bg:#f7f0ea;--aviso:#fcf1e8;--avisotx:#6b2c14}
+html[data-tema=ameixa]{--tinta:#5b2c83;--tinta-d:#442162;--head:#5b2c83;--topo:#5b2c83;--papel:#f3eef7;--folha:#ffffff;--campo:#ffffff;--linha:#ddd0e8;--bord:#bfa9d3;--info:#5b2c83;--info-bg:#e9dff1;--th:#e9dff1;--off-bg:#f3eef7;--aviso:#f5eefb;--avisotx:#46206a}
+html[data-tema=oliva]{--tinta:#55612a;--tinta-d:#404920;--head:#55612a;--topo:#55612a;--papel:#f3f4e9;--folha:#fffff9;--campo:#fffff9;--linha:#dcdfc4;--bord:#bcc19a;--info:#55612a;--info-bg:#e8ebd5;--th:#e8ebd5;--off-bg:#f3f4e9;--aviso:#f7f8e8;--avisotx:#444d20}
+html[data-tema=ceu]{--tinta:#0b6e99;--tinta-d:#085373;--head:#0b6e99;--topo:#0b6e99;--papel:#edf6fa;--folha:#ffffff;--campo:#ffffff;--linha:#cde3ee;--bord:#9fc6da;--info:#0b6e99;--info-bg:#dcedf5;--th:#dcedf5;--off-bg:#edf6fa;--aviso:#eaf5fa;--avisotx:#0d4f6e}
+html[data-tema=contraste]{--tinta:#0a0a0a;--tinta-d:#000;--head:#000;--topo:#0a0a0a;--papel:#fff;--folha:#fff;--campo:#fff;--linha:#111;--bord:#111;--info:#000;--info-bg:#eee;--th:#eee;--texto:#000;--suave:#333;--nav:#000;--tab:#222;--off-bg:#fff;--off-tx:#555;--aviso:#fff;--avisotx:#000;--grade:transparent}
+/* modo escuro: superfícies comuns a todos os temas; a cor principal vem de cada tema */
+html[data-dark]{--papel:#15181d;--folha:#1d2128;--campo:#12151a;--linha:#323944;--bord:#4a5361;--tinta:#3b6aa8;--tinta-d:#2c507e;--head:#dfe6f0;--topo:#0f1216;--texto:#e6e9ee;--suave:#9aa4b2;--margem-l:rgba(241,154,154,.35);--ok:#8fd8ab;--ok-bg:#17382a;--alerta:#f6b98a;--alerta-bg:#4a2c17;--erro:#f19a9a;--erro-bg:#4a1f1f;--erro-s:#b3372d;--info:#b7c7dd;--info-bg:#262c35;--th:#262c35;--nav:#c3cbd6;--tab:#9aa4b2;--off-bg:#1a1e24;--off-tx:#7b8696;--aviso:#222831;--avisotx:#c9d1dc;--grade:rgba(255,255,255,.035);--sombra:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);--dbg:rgba(44,50,60,.88);--dtx:#eef1f5;--dbd:rgba(255,255,255,.14);--dquem:#f3c58f;color-scheme:dark}
+html[data-dark][data-tema=papel]{--tinta:#3b6aa8;--tinta-d:#2c507e}
+html[data-dark][data-tema=azul]{--tinta:#3a72bd;--tinta-d:#2c568e}
+html[data-dark][data-tema=verde]{--tinta:#2f8060;--tinta-d:#236048}
+html[data-dark][data-tema=grafite]{--tinta:#5b6778;--tinta-d:#444d5a}
+html[data-dark][data-tema=vinho]{--tinta:#a1405c;--tinta-d:#793045}
+html[data-dark][data-tema=indigo]{--tinta:#5d62c4;--tinta-d:#464a93}
+html[data-dark][data-tema=petroleo]{--tinta:#1f7a80;--tinta-d:#175c60}
+html[data-dark][data-tema=terracota]{--tinta:#b0522d;--tinta-d:#843e22}
+html[data-dark][data-tema=ameixa]{--tinta:#8b58b8;--tinta-d:#68428a}
+html[data-dark][data-tema=oliva]{--tinta:#68772d;--tinta-d:#4e5922}
+html[data-dark][data-tema=ceu]{--tinta:#1b7aa6;--tinta-d:#145c7d}
+html[data-dark][data-tema=contraste]{--tinta:#ffd54a;--tinta-d:#ffe58a;--sobre:#000;--head:#fff;--topo:#000;--papel:#000;--folha:#000;--campo:#000;--linha:#fff;--bord:#fff;--info:#fff;--info-bg:#1a1a1a;--th:#1a1a1a;--texto:#fff;--suave:#e6e6e6;--nav:#fff;--tab:#e6e6e6;--off-bg:#000;--off-tx:#bbb;--aviso:#000;--avisotx:#fff;--grade:transparent;--margem-l:#fff;--sombra:none;--dbg:rgba(0,0,0,.96);--dtx:#fff;--dbd:#fff;--dquem:#ffd54a}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--papel) repeating-linear-gradient(to bottom,transparent 0 31px,rgba(31,58,95,.07) 31px 32px)}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--papel) repeating-linear-gradient(to bottom,transparent 0 31px,var(--grade) 31px 32px)}
 body.travado{overflow:hidden}
-h1,h2,h3{margin:0;line-height:1.2;font-family:Georgia,"Iowan Old Style",serif;color:var(--tinta)}
+h1,h2,h3{margin:0;line-height:1.2;font-family:Georgia,"Iowan Old Style",serif;color:var(--head)}
 h2{font-size:25px;margin-bottom:4px}h3{font-size:18px}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
@@ -27,32 +54,32 @@ button{font:inherit;cursor:pointer}
 .lead{color:var(--suave);margin:0 0 18px}
 .sec-h{font-size:17px;margin:24px 0 10px}
 label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin:0 0 6px}
-.in{font:inherit;color:inherit;width:100%;min-height:50px;padding:10px 14px;background:var(--folha);border:1.5px solid var(--linha);border-radius:12px}
+.in{font:inherit;color:inherit;width:100%;min-height:50px;padding:10px 14px;background:var(--campo);border:1.5px solid var(--bord);border-radius:12px}
 textarea.in{min-height:76px;resize:vertical}
 .field{margin-bottom:14px;min-width:0}
 .err{color:var(--erro);font-size:14px;margin:8px 0;font-weight:600}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;min-height:46px;font-weight:700;background:var(--tinta);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;min-height:46px;font-weight:700;background:var(--tinta);color:var(--sobre)}
 .btn:hover{background:var(--tinta-d)}
-.btn.sec{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta)}
+.btn.sec{background:transparent;color:var(--head);border:1.5px solid var(--head)}
 .btn.sec:hover{background:var(--info-bg)}
-.btn.warn{background:var(--erro)}
-.btn.ghost{background:transparent;color:var(--tinta);padding:8px 10px;min-height:38px}
+.btn.warn{background:var(--erro-s);color:#fff}
+.btn.ghost{background:transparent;color:var(--head);padding:8px 10px;min-height:38px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
 .btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 a.btn{text-decoration:none}
-a.btn:not(.sec):not(.ghost){color:#fff}
+a.btn:not(.sec):not(.ghost){color:var(--sobre)}
 .card{background:var(--folha);border:1px solid var(--linha);border-radius:var(--r);box-shadow:var(--sombra)}
 .pad{padding:16px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#e8e3d3;color:#4a4636}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--th);color:var(--texto)}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.baixo{background:var(--alerta-bg);color:var(--alerta)}
 .pill.zero{background:var(--erro-bg);color:var(--erro)}.pill.info{background:var(--info-bg);color:var(--info)}
 .chips,.seg{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
-.chip,.seg button{flex:none;border:1.5px solid var(--linha);background:var(--folha);border-radius:999px;padding:8px 16px;font-weight:700;min-height:40px;color:var(--texto)}
+.chip,.seg button{flex:none;border:1.5px solid var(--bord);background:var(--campo);border-radius:999px;padding:8px 16px;font-weight:700;min-height:40px;color:var(--texto)}
 .seg button{border-radius:12px;min-height:46px}
-.chip.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
-.seg button.on{background:var(--tinta-d);border-color:var(--tinta-d);color:#fff}
+.chip.on{background:var(--tinta);border-color:var(--tinta);color:var(--sobre)}
+.seg button.on{background:var(--tinta-d);border-color:var(--tinta-d);color:var(--sobre)}
 .empty{text-align:center;color:var(--suave);padding:26px 10px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--linha)}.kv:last-child{border:0}
 .aviso{display:flex;gap:12px;padding:14px;border-radius:12px;background:var(--folha);border:1px solid var(--linha);border-left:5px solid var(--alerta);margin-bottom:8px}
@@ -73,21 +100,21 @@ body.modo-teste .m-tabs button.on,body.modo-teste .nav.on{color:var(--teste)}
 .login h1{font-size:28px;text-align:center}
 .login .sub{text-align:center;color:var(--suave);margin:6px 0 20px}
 .senha{position:relative}.senha .in{padding-right:92px}
-.senha button{position:absolute;right:4px;top:3px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--tinta);font-weight:700}
+.senha button{position:absolute;right:4px;top:3px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--head);font-weight:700}
 .credit{text-align:center;color:var(--suave);font-size:13px;margin-top:22px}.credit b{color:var(--texto)}
 /* celular (escola) */
 .m-shell{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative}
-.m-shell::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:rgba(201,71,61,.4)}
-.m-top{background:var(--tinta);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+.m-shell::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:1px;background:var(--margem-l)}
+.m-top{background:var(--topo);color:var(--sobre-t);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
 .m-top .lg{background:#fff;border-radius:10px;padding:3px 5px;display:flex;gap:6px;align-items:center}
 .m-top .lg img{height:40px;width:auto}
 .m-top .t1{font-weight:700;font-size:16px;line-height:1.15}.m-top .t2{font-size:13px;opacity:.92}
 .m-main{padding:16px 16px 16px 24px}
 .m-tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--folha);border-top:1.5px solid var(--linha);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-.m-tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:#6b7a8f;position:relative}
-.m-tabs button.on{color:var(--tinta)}
+.m-tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:700;color:var(--tab);position:relative}
+.m-tabs button.on{color:var(--head)}
 .m-tabs button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
-.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--erro);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:center}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--erro-s);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:flex;align-items:center;justify-content:center}
 .search{position:relative;margin:10px 0}.search .ic{position:absolute;left:14px;top:14px;color:var(--suave)}.search .in{padding-left:44px;min-height:52px}
 .lista{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .tile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;min-height:64px;color:var(--texto)}
@@ -99,32 +126,32 @@ body.modo-teste .m-tabs button.on,body.modo-teste .nav.on{color:var(--teste)}
 .crow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--linha)}.crow:first-of-type{border-top:0}
 .crow .nm{flex:1;font-weight:700;font-size:15px}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--tinta);background:var(--folha);color:var(--tinta);display:flex;align-items:center;justify-content:center}
-.step input{width:64px;text-align:center;border:1.5px solid var(--linha);border-radius:10px;height:42px;font-size:18px;font-weight:700;background:var(--folha)}
+.step button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--head);background:var(--campo);color:var(--head);display:flex;align-items:center;justify-content:center}
+.step input{width:64px;text-align:center;border:1.5px solid var(--bord);border-radius:10px;height:42px;font-size:18px;font-weight:700;background:var(--campo);color:var(--texto)}
 .rm{border:0;background:none;color:var(--suave);padding:6px}
 .sticky{position:sticky;bottom:72px;padding:10px 0}
 .menu-i{display:flex;align-items:center;gap:14px;width:100%;background:var(--folha);border:1px solid var(--linha);border-radius:12px;padding:14px;margin-bottom:8px;text-align:left;font-weight:700;color:var(--texto)}
-.menu-i .ic{color:var(--tinta)}.menu-i .chev{margin-left:auto;color:var(--suave)}
+.menu-i .ic{color:var(--head)}.menu-i .chev{margin-left:auto;color:var(--suave)}
 /* computador (secretaria / nutricionista) */
 .d-shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
 .side{background:var(--folha);border-right:1.5px solid var(--linha);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
 .side .brand{text-align:center;padding:4px 6px 14px;border-bottom:1px solid var(--linha);margin-bottom:8px}
 .side .brand img{height:70px;width:auto;max-width:100%}
-.side .brand div{font-family:Georgia,serif;font-weight:700;color:var(--tinta);font-size:15px;margin-top:6px}
-.nav{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:10px;font-weight:700;color:#3b4a60;text-align:left;width:100%}
-.nav:hover{background:var(--info-bg)}.nav.on{background:var(--tinta);color:#fff}
-.nav .n{margin-left:auto;background:var(--erro);color:#fff;border-radius:999px;font-size:12px;padding:0 8px;min-width:22px;text-align:center}
+.side .brand div{font-family:Georgia,serif;font-weight:700;color:var(--head);font-size:15px;margin-top:6px}
+.nav{display:flex;align-items:center;gap:12px;border:0;background:none;padding:11px 12px;border-radius:10px;font-weight:700;color:var(--nav);text-align:left;width:100%}
+.nav:hover{background:var(--info-bg)}.nav.on{background:var(--tinta);color:var(--sobre)}
+.nav .n{margin-left:auto;background:var(--erro-s);color:#fff;border-radius:999px;font-size:12px;padding:0 8px;min-width:22px;text-align:center}
 .side .who{margin-top:auto;border-top:1px solid var(--linha);padding-top:12px;font-size:14px}
 .d-main{padding:26px 30px 40px;min-width:0;max-width:1240px}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
-.stat{padding:16px}.stat .v{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px;color:var(--tinta)}.stat .l{color:var(--suave);font-size:14px}.stat.alert .v{color:var(--erro)}
+.stat{padding:16px}.stat .v{font-size:34px;font-weight:700;line-height:1.1;margin-top:4px;color:var(--head)}.stat .l{color:var(--suave);font-size:14px}.stat.alert .v{color:var(--erro)}
 .two{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.bar .in{width:auto;min-width:160px}.bar .grow{flex:1}
 .tw{overflow-x:auto;border:1px solid var(--linha);border-radius:var(--r);background:var(--folha);box-shadow:var(--sombra)}
 table.tb{width:100%;border-collapse:collapse;font-size:15px}
-.tb th{text-align:left;background:#efe9d9;padding:10px 12px;font-size:13px;color:#3b4a60;white-space:nowrap}
+.tb th{text-align:left;background:var(--th);padding:10px 12px;font-size:13px;color:var(--nav);white-space:nowrap}
 .tb td{padding:10px 12px;border-top:1px solid var(--linha);vertical-align:middle}
-.tb .num{text-align:right}.tb tr.off td{color:#8a93a1;background:#faf7ef}
+.tb .num{text-align:right}.tb tr.off td{color:var(--off-tx);background:var(--off-bg)}
 .printhead{display:none}
 /* janela */
 .ov{position:fixed;inset:0;background:rgba(22,41,63,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
@@ -132,8 +159,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .sheet h3{font-size:21px;margin-bottom:12px}
 .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.acts .btn{flex:1}
 @media(min-width:900px){.ov{align-items:center}.sheet{border-radius:18px}}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tinta-d);color:#fff;padding:12px 18px;border-radius:12px;z-index:200;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.toast.err{background:var(--erro)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tinta-d);color:var(--sobre);padding:12px 18px;border-radius:12px;z-index:200;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast.err{background:var(--erro-s)}
 .ok-big{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:6px 0 4px}
 .ok-big .c{width:64px;height:64px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;justify-content:center}
 .ok-big .c .ic{width:34px;height:34px;stroke-width:2.4}
@@ -141,6 +168,31 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .linha-it{display:flex;gap:8px;margin:8px 0;align-items:center}
 @media(max-width:899px){.d-shell{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:4px;padding:10px}.side .brand,.side .who{display:none}.nav{width:auto;padding:9px 12px}.d-main{padding:18px 14px 40px}.two{grid-template-columns:1fr}}
 @media print{.side,.noprint,.m-tabs,.m-top,.toast,.faixa-teste{display:none!important}body{background:#fff}body.modo-teste::after{display:none}.d-shell{display:block}.d-main{padding:0;max-width:none}.printhead{display:flex;align-items:center;gap:14px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}.printhead img{height:56px}.tw{box-shadow:none;border:0}.tb{font-size:11px}.tb th{background:#eee!important;-webkit-print-color-adjust:exact}}
+
+/* ---- dicas nos botões ---- */
+#dica{position:fixed;z-index:9999;max-width:290px;background:var(--dbg);color:var(--dtx);border:1px solid var(--dbd);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);border-radius:10px;padding:10px 12px 11px;box-shadow:0 6px 20px rgba(15,23,42,.14);font-size:14px;line-height:1.4;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+@media (pointer:coarse){button[data-dica],a[data-dica],[data-act][data-dica]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+#dica.on{opacity:1;transform:none}
+#dica b{display:block;font:700 15px/1.25 Georgia,serif;margin-bottom:3px}
+#dica .quem{display:block;margin-top:6px;padding-top:6px;border-top:1px solid var(--dbd);color:var(--dquem);font-size:12.5px}
+#dica::after{content:"";position:absolute;left:var(--ax,20px);width:10px;height:10px;background:var(--dbg);border:1px solid var(--dbd);transform:rotate(45deg)}
+#dica.cima::after{bottom:-6px;border-top:0;border-left:0}
+#dica.baixo::after{top:-6px;border-bottom:0;border-right:0}
+@media (prefers-reduced-motion:reduce){#dica{transition:none}*{scroll-behavior:auto!important}}
+/* chave ligar e desligar */
+.chave{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;color:inherit;font-size:14px;font-weight:700;min-height:44px}
+.chave i{position:relative;display:inline-block;width:46px;height:26px;border-radius:13px;background:#7f90a8;flex:none;transition:background .15s}
+.chave i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.chave[aria-checked=true] i{background:#d9480f}
+.chave[aria-checked=true] i::after{left:23px}
+.m-top .chave{margin-left:auto;font-size:13px}
+.side .chave{width:100%;justify-content:space-between;color:var(--nav)}
+/* aparência */
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.tema{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--folha);color:var(--texto);border:1.5px solid var(--linha);border-radius:12px;padding:12px;min-height:44px}
+.tema[aria-pressed=true]{border-color:var(--tinta);box-shadow:0 0 0 2px var(--tinta)}
+.tema .dots{display:flex;gap:5px}.tema .dots i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(128,128,128,.45)}
+.nota{border:1.5px solid var(--linha);background:var(--aviso);color:var(--avisotx);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);margin:20px 0 8px}
 .codebox{display:flex;gap:8px}.codebox .in{flex:1;font-variant-numeric:tabular-nums}.codebox .btn{min-width:54px;padding:0 14px}
 .wrapchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -160,9 +212,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
   .m-top{grid-column:1/-1;padding:10px 24px}
   .m-top .lg img{height:46px}
   .m-tabs{position:sticky;top:66px;left:auto;bottom:auto;transform:none;width:auto;max-width:none;height:calc(100vh - 66px);grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:6px;padding:18px 14px;border-top:0;border-right:1.5px solid var(--linha);overflow:auto}
-  .m-tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 12px;border-radius:10px;font-size:15px;color:#3b4a60;text-align:left;width:100%}
+  .m-tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 12px;border-radius:10px;font-size:15px;color:var(--nav);text-align:left;width:100%}
   .m-tabs button:hover{background:var(--info-bg)}
-  .m-tabs button.on{background:var(--tinta);color:#fff}
+  .m-tabs button.on{background:var(--tinta);color:var(--sobre)}
   .m-tabs button.on::before{display:none}
   .m-tabs .badge{position:static;margin-left:auto}
   .m-who{display:block;margin-top:auto;border-top:1px solid var(--linha);padding-top:12px;font-size:14px}
@@ -174,6 +226,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
   .m-main .field,.m-main .in{max-width:560px}
   .m-main .chips{flex-wrap:wrap}
 }
+#folha-acervo{display:none}
+@media print{body.imp-acervo>*:not(#folha-acervo){display:none!important}body.imp-acervo #folha-acervo{display:block}body.imp-acervo #folha-acervo .tb{width:100%;border-collapse:collapse;font-size:11px}body.imp-acervo #folha-acervo th,body.imp-acervo #folha-acervo td{border-bottom:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}body.imp-acervo #folha-acervo .num{text-align:right}body.imp-acervo #folha-acervo thead{display:table-header-group}body.imp-acervo #folha-acervo tr{break-inside:avoid}@page{margin:14mm}}
+@media print{html[data-dark],html[data-tema],html[data-dark][data-tema]{--papel:#fff;--folha:#fff;--campo:#fff;--texto:#000;--suave:#444;--linha:#999;--bord:#999;--head:#000;--tinta:#000;--tinta-d:#000;--th:#eee;--nav:#000;--info:#000;--info-bg:#eee;--ok:#1b5e20;--ok-bg:#fff;--alerta:#5d3a00;--alerta-bg:#fff;--erro:#8b0000;--erro-bg:#fff;--grade:transparent;--sombra:none;--off-bg:#fff;--off-tx:#666;color-scheme:light}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
@@ -212,6 +267,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-paleta" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H17a4 4 0 004-4c0-4.4-4-8.2-9-8.2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11"/></symbol>
 </defs></svg>
 <div id="faixa"></div>
@@ -328,6 +384,7 @@ async function entrar(){
     const p=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').eq('id',session.user.id).maybeSingle());
     if(!p||!p.ativo){await sb.auth.signOut();S.loading=false;return resetar('Seu acesso não está ativo. Procure a Secretaria Municipal de Educação.')}
     S.user=p;G.ui=novoUi();
+    await carregarTema(p);aplicaAparencia();
     await carregarBase();
     S.escola=ehDesk(p)?null:S.escolas.find(e=>e.id===p.escola_id)||null;
     G.ui.eEsc=G.ui.cEsc=(S.escolas[0]||{}).id||null;
@@ -360,11 +417,13 @@ function marcarTeste(){
   const t=ehTeste(ctxEscola());
   document.body.classList.toggle('modo-teste',t);
   $('#faixa').innerHTML=t?'<div class="faixa-teste" role="note"><strong>Ambiente de teste</strong><span>Nada aqui vale como registro oficial. Estes dados serão apagados.</span></div>':'';
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t?'#bf360c':'#1f3a5f';
+  const m=document.querySelector('meta[name=theme-color]');
+  if(m)m.content=t?'#bf360c':(getComputedStyle(document.documentElement).getPropertyValue('--topo').trim()||'#1f3a5f');
 }
 function render(){
   const a0=document.activeElement;if(a0&&a0!==document.body&&a0.blur)a0.blur();
   const u=me(),y=window.scrollY;
+  aplicaAparencia();
   if(!temLib){$('#app').innerHTML='<div class="login"><div class="wrap"><p class="err">Não foi possível carregar o componente de acesso. Verifique a internet e recarregue a página.</p></div></div>';return}
   if(S.loading){$('#app').innerHTML='<div class="login"><div class="wrap"><div class="logos">'+LOGOS+'</div><p class="sub">Carregando seus dados...</p></div></div>';return}
   if(S.erroCarga){const m=S.erroCarga;$('#app').innerHTML='<div class="login"><div class="wrap"><div class="logos">'+LOGOS+'</div><p class="err" role="alert">'+esc(m)+'</p><button class="btn big" data-act="tentar" type="button">Tentar novamente</button><button class="btn sec big" style="margin-top:10px" data-act="sair" type="button">Sair</button></div></div>';return}
@@ -451,7 +510,7 @@ function vMobile(u){
   const tabs=abasDe(u).map(t=>'<button class="'+(G.ui.tab===t[0]?'on':'')+'" data-act="aba" data-t="'+t[0]+'" type="button">'+ic(t[1])+'<span>'+t[2]+'</span>'+(t[0]==='avisos'&&(S.nAv+nAtrasosExt())?'<span class="badge">'+(S.nAv+nAtrasosExt())+'</span>':'')+(t[0]==='q-emp'&&nAtrasosExt()?'<span class="badge">'+nAtrasosExt()+'</span>':'')+(t[0]==='b-avisos'&&avisosBib().length?'<span class="badge">'+avisosBib().length+'</span>':'')+'</button>').join('');
   const tb=G.ui.tab;
   const body=modoBib(u)?vBib(u):modoEq(u)?vEq(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
-  return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div></header>'
+  return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div>'+chaveDicas()+'</header>'
   +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'<div class="m-who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div><button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button></div></nav></div>';
 }
 /* ---------- Retirar / devolver / perda ---------- */
@@ -588,13 +647,44 @@ function vReceberDet(u){
   +'<div class="sticky"><button class="btn big" data-act="confirmarRec" type="button">'+ic('check')+' Confirmar recebimento</button></div>';
 }
 function tudoConfere(){const R=G.ui.rec;R.itens.forEach(x=>{if(!R.vals[x.id].rec)R.vals[x.id].qtd=String(x.qtd_enviada).replace('.',',')});render()}
+const tamanhoTxt=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+/* Reduz a foto antes de enviar: lado maior até maxLado, JPEG. Devolve um Blob. Se falhar, dá erro (nunca envia o original). */
+async function comprimirImagem(file,maxLado,qualidade,alvo){
+  let bmp=null;
+  try{
+    if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await createImageBitmap(file)}}
+    else bmp=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+    const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;
+    if(!w||!h)throw new Error('vazia');
+    let lado=maxLado,blob=null;
+    for(let volta=0;volta<3;volta++){
+      const k=Math.min(1,lado/Math.max(w,h));
+      const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+      for(const ql of [qualidade,qualidade-.1,qualidade-.2]){
+        blob=await new Promise(r=>c.toBlob(r,'image/jpeg',ql));
+        if(!blob)throw new Error('sem resultado');
+        if(!alvo||blob.size<=alvo)return blob;
+      }
+      lado=Math.round(lado*.8);
+    }
+    return blob;
+  }catch(e){throw new Error('Não foi possível reduzir a foto. Tire a foto de novo ou envie a nota em PDF.')}
+  finally{if(bmp&&bmp.close)bmp.close()}
+}
 async function enviarNota(remessaId,file){
   if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type))throw new Error('Formato não aceito. Use foto JPG, PNG ou WEBP, ou arquivo PDF.');
-  if(file.size>10485760)throw new Error('O arquivo passa de 10 MB.');
-  const path=remessaId+'/'+Date.now()+'-'+file.name.replace(/[^A-Za-z0-9._-]/g,'_').slice(-80);
-  const up=await sb.storage.from('notas-fiscais').upload(path,file,{contentType:file.type,upsert:false});
+  let corpo=file,tipo=file.type,nome=file.name,msg='';
+  if(file.type!=='application/pdf'){
+    const b=await comprimirImagem(file,1600,.75,300000);
+    if(b.size<file.size){corpo=b;tipo='image/jpeg';nome=file.name.replace(/\.[^.]+$/,'')+'.jpg';msg=' Foto reduzida de '+tamanhoTxt(file.size)+' para '+tamanhoTxt(b.size)+'.'}
+  }
+  if(corpo.size>5242880)throw new Error('O arquivo passa de 5 MB. Para PDF, reduza o arquivo antes de enviar.');
+  const path=remessaId+'/'+Date.now()+'-'+nome.replace(/[^A-Za-z0-9._-]/g,'_').slice(-80);
+  const up=await sb.storage.from('notas-fiscais').upload(path,corpo,{contentType:tipo,upsert:false});
   if(up.error)throw up.error;
   await q(sb.rpc('anexar_nota',{p_remessa_id:remessaId,p_path:path}));
+  return msg;
 }
 async function confirmarRec(u){
   const R=G.ui.rec;R.erro='';
@@ -608,7 +698,7 @@ async function confirmarRec(u){
   try{
     const r=await q(sb.rpc('confirmar_recebimento',{p_remessa_id:R.id,p_itens:itens,p_acompanhante:R.acomp.trim()||null,p_data_fato:R.data}));
     let aviso='';
-    if(R.nota){try{await enviarNota(R.id,R.nota)}catch(e){aviso='A nota fiscal não foi anexada: '+msgErro(e)}}
+    if(R.nota){try{aviso=(await enviarNota(R.id,R.nota)).trim()}catch(e){aviso='A nota fiscal não foi anexada: '+msgErro(e)}}
     G.ui.rec={id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''};
     await loadRemessasEscola(S.escola.id);
     okM('Recebimento registrado',[(SITR[r.situacao]||[r.situacao])[0]].concat(aviso?[aviso]:[]));contarAvisos().then(()=>render());
@@ -690,10 +780,12 @@ async function lerAviso(id){try{await q(sb.from('avisos').update({lido:true}).eq
 /* ---------- Mais ---------- */
 function vMais(u){
   const sub=G.ui.sub;
+  if(sub==='apar')return vAparencia(u);
   if(sub==='hist')return vHistM(u);if(sub==='inv')return vInv(u);if(sub==='cad')return vCadastros(S.escola.id,'sub');if(sub==='copia')return vCopiaEscola(u);
   const mi=(k,i,t,d)=>'<button class="menu-i" data-act="sub" data-s="'+k+'" type="button">'+ic(i)+'<span>'+t+'<br><span class="small muted" style="font-weight:400">'+d+'</span></span>'+ic('chev','chev')+'</button>';
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
   +mi('hist','hist','Histórico','Tudo que entrou e saiu, com opção de estorno')
+  +mi('apar','paleta','Aparência','Modo claro ou escuro, tema de cores e dicas')
   +(podeGerir(u)?'<button class="menu-i" data-act="modoBib" type="button">'+ic('book')+'<span>Biblioteca<br><span class="small muted" style="font-weight:400">Empréstimos, devoluções e acervo de livros</span></span>'+ic('chev','chev')+'</button>'+mi('inv','clip','Inventário','Contar o que existe e acertar o estoque')+mi('cad','sliders','Cadastros da escola','Funcionários e salas')+mi('copia','db','Cópia de dados','Baixar uma cópia de segurança da escola'):'')
   +(ehEqp(u)?'<button class="menu-i" data-act="modoEq" type="button">'+ic('cal')+'<span>Equipamentos<br><span class="small muted" style="font-weight:400">Agenda de projetor, caixa de som, notebook</span></span>'+ic('chev','chev')+'</button>':'')
   +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
@@ -955,10 +1047,23 @@ function listaAcervo(){
   return L.slice(0,80).map(l=>{const s=statusLivro(l);
     return'<button class="tile" data-act="blivro" data-id="'+l.id+'" type="button">'+capaHtml(l)+'<div style="min-width:0"><div class="nm">'+esc(l.titulo)+'</div><div class="sd">'+esc(l.autor)+' · '+esc(l.codigo_barras)+(qtdL(l)>1?' · '+qtdL(l)+' exemplares':'')+'</div></div><div class="qt" style="font-size:14px"><span class="pill '+s[1]+'">'+s[0]+'</span></div></button>'}).join('')+(L.length>80?'<p class="small muted">Mostrando 80 de '+L.length+'. Refine a busca.</p>':'');
 }
+function imprimirAcervo(){
+  const L=S.livros.slice().sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
+  if(!L.length){toast('O acervo está vazio. Cadastre livros antes de imprimir.',true);return}
+  const nome=(S.escola&&S.escola.nome)||'';const hoje=new Date().toLocaleDateString('pt-BR');
+  const exs=L.reduce((n,l)=>n+qtdL(l),0);
+  let f=document.getElementById('folha-acervo');if(!f){f=document.createElement('div');f.id='folha-acervo';document.body.appendChild(f)}
+  f.innerHTML='<div class="printhead"><img src="seduc.webp" alt=""><div><b>'+esc(nome)+'</b><br>Acervo da biblioteca · '+hoje+' · '+L.length+' títulos · '+exs+' exemplares</div></div>'
+   +'<table class="tb"><thead><tr><th>Título</th><th>Autor</th><th>Assunto</th><th>Código</th><th class="num">Exemplares</th></tr></thead><tbody>'
+   +L.map(l=>'<tr><td>'+esc(l.titulo)+'</td><td>'+esc(l.autor||'')+'</td><td>'+esc(l.assunto||'')+'</td><td class="mono">'+esc(l.codigo_barras||'')+'</td><td class="num">'+qtdL(l)+'</td></tr>').join('')+'</tbody></table>';
+  const fim=()=>{document.body.classList.remove('imp-acervo');window.removeEventListener('afterprint',fim)};
+  window.addEventListener('afterprint',fim);document.body.classList.add('imp-acervo');
+  window.print();
+}
 function vBAcervo(u){
   if(G.ui.bac.cad)return vBCad(u);
   const A=G.ui.bac;const tot=S.livros.length,exs=S.livros.reduce((n,l)=>n+qtdL(l),0);
-  return '<h2>Acervo</h2><div class="muted">'+tot+' títulos · '+exs+' exemplares · '+abertos().length+' emprestados agora</div><button class="btn big" style="margin:14px 0 8px" data-act="bCadAbrir" type="button">'+ic('plus')+' Cadastrar livro</button>'
+  return '<h2>Acervo</h2><div class="muted">'+tot+' títulos · '+exs+' exemplares · '+abertos().length+' emprestados agora</div><button class="btn big" style="margin:14px 0 8px" data-act="bCadAbrir" type="button">'+ic('plus')+' Cadastrar livro</button><button class="btn sec" style="margin:0 0 8px 8px" data-act="bImprimirAcervo" type="button">'+ic('print')+' Imprimir acervo</button>'
   +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar por título, autor ou código" data-search="bacq" value="'+esc(A.q)+'" aria-label="Buscar no acervo"></div>'
   +'<div class="chips">'+[['todos','Todos'],['disp','Disponíveis'],['emp','Emprestados']].map(c=>'<button class="chip '+(A.f===c[0]?'on':'')+'" data-act="bfiltro" data-v="'+c[0]+'" type="button">'+c[1]+'</button>').join('')+'</div>'
   +'<div class="lista" id="res-bac">'+listaAcervo()+'</div>';
@@ -998,9 +1103,11 @@ function vBHist(u){
 }
 function vBMais(u){
   if(G.ui.sub==='bhist')return vBHist(u);
+  if(G.ui.sub==='apar')return vAparencia(u);
   const mi=(k,i,t,d)=>'<button class="menu-i" data-act="sub" data-s="'+k+'" type="button">'+ic(i)+'<span>'+t+'<br><span class="small muted" style="font-weight:400">'+d+'</span></span>'+ic('chev','chev')+'</button>';
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
   +mi('bhist','hist','Histórico de empréstimos','Quem pegou, quando e se já devolveu')
+  +mi('apar','paleta','Aparência','Modo claro ou escuro, tema de cores e dicas')
   +'<button class="menu-i" data-act="bcsv" type="button">'+ic('download')+'<span>Livros emprestados (planilha)<br><span class="small muted" style="font-weight:400">Arquivo CSV para abrir no Excel</span></span>'+ic('chev','chev')+'</button>'
   +(podeGerir(u)?'<button class="menu-i" data-act="modoEq" type="button">'+ic('cal')+'<span>Equipamentos<br><span class="small muted" style="font-weight:400">Agenda de projetor, caixa de som, notebook</span></span>'+ic('chev','chev')+'</button>':'')
   +(podeGerir(u)?'<button class="menu-i" data-act="modoMat" type="button">'+ic('estoque')+'<span>Material da escola<br><span class="small muted" style="font-weight:400">Voltar para retirada, estoque e recebimento</span></span>'+ic('chev','chev')+'</button>':'')
@@ -1011,6 +1118,20 @@ function abasBib(u){return [['b-emprestar','book','Emprestar'],['b-devolver','re
 function vBib(u){const t=G.ui.tab;return t==='b-emprestar'?vBEmprestar(u):t==='b-devolver'?vBDevolver(u):t==='b-acervo'?vBAcervo(u):t==='b-avisos'?vBAvisos(u):vBMais(u)}
 
 /* ---------- janelas ---------- */
+MV.bedit=M=>{const l=livro(M.id);
+  return bloco('Corrigir dados do livro','<p class="muted small" style="margin-top:-6px">Código de barras e exemplares não mudam aqui. Se o código está errado e o livro nunca foi emprestado, apague e cadastre de novo.</p>'
+  +campo('be-tit','Título',inp('be-tit','M.v.titulo',M.v.titulo))
+  +campo('be-aut','Autor',inp('be-aut','M.v.autor',M.v.autor))
+  +campo('be-edi','Editora (opcional)',inp('be-edi','M.v.editora',M.v.editora))
+  +campo('be-ass','Assunto',sel('be-ass','M.v.assunto',ASSUNTOS.concat(M.v.assunto&&!ASSUNTOS.includes(M.v.assunto)?[M.v.assunto]:[]).map(a=>[a,a]),M.v.assunto))
+  +erroHtml(M)+botoesM('bEditOk','Salvar correção'));
+};
+MV.bapagar=M=>{const l=livro(M.id);const jaEmp=S.emps.some(e=>e.livro_id===l.id);
+  return bloco('Apagar este livro?','<div class="aviso">'+ic('alert')+'<div><b>'+esc(l.titulo)+'</b><span class="small muted">'+esc(l.autor||'')+' · '+esc(l.codigo_barras||'')+' · '+qtdL(l)+(qtdL(l)>1?' exemplares':' exemplar')+'</span></div></div>'
+  +'<p style="margin:12px 0 4px">O livro sai do acervo e a foto da capa é removida. <b>Isso não pode ser desfeito.</b> A ação fica registrada com o seu nome.</p>'
+  +(jaEmp?'<p class="small" style="margin:4px 0;color:var(--erro)">Este livro já teve empréstimo. O sistema vai recusar o apagamento para manter o histórico. Use “Corrigir dados”.</p>':'<p class="small muted" style="margin:4px 0">Só é possível apagar livro que nunca foi emprestado.</p>')
+  +erroHtml(M)+botoesM('bApagarOk','Apagar livro','warn'));
+};
 MV.bscan=M=>bloco('Ler código de barras','<video id="scan-v" class="video" playsinline muted autoplay></video><p class="small muted" id="scan-msg">Abrindo a câmera…</p>'
   +'<div class="field"><label for="scan-c">Ou digite o código</label><div class="codebox"><input class="in" id="scan-c" autocomplete="off"><button class="btn" data-act="bscanok" type="button">OK</button></div></div>'
   +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button></div>');
@@ -1027,7 +1148,7 @@ MV.blivro=M=>{
   +'<div class="card pad" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>Exemplares no acervo</b><div class="small muted">Mudanças ficam registradas.</div></div><div class="step"><button data-act="bqtd" data-d="-1" type="button" aria-label="Dar baixa em um exemplar"'+(q<=1||q<=ab.length?' disabled':'')+'>'+ic('minus')+'</button><b style="min-width:28px;text-align:center;font-size:18px">'+q+'</b><button data-act="bqtd" data-d="1" type="button" aria-label="Somar um exemplar">'+ic('plus')+'</button></div></div></div>'
   +(ab.length?'<h3 class="sec-h" style="font-size:15px">Emprestados agora</h3>'+ab.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+esc(infoLeitor(e))+' · devolução '+br(e.prevista_em)+'</span></span><span class="pill '+statusEmp(e)[1]+'">'+statusEmp(e)[0]+'</span></div>').join(''):'')
   +'<h3 class="sec-h" style="font-size:15px">Últimas devoluções</h3>'+(H.length?H.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+br(e.retirado_em)+' a '+br(e.devolvido_em)+'</span></span></div>').join(''):'<p class="muted small">Nenhuma devolução ainda.</p>')
-  +erroHtml(M)+'<div class="acts"><button class="btn" data-act="fechar" type="button">Fechar</button></div>');
+  +erroHtml(M)+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn sec sm" data-act="bEditar" type="button">Corrigir dados</button><button class="btn ghost sm" data-act="bApagar" type="button">'+ic('x','sm')+' Apagar livro</button></div><div class="acts"><button class="btn" data-act="fechar" type="button">Fechar</button></div>');
 };
 MV.bfoto=M=>{
   const L='position:absolute;background:rgba(255,255,255,.55)';
@@ -1047,6 +1168,25 @@ MV.bokcad=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><
 const eidBib=()=>S.escola&&S.escola.id;
 async function recarregarBib(){await loadBib(eidBib())}
 const ACT_BIB={
+  bEditar(el){const l=livro(G.M.id);abrirM({kind:'bedit',id:l.id,erro:'',v:{titulo:l.titulo||'',autor:l.autor||'',editora:l.editora||'',assunto:l.assunto||ASSUNTOS[0]}})},
+  async bEditOk(el){
+    const M=G.M,v=M.v,l=livro(M.id);if(!l)return;
+    if(v.titulo.trim().length<2){erroM('Informe o título do livro.');return}
+    el.disabled=true;
+    try{await q(sb.from('livros').update({titulo:v.titulo.trim(),autor:v.autor.trim()||null,editora:v.editora.trim()||null,assunto:v.assunto}).eq('id',l.id))}catch(x){erroM(msgErro(x));return}
+    await recarregarBib();fecharM();render();toast('Dados do livro corrigidos.');
+  },
+  bApagar(el){abrirM({kind:'bapagar',id:G.M.id,erro:''})},
+  async bApagarOk(el){
+    const l=livro(G.M.id);if(!l)return;
+    el.disabled=true;
+    let capa=null;
+    try{capa=await q(sb.rpc('apagar_livro',{p_livro:l.id}))}catch(x){erroM(msgErro(x));return}
+    let aviso='';
+    if(capa){try{const r=await sb.storage.from('capas-livros').remove([capa]);if(r.error)throw r.error}catch(x){aviso=' A foto da capa não foi removida do armazenamento.'}}
+    await recarregarBib();fecharM();render();toast('Livro apagado.'+aviso,!!aviso);
+  },
+  bImprimirAcervo(){imprimirAcervo()},
   btipo(el){G.ui.bem.tipo=el.dataset.t;render()},
   bano(el){G.ui.bem.ano=el.dataset.v;render()},
   bturno(el){G.ui.bem.turno=el.dataset.v;render()},
@@ -1242,6 +1382,7 @@ function listaQTel(L){
 }
 function vQMais(u){
   if(G.ui.sub==='etel')return vQTel(u);
+  if(G.ui.sub==='apar')return vAparencia(u);
   const url=linkAgenda();
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
    +'<div class="card pad" style="margin-bottom:12px"><h3>Link para os professores</h3><p class="small muted" style="margin:4px 0 10px">Mande este link no grupo de WhatsApp. O professor escolhe o nome, digita o telefone e agenda sem senha.</p>'
@@ -1249,6 +1390,7 @@ function vQMais(u){
      +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec sm" data-act="eqcopiar" type="button">'+ic('copy','sm')+' Copiar</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Agendamento de equipamentos da escola. Escolha seu nome, digite seu telefone e marque o horário: '+url)+'">Enviar no WhatsApp</a>'
      +(podeGerir(u)?'<button class="btn sec sm" data-act="eqtrocar" type="button">Trocar link</button>':'')+'</div>':'<div class="small muted">Link indisponível agora. Atualize a página.</div>')+'</div>'
    +'<button class="menu-i" data-act="sub" data-s="etel" type="button">'+ic('users')+'<span>Telefones dos professores<br><span class="small muted" style="font-weight:400">Cadastre o telefone de cada servidor</span></span>'+ic('chev','chev')+'</button>'
+   +'<button class="menu-i" data-act="sub" data-s="apar" type="button">'+ic('paleta')+'<span>Aparência<br><span class="small muted" style="font-weight:400">Modo claro ou escuro, tema de cores e dicas</span></span>'+ic('chev','chev')+'</button>'
    +(podeGerir(u)?'<button class="menu-i" data-act="modoBib" type="button">'+ic('book')+'<span>Biblioteca<br><span class="small muted" style="font-weight:400">Empréstimos, devoluções e acervo de livros</span></span>'+ic('chev','chev')+'</button>':'')
    +'<button class="menu-i" data-act="modoMat" type="button">'+ic('estoque')+'<span>Material da escola<br><span class="small muted" style="font-weight:400">Voltar para retirada, estoque e recebimento</span></span>'+ic('chev','chev')+'</button>'
    +'<button class="menu-i" data-act="sair" type="button">'+ic('logout')+'<span>Sair do sistema</span></button>';
@@ -1501,6 +1643,78 @@ const ACT_EXT={
     catch(x){erroM(msgErro(x));el.disabled=false}
   }
 };
+/* ---------- Aparência: modo, tema e chave das dicas ---------- */
+const TEMAS=[
+  ['papel','Papel','Tom quente, o padrão do CGD',['#1f3a5f','#f4efe4']],
+  ['azul','Azul','Claro e frio',['#1e4f8a','#eef3f9']],
+  ['verde','Verde','Suave para leitura longa',['#1f5a43','#eef4ee']],
+  ['grafite','Grafite','Neutro, sem cor forte',['#3a4350','#f1f2f4']],
+  ['vinho','Vinho','Mais sóbrio',['#6b2438','#f6efef']],
+  ['indigo','Índigo','Azul-violeta, bem legível',['#3b3f8f','#f0f0f8']],
+  ['petroleo','Petróleo','Verde-azulado escuro',['#155e63','#ecf4f4']],
+  ['terracota','Terracota','Tom de barro, acolhedor',['#9a3f1e','#f7f0ea']],
+  ['ameixa','Ameixa','Roxo discreto',['#5b2c83','#f3eef7']],
+  ['oliva','Oliva','Verde-oliva, descansa a vista',['#55612a','#f3f4e9']],
+  ['ceu','Céu','Azul claro e aberto',['#0b6e99','#edf6fa']],
+  ['contraste','Alto contraste','Letras fortes e bordas marcadas, para ler com mais facilidade',['#0a0a0a','#ffffff']]
+];
+const MODOS=[['claro','Claro','Fundo claro. É o padrão.'],['escuro','Escuro','Fundo escuro, descansa a vista à noite.'],['auto','Automático','Segue o modo do seu aparelho.']];
+const memAp={};
+const lerAp=(k,d)=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return k in memAp?memAp[k]:d};
+const gravarAp=(k,v)=>{memAp[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
+const mqEscuro=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null;
+const modoAtual=()=>{const m=lerAp('cgd-modo','claro');return m==='escuro'||m==='auto'?m:'claro'};
+const temaValido=t=>TEMAS.some(x=>x[0]===t);
+const temaAtual=()=>{const t=S.user&&S.user.tema;return temaValido(t)?t:'papel'};
+const dicasOn=()=>lerAp('cgd-dicas','1')!=='0';
+function aplicaAparencia(){
+  const h=document.documentElement,m=modoAtual(),esc_=m==='escuro'||(m==='auto'&&!!mqEscuro&&mqEscuro.matches),t=temaAtual();
+  if(h.dataset.tema!==t)h.dataset.tema=t;
+  if(esc_!==h.hasAttribute('data-dark')){if(esc_)h.setAttribute('data-dark','');else h.removeAttribute('data-dark')}
+}
+if(mqEscuro&&mqEscuro.addEventListener)mqEscuro.addEventListener('change',()=>{aplicaAparencia();if(typeof marcarTeste==='function')marcarTeste()});
+async function carregarTema(u){
+  let t=null;
+  try{const r=await sb.from('preferencias').select('tema').eq('usuario_id',u.id).maybeSingle();if(!r.error&&r.data)t=r.data.tema}catch(e){}
+  if(!temaValido(t))t=lerAp('cgd-tema-'+u.id,'papel');
+  u.tema=temaValido(t)?t:'papel';
+}
+async function escolherTema(t){
+  if(!temaValido(t)||!S.user||S.user.tema===t)return;
+  const nome=TEMAS.find(x=>x[0]===t)[1];
+  S.user.tema=t;gravarAp('cgd-tema-'+S.user.id,t);aplicaAparencia();marcarTeste();render();
+  try{await q(sb.rpc('definir_meu_tema',{p_tema:t}));toast('Tema '+nome+' salvo. Vale em qualquer aparelho em que você entrar.')}
+  catch(e){
+    const falta=e&&(e.code==='PGRST202'||/could not find the function|definir_meu_tema/i.test(String(e.message||'')));
+    toast(falta?'Tema trocado, mas salvo só neste aparelho. Peça ao responsável pelo sistema para rodar o arquivo cgd-aparencia.sql.':'Tema trocado neste aparelho, mas não foi salvo no seu acesso. '+msgErro(e),true);
+  }
+}
+function escolherModo(m){
+  if(!MODOS.some(x=>x[0]===m))return;
+  gravarAp('cgd-modo',m);aplicaAparencia();marcarTeste();render();
+}
+function alternarDicas(){
+  const novo=!dicasOn();gravarAp('cgd-dicas',novo?'1':'0');
+  document.querySelectorAll('.chave').forEach(b=>b.setAttribute('aria-checked',novo?'true':'false'));
+  if(typeof esconderDica==='function')esconderDica();
+}
+const chaveDicas=rot=>'<button class="chave" type="button" role="switch" aria-checked="'+(dicasOn()?'true':'false')+'" data-act="dicas"><span>'+(rot||'Dicas')+'</span><i aria-hidden="true"></i></button>';
+function vAparencia(u){
+  const m=modoAtual(),cur=temaAtual(),desk=ehDesk(u);
+  return (desk?'':'<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>')
+  +'<h2>Aparência</h2><div class="muted" style="margin-bottom:6px">Escolha como o sistema aparece para você.</div>'
+  +'<h3 class="sec-h">Modo</h3><div class="chips" role="group" aria-label="Modo">'+MODOS.map(x=>'<button class="chip '+(m===x[0]?'on':'')+'" aria-pressed="'+(m===x[0])+'" data-act="modo" data-v="'+x[0]+'" type="button">'+x[1]+'</button>').join('')+'</div>'
+  +'<p class="small muted" style="margin:2px 0 0">'+esc(MODOS.find(x=>x[0]===m)[2])+' O modo vale só para este aparelho.</p>'
+  +'<h3 class="sec-h">Dicas nos botões</h3><div class="card pad">'+chaveDicas('Mostrar dicas nos botões')+'<p class="small muted" style="margin:4px 0 0">Explicações curtas ao passar o mouse, ao usar a tecla Tab ou ao tocar e segurar. Vale só para este aparelho.</p></div>'
+  +'<h3 class="sec-h">Tema de cores</h3><div class="temas" role="group" aria-label="Tema de cores">'
+  +TEMAS.map(t=>'<button class="tema" type="button" data-act="tema" data-v="'+t[0]+'" aria-pressed="'+(cur===t[0])+'"><span class="dots" aria-hidden="true"><i style="background:'+t[3][0]+'"></i><i style="background:'+t[3][1]+'"></i><i style="background:#d9480f"></i></span><b>'+esc(t[1])+(cur===t[0]?' (em uso)':'')+'</b><span class="small muted">'+esc(t[2])+'</span></button>').join('')+'</div>'
+  +'<div class="nota">O tema fica gravado no seu acesso e vale em qualquer aparelho em que você entrar. Cada pessoa escolhe o seu; a escolha não muda a tela dos outros.</div>';
+}
+const ACT_APAR={
+  modo:el=>escolherModo(el.dataset.v),
+  tema:el=>escolherTema(el.dataset.v),
+  dicas:()=>alternarDicas()
+};
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -1592,14 +1806,15 @@ async function copiaJson(){
 function navDe(u){
   const n=[['painel','home','Painel'],['remessas','truck','Remessas'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['itens','box','Itens']];
   if(u.perfil==='secretaria')n.push(['usuarios','users','Usuários'],['cadastros','school','Escolas e cadastros'],['copia','db','Cópia de dados']);
+  n.push(['aparencia','paleta','Aparência']);
   return n;
 }
 function vDesk(u){
   const nav=navDe(u);if(!nav.some(n=>n[0]===G.ui.tab))G.ui.tab='painel';
   const side='<aside class="side noprint"><div class="brand"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><div>Caderno de Gestão Digital</div></div>'
    +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+'</button>').join('')
-   +'<div class="who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div><button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button><p class="foot" style="text-align:left;margin:14px 0 0">Desenvolvido por <b>Stephen Barreto</b></p></div></aside>';
-  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):vPainel(u);
+   +'<div class="who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div>'+chaveDicas('Dicas nos botões')+'<button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button><p class="foot" style="text-align:left;margin:14px 0 0">Desenvolvido por <b>Stephen Barreto</b></p></div></aside>';
+  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
   return '<div class="d-shell">'+side+'<main class="d-main">'+body+'</main></div>';
 }
 async function loadPainel(u){
@@ -1616,7 +1831,7 @@ async function loadPainel(u){
 function vPainel(u){
   const dias=[];for(let i=6;i>=0;i--){const d=D(-i);dias.push([d,(S.mov7||[]).filter(m=>m.data_fato===d).length])}
   const mx=Math.max(1,...dias.map(x=>x[1]));
-  const bars=dias.map((x,i)=>{const h=Math.round(x[1]/mx*90);return '<rect x="'+(18+i*46)+'" y="'+(110-h)+'" width="30" height="'+h+'" rx="4" fill="#1f3a5f"/><text x="'+(33+i*46)+'" y="'+(104-h)+'" text-anchor="middle" font-size="12" fill="#1c2430" font-weight="700">'+x[1]+'</text><text x="'+(33+i*46)+'" y="128" text-anchor="middle" font-size="11" fill="#566173">'+x[0].slice(8)+'/'+x[0].slice(5,7)+'</text>'}).join('');
+  const bars=dias.map((x,i)=>{const h=Math.round(x[1]/mx*90);return '<rect x="'+(18+i*46)+'" y="'+(110-h)+'" width="30" height="'+h+'" rx="4" style="fill:var(--tinta)"/><text x="'+(33+i*46)+'" y="'+(104-h)+'" text-anchor="middle" font-size="12" style="fill:var(--texto)" font-weight="700">'+x[1]+'</text><text x="'+(33+i*46)+'" y="128" text-anchor="middle" font-size="11" style="fill:var(--suave)">'+x[0].slice(8)+'/'+x[0].slice(5,7)+'</text>'}).join('');
   const cop=u.perfil==='secretaria'&&(S.diasCopia==null||S.diasCopia>7);
   const sv=u.perfil==='secretaria'&&(S.semVal||[]).length?'<h3 class="sec-h">Entradas sem remessa para validar</h3>'+S.semVal.map(r=>'<div class="card pad" style="margin-bottom:8px"><b>Nº '+r.numero+' · '+esc(semTeste(nEscola(r.escola_id)))+'</b><div class="small muted">'+br(r.data_remessa)+' · '+esc(r.local_compra)+' · entregue por '+esc(r.entregue_por)+'</div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm" data-act="abrirRemD" data-id="'+r.id+'" type="button">Ver itens</button><button class="btn sec sm" data-act="validar" data-id="'+r.id+'" type="button">Validar</button></div></div>').join(''):'';
   return '<h2>Painel</h2><p class="lead">Visão geral de todas as escolas.</p>'
@@ -1667,7 +1882,7 @@ async function verNota(){
   if(error)return toast(msgErro(error),true);window.open(data.signedUrl,'_blank','noopener');
 }
 async function anexarNotaDesk(file){
-  try{await enviarNota(G.M.r.id,file);await loadRemessas();toast('Nota fiscal anexada.');await abrirRemD(G.M.r.id)}catch(e){erroM(msgErro(e))}
+  try{const m=await enviarNota(G.M.r.id,file);await loadRemessas();toast('Nota fiscal anexada.'+m);await abrirRemD(G.M.r.id)}catch(e){erroM(msgErro(e))}
 }
 /* nova remessa */
 function abrirNovaRem(){abrirM({kind:'novarem',escola:'',recurso:'PNAE',outro:'',local:'',data:D(0),entregue:'',obs:'',itens:[{item:'',qtd:''}],erro:''})}
@@ -1787,6 +2002,437 @@ function vCadDesk(u){
   +(c?vCadastros(c,'desk'):'<div class="empty">Nenhuma escola cadastrada.</div>');
 }
 function vCopiaD(u){return '<h2>Cópia de dados</h2><p class="lead">Guarde uma cópia de segurança dos dados de toda a rede, fora da internet. O sistema também gera uma cópia automática toda semana.</p>'+vCopiaCorpo()}
+/* ---------- Dicas nos botões: motor (o mesmo código roda no index.html e no agendar.html) ----------
+   Uma única caixa flutuante (#dica). Lê o texto de data-dica="Título|Explicação|Quem usa (opcional)".
+   Mouse: 350 ms. Teclado (Tab): 150 ms. Celular: toque e segure 500 ms; some em 2,6 s e não dispara o botão.
+   Precisa de uma função global dicasOn() que diz se a chave está ligada. */
+(function(){
+  const tip=document.createElement('div');
+  tip.id='dica';tip.setAttribute('role','tooltip');tip.setAttribute('aria-hidden','true');
+  document.body.appendChild(tip);
+  let alvo=null,tIni=0,tFim=0,tLong=0,pxy=null,segurouEm=0;
+  const escD=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const grosso=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+  const campo=el=>/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+  function esconde(){
+    clearTimeout(tIni);clearTimeout(tFim);
+    tip.classList.remove('on','cima','baixo');tip.setAttribute('aria-hidden','true');
+    if(alvo){alvo.removeAttribute('aria-describedby');alvo=null}
+  }
+  function mostra(el){
+    if(!dicasOn()||!el||!el.isConnected)return false;
+    const p=String(el.getAttribute('data-dica')||'').split('|');
+    if(!p[0])return false;
+    esconde();alvo=el;
+    tip.innerHTML='<b>'+escD(p[0])+'</b>'+(p[1]?escD(p[1]):'')+(p[2]?'<span class="quem">Quem usa: '+escD(p[2])+'</span>':'');
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+    let esq=Math.min(Math.max(r.left+r.width/2-w/2,8),Math.max(8,vw-w-8));
+    const abaixo=r.bottom+12+h<=vh-8||r.top-12-h<8;
+    tip.style.left=esq+'px';tip.style.top=Math.max(8,abaixo?r.bottom+12:r.top-12-h)+'px';
+    tip.style.setProperty('--ax',Math.min(Math.max(r.left+r.width/2-esq-5,12),Math.max(12,w-22))+'px');
+    tip.classList.add('on',abaixo?'baixo':'cima');tip.setAttribute('aria-hidden','false');
+    el.setAttribute('aria-describedby','dica');
+    return true;
+  }
+  const dono=t=>t&&t.closest?t.closest('[data-dica]'):null;
+  document.addEventListener('pointerover',e=>{
+    if(e.pointerType!=='mouse')return;
+    const el=dono(e.target);if(!el||el===alvo)return;
+    esconde();tIni=setTimeout(()=>mostra(el),350);
+  });
+  document.addEventListener('pointerout',e=>{
+    if(e.pointerType!=='mouse')return;
+    const el=dono(e.target);if(!el)return;
+    if(e.relatedTarget&&el.contains(e.relatedTarget))return;
+    esconde();
+  });
+  document.addEventListener('focusin',e=>{
+    const el=dono(e.target);if(!el)return;
+    if(grosso()&&campo(el))return;
+    let vis=true;try{vis=el.matches(':focus-visible')}catch(x){}
+    if(!vis)return;
+    esconde();tIni=setTimeout(()=>mostra(el),150);
+  });
+  document.addEventListener('focusout',esconde);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')esconde()});
+  window.addEventListener('scroll',esconde,{passive:true,capture:true});
+  window.addEventListener('resize',esconde);
+  // celular: toque e segure
+  document.addEventListener('pointerdown',e=>{
+    clearTimeout(tLong);
+    if(e.pointerType!=='touch'){esconde();return}
+    esconde();
+    const el=dono(e.target);if(!el||campo(el)||!dicasOn())return;
+    pxy=[e.clientX,e.clientY];
+    tLong=setTimeout(()=>{if(mostra(el)){segurouEm=Date.now();tFim=setTimeout(esconde,2600)}},500);
+  });
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'&&pxy&&Math.hypot(e.clientX-pxy[0],e.clientY-pxy[1])>10)clearTimeout(tLong);
+  });
+  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(tLong)));
+  // depois de um toque longo que mostrou a dica, o clique que vem junto não pode acionar o botão
+  document.addEventListener('click',e=>{
+    if(segurouEm&&Date.now()-segurouEm<1500){segurouEm=0;e.stopImmediatePropagation();e.preventDefault()}
+  },true);
+  document.addEventListener('contextmenu',e=>{if(segurouEm&&Date.now()-segurouEm<1500&&dono(e.target))e.preventDefault()});
+  window.esconderDica=esconde;
+  window.dicaVisivel=()=>alvo;
+})();
+/* ---------- Dicas nos botões: textos de todos os perfis ----------
+   Formato: 'Título|Explicação|Quem usa (opcional)'. Linguagem simples, para quem trabalha no serviço público.
+   O texto é ligado ao elemento pelo nome da ação (data-act), pelo código do campo (id) ou pelo texto da etiqueta de status. */
+const DIR_VICE='Direção, Vice-direção';
+const DICAS={
+  /* ----- abas e menus ----- */
+  'aba:retirar':'Retirar|Registre o que saiu do estoque: material usado, devolvido, perdido, estragado ou vencido.',
+  'aba:receber':'Receber|Confira e dê entrada no material que chegou da Secretaria de Educação.|'+DIR_VICE,
+  'aba:estoque':'Estoque|Veja quanto há de cada item na escola e o que está acabando.',
+  'aba:avisos':'Avisos|Alertas do sistema: estoque baixo, remessa esperando e devolução atrasada.',
+  'aba:mais':'Mais|Histórico, inventário, cadastros, aparência e outras opções.',
+  'aba:painel':'Painel|Resumo de todas as escolas: remessas esperando, estoque baixo e saídas da semana.',
+  'aba:remessas':'Remessas|Material enviado às escolas e o que já foi recebido.',
+  'aba:mov':'Movimentações|Tudo que entrou e saiu, em todas as escolas, com filtros.',
+  'aba:itens':'Itens|Cadastro dos materiais e alimentos do sistema.',
+  'aba:usuarios':'Usuários|Criar o acesso de uma pessoa, trocar senha, ativar ou desativar.|Secretaria',
+  'aba:cadastros':'Escolas e cadastros|Escolas, salas e funcionários de cada escola.|Secretaria',
+  'aba:copia':'Cópia de dados|Baixa uma cópia dos dados para guardar com segurança.|Secretaria',
+  'aba:aparencia':'Aparência|Modo claro ou escuro, tema de cores e dicas. Vale só para o seu acesso.',
+  'aba:b-emprestar':'Emprestar|Registre o empréstimo de um livro lendo o código de barras.',
+  'aba:b-devolver':'Devolver|Receba o livro de volta ou dê um novo prazo ao leitor.',
+  'aba:b-acervo':'Acervo|Lista dos livros da biblioteca. Também serve para cadastrar livro novo.',
+  'aba:b-avisos':'Avisos|Livros perto de vencer ou atrasados.',
+  'aba:b-mais':'Mais|Histórico de empréstimos, aparência e saída do sistema.',
+  'aba:q-agenda':'Agenda|Veja os agendamentos de equipamentos, dia a dia.',
+  'aba:q-balcao':'Agendar|Agende um equipamento para um servidor, no balcão.',
+  'aba:q-emp':'Empréstimos|Itens da escola emprestados a outros setores.',
+  'aba:q-equip':'Equipamentos|Cadastro de projetor, caixa de som, notebook e outros.',
+  'aba:q-mais':'Mais|Link do WhatsApp, telefones dos professores e aparência.',
+  'modoMat':'Material da escola|Volta para retirada, estoque e recebimento.',
+  'modoBib':'Biblioteca|Empréstimos, devoluções e acervo de livros.',
+  'modoEq':'Equipamentos|Agenda de projetor, caixa de som e notebook, e empréstimo para outros setores.',
+  'sub:':'Voltar|Volta para a tela anterior.',
+  'sub:hist':'Histórico|Tudo que entrou e saiu. Erros se corrigem por estorno; nada é apagado.',
+  'sub:inv':'Inventário|Contagem do estoque físico para comparar com o sistema.|'+DIR_VICE,
+  'sub:cad':'Cadastros|Itens, salas e funcionários da escola.|'+DIR_VICE,
+  'sub:copia':'Cópia de dados|Baixa uma cópia dos dados da escola para guardar.|'+DIR_VICE,
+  'sub:apar':'Aparência|Modo claro ou escuro, tema de cores e dicas.',
+  'sub:bhist':'Histórico de empréstimos|Quem pegou, quando e se já devolveu.',
+  'sub:etel':'Telefones dos professores|Cadastre o telefone de cada servidor para o agendamento.',
+  'sub':'Abrir|Abre esta opção.',
+
+  /* ----- aparência ----- */
+  'modo:claro':'Modo claro|Fundo claro. É o padrão. Vale só para este aparelho.',
+  'modo:escuro':'Modo escuro|Fundo escuro, mais confortável à noite. Vale só para este aparelho.',
+  'modo:auto':'Modo automático|Acompanha o modo do seu aparelho (claro de dia, escuro à noite).',
+  'tema':'Tema de cores|Troca as cores só para o seu acesso. Vale em qualquer aparelho em que você entrar.',
+  'tema:contraste':'Alto contraste|Letras fortes e bordas marcadas, para ler com mais facilidade.',
+  'dicas':'Dicas nos botões|Liga ou desliga estas explicações. Vale só para este aparelho.',
+
+  /* ----- retirada ----- */
+  'tipo:retirada':'Retirada|Material usado ou entregue a alguém.',
+  'tipo:devolucao':'Devolução|Material que voltou para o estoque.',
+  'tipo:perda':'Perda|Material que sumiu.',
+  'tipo:avaria':'Avaria|Material que estragou.',
+  'tipo:vencimento':'Vencimento|Alimento ou item que passou da validade.',
+  'tipo':'Tipo de lançamento|Escolha o que aconteceu com o material.',
+  'cat':'Categoria|Mostra só os itens desta categoria.',
+  'add':'Colocar na lista|Inclui este item na lista desta retirada.',
+  'inc':'Aumentar|Soma uma unidade na quantidade.',
+  'dec':'Diminuir|Tira uma unidade da quantidade.',
+  'del':'Tirar da lista|Remove este item da retirada. Nada é gravado ainda.',
+  'confirmar':'Confirmar|Grava no estoque todos os itens da lista.',
+  'devolver':'Devolver|Registra a volta deste item ao estoque.',
+
+  /* ----- estoque ----- */
+  'ecat':'Categoria|Mostra só os itens desta categoria.',
+  'ebaixo':'Só baixo ou zerado|Mostra apenas os itens que estão acabando ou sem estoque.',
+  'expEst':'Ver por sala|Mostra ou esconde o saldo do item em cada sala.',
+  'limite':'Limite de aviso|Define a partir de que quantidade o sistema avisa que o estoque está baixo.|'+DIR_VICE,
+  'okLimite':'Salvar limite|Guarda a quantidade de referência e a porcentagem do aviso.',
+  'imprimir':'Imprimir ou PDF|Abre a impressão. Escolha Salvar como PDF se quiser um arquivo.',
+  'csvEst':'Planilha (CSV)|Baixa os dados para abrir no Excel.',
+  'csvMov':'Planilha (CSV)|Baixa os dados para abrir no Excel.',
+
+  /* ----- recebimento ----- */
+  'abrirRem':'Abrir remessa|Mostra os itens desta remessa para conferir.',
+  'abrirRemD':'Abrir remessa|Mostra os itens enviados e a situação do recebimento.',
+  'voltarRem':'Voltar|Volta para a lista de remessas.',
+  'tudoConfere':'Tudo confere|Marca todos os itens como recebidos na quantidade enviada.|'+DIR_VICE,
+  'confirmarRec':'Confirmar recebimento|Dá entrada no estoque com as quantidades que realmente chegaram.|'+DIR_VICE,
+  'semRemessa':'Entrada sem remessa|Para material que chegou sem remessa registrada. A Secretaria valida depois.|'+DIR_VICE,
+  'okSemRem':'Lançar entrada|Grava a entrada. Ela fica aguardando validação da Secretaria.',
+  'verNota':'Ver nota fiscal|Abre a foto ou o PDF da nota fiscal desta remessa.',
+  'cancelRem':'Cancelar remessa|Cancela esta remessa. É preciso informar o motivo.',
+  'okCancelRem':'Confirmar cancelamento|Cancela a remessa e grava o motivo.',
+  'validar':'Validar entrada|Confirma que a entrada sem remessa está correta.|Secretaria',
+  'salvarEnv':'Salvar correção|Corrige a quantidade enviada antes do recebimento. A original continua visível.|Secretaria',
+  'novaRem':'Nova remessa|Registra o material enviado a uma escola.',
+  'okNovaRem':'Criar remessa|Grava a remessa e avisa a escola de destino.',
+  'addLinhaM':'Adicionar item|Inclui mais uma linha de item.',
+  'rmLinhaM':'Remover linha|Tira este item da lista.',
+  'estornar':'Estornar|Desfaz este lançamento com um lançamento contrário. O original continua no histórico.|'+DIR_VICE,
+  'okEstorno':'Confirmar estorno|Registra o lançamento contrário e guarda o motivo.',
+  'okDevolver':'Confirmar devolução|Registra a devolução da quantidade informada.',
+  'aplicaHist':'Aplicar filtros|Atualiza a lista com as datas e o tipo escolhidos.',
+  'aplicaMov':'Aplicar filtros|Atualiza a lista com os filtros escolhidos.',
+
+  /* ----- inventário ----- */
+  'iniInv':'Iniciar inventário|Abre uma contagem do estoque físico para comparar com o sistema.|'+DIR_VICE,
+  'fimInv':'Concluir inventário|Aplica ao estoque os ajustes das diferenças contadas.|'+DIR_VICE,
+
+  /* ----- avisos ----- */
+  'lerAviso':'Marcar como lido|Tira este aviso da lista de pendentes.',
+  'avLidos':'Mostrar lidos|Mostra ou esconde os avisos que já foram lidos.',
+
+  /* ----- cadastros e usuários ----- */
+  'novoItem':'Novo item|Cadastra um material ou alimento. Embalagens diferentes são itens diferentes.',
+  'novaEscola':'Nova escola|Cadastra uma escola no sistema.|Secretaria',
+  'novaSala':'Nova sala|Cadastra um local de estoque da escola, como merenda ou limpeza.|'+DIR_VICE,
+  'novoFunc':'Novo funcionário|Cadastra quem pode retirar material.|'+DIR_VICE,
+  'novoUsr':'Novo usuário|Cria o acesso de uma pessoa ao sistema.|Secretaria',
+  'okNovoUsr':'Criar usuário|Cria o acesso e mostra a senha provisória uma única vez.',
+  'redefSenha':'Nova senha|Gera uma senha provisória para a pessoa entrar de novo.|Secretaria',
+  'togUsr':'Ativar ou desativar|Bloqueia ou libera o acesso sem apagar nada.|Secretaria',
+  'togEscola':'Ativar ou desativar|Tira a escola de uso ou volta a usá-la, sem apagar o histórico.|Secretaria',
+  'togFunc':'Ativar ou desativar|Tira o funcionário da lista de retirada ou volta a usá-lo, sem apagar o histórico.',
+  'togSala':'Ativar ou desativar|Tira a sala de uso ou volta a usá-la, sem apagar o histórico.',
+  'togItem':'Ativar ou desativar|Tira o item de uso ou volta a usá-lo, sem apagar o histórico.',
+  'verSenha':'Mostrar senha|Mostra ou esconde o que você digitou.',
+  'copiar':'Copiar senha|Copia a senha provisória para você passar à pessoa.',
+  'copiaJson':'Baixar cópia completa|Gera um arquivo com todos os dados para guardar com segurança.',
+  'logoRm':'Remover logo|Volta a mostrar o logo padrão.',
+  'sugPick':'Usar esta sugestão|Preenche o formulário com o item ou a sala sugerida.',
+  'okTexto':'Salvar|Guarda o que você digitou.',
+
+  /* ----- biblioteca ----- */
+  'btipo:aluno':'Aluno|O leitor é aluno: informe o ano, a turma e o turno.',
+  'btipo:professor':'Professor(a)|O leitor é professor ou professora.',
+  'btipo':'Tipo de leitor|Aluno ou professor.',
+  'bscan':'Ler código de barras|Abre a câmera para ler o código do livro.',
+  'bscanok':'Procurar|Procura o livro pelo código digitado.',
+  'blivro':'Escolher livro|Seleciona este livro para o empréstimo.',
+  'bpick':'Usar última retirada|Preenche leitor, ano, turma e turno com os da última vez.',
+  'bprazo':'Prazo em dias|Quantos dias o leitor fica com o livro (de 1 a 60).',
+  'bemprestar':'Registrar empréstimo|Confirma o empréstimo do livro ao leitor.',
+  'bdevAbrir':'Devolver ou prorrogar|Abre a devolução ou dá novo prazo a este empréstimo.',
+  'bprorrogar':'Salvar novo prazo|Dá mais tempo ao leitor sem devolver o livro.',
+  'bfiltro':'Filtro|Mostra só os empréstimos nesta situação.',
+  'bcsv':'Livros emprestados (planilha)|Baixa um arquivo para abrir no Excel com os livros que estão emprestados.',
+  'bCadAbrir':'Cadastrar livro|Abre a tela para incluir um livro novo no acervo.',
+  'bCadDoEmp':'Cadastrar este livro|O código lido não está no acervo: cadastre o livro agora.',
+  'bCadFechar':'Voltar ao acervo|Sai do cadastro sem salvar.',
+  'bCadVer':'Ver acervo|Abre a lista de livros cadastrados.',
+  'bfoto':'Foto da capa|Abre a câmera. A moldura ajuda a padronizar as capas.',
+  'bcropNova':'Outra foto|Descarta esta foto e tira outra.',
+  'bEtiqueta':'Gerar etiqueta|Cria um código da escola para livro sem código de barras ou com código repetido.',
+  'bSomar':'Somar ao livro existente|Este livro já existe: só aumenta o número de exemplares.',
+  'bcadq':'Exemplares|Aumenta ou diminui quantos exemplares há do livro.',
+  'bqtd':'Exemplares|Aumenta ou diminui quantos exemplares há do livro.',
+  'bImprimirAcervo':'Imprimir acervo|Lista de todos os livros em ordem alfabética, para afixar na biblioteca. Escolha Salvar como PDF se preferir.',
+  'bEditar':'Corrigir dados|Corrige título, autor, editora ou assunto de um livro já cadastrado.',
+  'bEditOk':'Salvar correção|Grava os dados corrigidos. A mudança fica registrada.',
+  'bApagar':'Apagar livro|Remove o livro do acervo. Só é possível se ele nunca foi emprestado.',
+  'bApagarOk':'Confirmar apagamento|Apaga o livro e a foto da capa. Não pode ser desfeito.',
+  'bsalvarLivro':'Salvar no acervo|Grava o livro com a capa e os dados digitados.',
+
+  /* ----- equipamentos e empréstimo para outro setor ----- */
+  'eqturno':'Turno|Alterna entre manhã e tarde.',
+  'eqhor':'Horário|Escolhe este horário para agendar.',
+  'eqagendar':'Agendar|Reserva o equipamento neste horário.',
+  'eqcancelar':'Cancelar agendamento|Cancela a reserva e oferece uma mensagem de WhatsApp pronta para avisar o professor.',
+  'eqnovo':'Novo equipamento|Cadastra um equipamento que pode ser agendado.|'+DIR_VICE,
+  'eqedit':'Editar equipamento|Muda o nome, a quantidade ou deixa indisponível com um motivo.|'+DIR_VICE,
+  'eqtel':'Telefone do servidor|Cadastra ou corrige o telefone vinculado ao nome do servidor.',
+  'eqcopiar':'Copiar link|Copia o link da página de agendamento para enviar no WhatsApp.',
+  'eqtrocar':'Trocar link|Gera um link novo e desativa o antigo. Use se o link foi parar em quem não deve.|'+DIR_VICE,
+  'exnovo':'Registrar saída|Registra um item emprestado a outro setor. A foto do item é obrigatória.',
+  'exlista':'Voltar|Volta para a lista de empréstimos.',
+  'exir':'Ver empréstimos|Vai para a lista de empréstimos a outros setores.',
+  'exfoto':'Foto do item|Abre a câmera para fotografar o item que está saindo.',
+  'exabrir':'Ver empréstimo|Abre os detalhes e a foto do item emprestado.',
+  'exsalvar':'Salvar saída|Grava o empréstimo.',
+  'exdev':'Registrar devolução|Registra a volta do item. A foto na devolução é opcional.',
+
+  /* ----- geral ----- */
+  'fechar':'Fechar|Fecha esta janela sem salvar mais nada.',
+  'sair':'Sair|Encerra o seu acesso neste aparelho.',
+  'tentar':'Tentar novamente|Carrega os dados de novo.',
+
+  'bano':'Ano|Ano ou série do aluno que está pegando o livro.',
+  'bturno':'Turno|Turno em que o aluno estuda.',
+  'bdevolver':'Registrar devolução|O livro volta para a estante e fica disponível para novo empréstimo.',
+
+  /* ----- arquivos (foto, logo, nota fiscal) ----- */
+  'file:nota':'Anexar nota fiscal|Foto ou PDF da nota fiscal. A foto é reduzida antes de enviar.',
+  'file:notarem':'Anexar nota fiscal|Foto ou PDF da nota fiscal. A foto é reduzida antes de enviar.',
+  'file:capa':'Foto da capa|Escolhe uma foto da capa já guardada no aparelho.',
+  'file:logo':'Escolher logo|Imagem do logo da escola. Ela é reduzida antes de enviar.',
+  'file:logoesc':'Escolher logo|Imagem do logo da escola. Ela é reduzida antes de enviar.',
+  'file:exfoto':'Foto do item|Tire ou escolha a foto do item que está saindo.',
+  'file:exdevfoto':'Foto da devolução|Foto do item devolvido. É opcional.',
+
+  /* ----- campos (pelo id) ----- */
+  '#lg-num':'Telefone ou número de usuário|O mesmo que a Secretaria cadastrou para você.',
+  '#lg-pw':'Senha|Digite a sua senha. Use o olho para conferir o que digitou.',
+  '#f-dt':'Data|Dia em que aconteceu. É permitido voltar até 7 dias.',
+  '#f-fn':'Quem retira|Funcionário que retirou o material. A merendeira lança sem escolher.',
+  '#f-ob':'Observação|Anote algo que ajude a entender este lançamento (opcional).',
+  '#es-m':'Motivo|Explique por que este lançamento está sendo desfeito.',
+  '#dv-q':'Quantidade devolvida|Quanto voltou ao estoque.',
+  '#h-de':'De|Primeiro dia do período.',
+  '#h-ate':'Até|Último dia do período.',
+  '#h-fn':'Funcionário|Mostra só os lançamentos deste funcionário.',
+  '#h-tp':'Tipo|Mostra só este tipo de lançamento.',
+  '#h-q':'Buscar item|Digite parte do nome do item.',
+  '#lm-p':'Porcentagem do aviso|De 1 a 100. O aviso aparece quando o saldo chega a essa parte da quantidade de referência.',
+  '#lm-r':'Quantidade de referência|Quanto você costuma ter de estoque cheio deste item.',
+  '#nr-dt':'Data da remessa|Dia em que o material foi enviado.',
+  '#nr-e':'Escola de destino|Escola que vai receber a remessa.',
+  '#nr-en':'Entregue por|Nome de quem levou o material.',
+  '#nr-lc':'Local da compra|Onde o material foi comprado ou de onde veio.',
+  '#nr-ob':'Observação|Anotação livre sobre a remessa (opcional).',
+  '#nr-rc':'Recurso|De onde veio o dinheiro da compra.',
+  '#nr-ro':'Qual recurso|Escreva o nome do recurso.',
+  '#rc-dt':'Data do recebimento|Dia em que o material chegou na escola.',
+  '#rc-ac':'Quem acompanhou|Nome de quem conferiu o material junto. Obrigatório quando mistura alimentação e outros materiais.',
+  '#rc-mt':'Motivo do cancelamento|Explique por que esta remessa está sendo cancelada.',
+  '#sr-df':'Data da entrada|Dia em que o material chegou.',
+  '#sr-dr':'Data da compra ou remessa|Dia da compra ou do envio.',
+  '#sr-en':'Entregue por|Nome de quem levou o material.',
+  '#sr-lc':'Local da compra ou origem|Onde o material foi comprado ou de onde veio.',
+  '#sr-rc':'Recurso|De onde veio o dinheiro da compra.',
+  '#sr-ro':'Qual recurso|Escreva o nome do recurso.',
+  '#sr-ac':'Quem acompanhou|Nome de quem conferiu o material junto. Obrigatório quando mistura alimentação e outros materiais.',
+  '#nu-n':'Nome completo|Nome da pessoa que vai usar o sistema.',
+  '#nu-l':'Telefone ou número de usuário|Será o login da pessoa.',
+  '#nu-p':'Perfil|Define o que a pessoa pode ver e fazer.',
+  '#nu-e':'Escola|Escola onde a pessoa trabalha.',
+  '#nu-s':'Senha|Deixe em branco para o sistema criar uma senha provisória.',
+  '#eq-n':'Nome do equipamento|Como o professor vai ver na lista.',
+  '#eq-q':'Quantidade|Quantas unidades a escola tem.',
+  '#ec-m':'Motivo|O professor vai ler este texto quando o equipamento estiver indisponível.',
+  '#et-t':'Telefone com DDD|Fica vinculado ao nome do servidor no agendamento.',
+  '#ag-eq':'Equipamento|Escolha o que vai ser agendado.',
+  '#ag-fu':'Servidor|Escolha quem vai usar o equipamento.',
+  '#ex-i':'O que está saindo|Descreva o item emprestado.',
+  '#ex-q':'Quantidade|Quantas unidades estão saindo.',
+  '#ex-n':'Quem está levando|Nome de quem pegou o item.',
+  '#ex-s':'Para qual setor|Setor ou escola que pediu o item.',
+  '#ex-r':'Retirada|Data em que o item saiu.',
+  '#ex-p':'Devolução prevista|Dia combinado para devolver. O atraso gera aviso.',
+  '#exd-q':'Quantidade devolvida agora|Quanto voltou neste momento.',
+  '#b-cod':'Código de barras|Digite o código do livro ou use o botão da câmera.',
+  '#b-nome':'Nome do leitor|Comece a digitar: o sistema sugere os dados da última retirada.',
+  '#b-prof':'Professor(a) responsável|Nome do professor ou da professora da turma.',
+  '#b-prev':'Devolução prevista|Dia combinado para devolver.',
+  '#b-nova':'Nova data de devolução|Novo prazo dado ao leitor.',
+  '#be-tit':'Título|Nome do livro, como está na capa.',
+  '#be-aut':'Autor|Quem escreveu o livro.',
+  '#be-edi':'Editora|Editora do livro (opcional).',
+  '#be-ass':'Assunto|Tema do livro, para facilitar a busca.',
+  '#c-cod':'Código de barras|Código do livro. Pode ser lido pela câmera.',
+  '#c-tit':'Título|Nome do livro, como está na capa.',
+  '#c-aut':'Autor|Quem escreveu o livro.',
+  '#c-edi':'Editora|Editora do livro (opcional).',
+  '#c-ass':'Assunto|Tema do livro, para facilitar a busca.',
+  '#sug-q':'Buscar sugestão|Digite parte do nome para ver sugestões.',
+  '#scan-c':'Câmera|Aponte para o código de barras.',
+  '?busca':'Buscar|Digite parte do nome para filtrar a lista.',
+  '@Quantidade':'Quantidade|Digite quanto.',
+  '@Quantidade enviada':'Quantidade enviada|Quanto a Secretaria enviou deste item.',
+  '@Quantidade contada':'Quantidade contada|Quanto você contou deste item na prateleira.',
+  '@Justificativa':'Justificativa|Explique a diferença encontrada.',
+  '@De':'De|Primeiro dia do período.',
+  '@Até':'Até|Último dia do período.',
+  '@Buscar item':'Buscar item|Digite parte do nome do item.',
+  '@Buscar':'Buscar|Digite parte do nome para filtrar a lista.',
+  '@Buscar no acervo':'Buscar no acervo|Digite título, autor ou código.',
+  '@Buscar empréstimo':'Buscar empréstimo|Digite o nome do leitor ou do livro.',
+  '@Código de barras do livro':'Código de barras|Digite o código do livro ou use o botão da câmera.',
+  '#es-e':'Escola|Escolha de qual escola mostrar o estoque.',
+  '#mv-e':'Escola|Mostra só as movimentações desta escola.',
+  '#mv-f':'Funcionário|Mostra só os lançamentos deste funcionário.',
+  '#mv-t':'Tipo|Mostra só este tipo de lançamento.',
+  '#cd-e':'Escola|Escolha de qual escola mostrar os cadastros.',
+  '#tx-nome':'Nome|Escreva como deve aparecer nas listas.',
+  '#tx-unidade':'Unidade|Como o item é contado: pacote, caixa, resma, unidade.',
+  '#tx-categoria':'Categoria|Alimentação, limpeza ou pedagógico. Define onde o item aparece.',
+  '#tx-funcao':'Função|Cargo da pessoa, como professora, merendeira ou auxiliar.',
+  '#rq-*':'Quantidade recebida|Quanto chegou deste item. Se vier menos, informe o motivo da recusa.'
+};
+/* etiquetas de status: começam com o texto (sem diferenciar maiúsculas) */
+const DICAS_ETIQ=[
+  ['atrasado','Atrasado|O prazo de devolução já passou.'],
+  ['vence hoje','Vence hoje|O prazo de devolução termina hoje.'],
+  ['vence amanhã','Vence amanhã|O prazo de devolução termina amanhã.'],
+  ['no prazo','No prazo|Ainda dentro do prazo combinado.'],
+  ['devolvido','Devolvido|O item já voltou.'],
+  ['devolver','A devolver|Falta devolver até a data prevista.'],
+  ['disponível','Disponível|Há exemplar na biblioteca.'],
+  ['todos emprestados','Todos emprestados|Nenhum exemplar está na biblioteca agora.'],
+  ['pendente','Pendente|A remessa foi enviada e a escola ainda não recebeu.'],
+  ['recebida com diferença','Recebida com diferença|Chegou diferente do que foi enviado. Veja os itens.'],
+  ['recebida','Recebida|A escola já conferiu e deu entrada no estoque.'],
+  ['recusada','Recusada|A escola não aceitou esta remessa.'],
+  ['cancelada','Cancelada|Esta remessa foi cancelada.'],
+  ['recusado','Recusado|Este item não foi aceito no recebimento.'],
+  ['diferença','Diferença|A quantidade que chegou não é a que foi enviada.'],
+  ['confere','Confere|A quantidade que chegou é a que foi enviada.'],
+  ['conferir','Conferir|Este item ainda precisa ser conferido.'],
+  ['estornada','Estornada|Este lançamento foi desfeito por um estorno.'],
+  ['estorno','Estorno|Lançamento que desfaz outro. O original continua no histórico.'],
+  ['sem remessa','Sem remessa|Entrada lançada sem remessa registrada.'],
+  ['merenda','Merenda|Item de alimentação da merenda.'],
+  ['baixo','Estoque baixo|O saldo chegou ao limite de aviso da escola.'],
+  ['zerado','Zerado|Não há mais nenhuma unidade.'],
+  ['normal','Normal|O saldo está acima do limite de aviso.'],
+  ['ativo','Ativo|Em uso no sistema.'],
+  ['inativo','Inativo|Fora de uso. O histórico fica guardado.'],
+  ['desativado','Desativado|Acesso bloqueado. O histórico fica guardado.']
+];
+function textoDica(el){
+  const d=el.dataset||{},tag=el.tagName;
+  if(d.act){
+    const v=d.t||d.s||d.c||d.v||'';
+    return DICAS[d.act+':'+v]||DICAS[d.act]||null;
+  }
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){
+    if(el.type==='file'){const k=['notarem','nota','capa','logoesc','logo','exdevfoto','exfoto'].find(x=>el.hasAttribute('data-'+x));return k?DICAS['file:'+k]:null}
+    if(el.type==='hidden'||el.type==='checkbox'&&!el.id)return null;
+    if(el.id&&DICAS['#'+el.id])return DICAS['#'+el.id];
+    if(el.id&&/^rq-/.test(el.id))return DICAS['#rq-*'];
+    if(el.id&&/^ni-/.test(el.id))return 'Item|Escolha o item que faz parte desta remessa.';
+    if(el.id&&/^nq-|^ni-q/.test(el.id))return 'Quantidade|Quanto foi enviado deste item.';
+    const al=el.getAttribute('aria-label');
+    if(al&&DICAS['@'+al])return DICAS['@'+al];
+    if(el.type==='search')return DICAS['?busca'];
+    return null;
+  }
+  if(el.classList.contains('pill')||el.classList.contains('badge')||el.classList.contains('n')){
+    const t=(el.textContent||'').trim().toLowerCase();
+    if(el.classList.contains('badge')||el.classList.contains('n')){return /^\d+$/.test(t)?'Pendências|Quantidade de itens que precisam da sua atenção.':null}
+    if(/^\d+ de \d+ dispon/.test(t))return 'Exemplares disponíveis|Quantos exemplares estão na biblioteca agora.';
+    const x=DICAS_ETIQ.find(e=>t.indexOf(e[0])===0);return x?x[1]:null;
+  }
+  if(tag==='LABEL'){const f=el.querySelector('input[type=file]');if(f)return textoDica(f)}
+  if(tag==='A'&&/wa\.me|whatsapp/i.test(el.getAttribute('href')||''))return 'Enviar pelo WhatsApp|Abre o WhatsApp com a mensagem pronta.';
+  if(el.classList.contains('chave'))return DICAS.dicas;
+  return null;
+}
+const SEL_DICAS='[data-act],input,select,textarea,.pill,.badge,.nav .n,label.btn,a.btn';
+function aplicarDicas(raiz){
+  (raiz||document).querySelectorAll(SEL_DICAS).forEach(el=>{
+    const t=textoDica(el);
+    if(t){if(el.getAttribute('data-dica')!==t)el.setAttribute('data-dica',t)}
+    else if(el.hasAttribute('data-dica'))el.removeAttribute('data-dica');
+  });
+}
+(function(){
+  let ag=0;
+  const rodar=()=>{ag=0;aplicarDicas(document.body);const a=window.dicaVisivel&&window.dicaVisivel();if(a&&!a.isConnected)window.esconderDica()};
+  new MutationObserver(()=>{if(!ag)ag=requestAnimationFrame(rodar)}).observe(document.body,{childList:true,subtree:true});
+  rodar();
+})();
 /* ---------- eventos ---------- */
 function refocar(sel_){const i=$(sel_);if(i){i.focus();try{const n=i.value.length;i.setSelectionRange(n,n)}catch(e){}}}
 document.addEventListener('click',async ev=>{
@@ -1857,7 +2503,7 @@ document.addEventListener('click',async ev=>{
     case 'okNovoUsr':await okNovoUsr();break;
     case 'redefSenha':await redefSenha(d.id);break;
     case 'togUsr':await togUsr(d.id);break;
-    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);else if(ACT_EXT[a])await ACT_EXT[a](el,u);break;
+    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);else if(ACT_EXT[a])await ACT_EXT[a](el,u);else if(ACT_APAR[a])await ACT_APAR[a](el,u);break;
     case 'sugPick':{const it=G.M.sug[Number(d.i)];if(it){Object.assign(G.M.v,it.v);$('#modal').innerHTML=vModal()}break}
     case 'logoRm':{await q(sb.from('escolas').update({logo_path:null}).eq('id',d.e));await carregarBase();toast('Logo removida.');render();break}
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
