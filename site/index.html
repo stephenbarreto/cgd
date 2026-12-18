@@ -318,9 +318,9 @@ const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:tr
 
 /* ---------- estado ---------- */
 const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
-const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{}},
+const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{},loc:''},
   rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
-  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi(),...exUi(),...grUi()});
+  fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eLoc:'',eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi(),...exUi(),...grUi()});
 const G={ui:novoUi(),M:null};
 const me=()=>S.user;
 const ehDesk=u=>DESK.includes(u.perfil);
@@ -738,18 +738,33 @@ async function okSemRem(){
 }
 /* ---------- Estoque (celular) ---------- */
 const sitEst=e=>Number(e.saldo)<=0?['zero','Zerado']:e.estoque_baixo?['baixo','Baixo']:['ok','Normal'];
+function locaisEst(eid){
+  const sa=S.salas.filter(s=>s.escola_id===eid&&s.ativa),L=[['','Todos os locais']];
+  if(sa.length<2&&!temIntegral(eid))return L;
+  if(temIntegral(eid))L.push(['integral','Tempo integral'],['regular','Regular']);
+  sa.forEach(s=>L.push(['sala:'+s.id,rotSala(s)]));return L;
+}
+function estLocal(loc){
+  const ok=x=>loc==='integral'?salaIntegral(x.sala_id):loc==='regular'?!salaIntegral(x.sala_id):x.sala_id===loc.slice(5);
+  const m={};S.est.filter(ok).forEach(x=>{const b=m[x.item_id]||(m[x.item_id]={item_id:x.item_id,item:x.item,unidade:x.unidade,categoria:x.categoria,saldo:0,local:true});b.saldo+=Number(x.saldo)});
+  return Object.values(m).map(b=>{b.saldo=Math.round(b.saldo*1000)/1000;return b});
+}
+const locValido=(loc,eid)=>locaisEst(eid).some(l=>l[0]===loc)?loc:'';
+const estLinhas=(loc,eid)=>locValido(loc,eid)?estLocal(loc):S.estItem;
 function vEstoqueM(u){
-  const E=G.ui.est,nB=S.estItem.filter(e=>sitEst(e)[0]!=='ok').length;
-  const cats=[['todos','Todos']].concat(Object.entries(CATS).filter(c=>S.estItem.some(e=>e.categoria===c[0])));
+  const E=G.ui.est,eid=(S.escola||{}).id,loc=locValido(E.loc,eid),RL=estLinhas(loc,eid),nB=RL.filter(e=>sitEst(e)[0]!=='ok').length,LC=locaisEst(eid);
+  const cats=[['todos','Todos']].concat(Object.entries(CATS).filter(c=>RL.some(e=>e.categoria===c[0])));
   return '<h2>Estoque</h2><div class="muted">'+esc(semTeste((S.escola||{}).nome))+'</div>'
   +'<div class="search">'+ic('search')+'<input class="in" type="search" placeholder="Buscar item" data-search="est" value="'+esc(E.q)+'" aria-label="Buscar item"></div>'
+  +(LC.length>1?'<div class="chips" role="group" aria-label="Local de guarda">'+LC.map(l=>'<button class="chip '+(loc===l[0]?'on':'')+'" data-act="eloc" data-v="'+esc(l[0])+'" aria-pressed="'+(loc===l[0])+'" type="button">'+esc(l[1])+'</button>').join('')+'</div>':'')
   +'<div class="chips">'+cats.map(c=>'<button class="chip '+(E.cat===c[0]?'on':'')+'" data-act="ecat" data-c="'+c[0]+'" type="button">'+c[1]+'</button>').join('')+'<button class="chip '+(E.baixo?'on':'')+'" data-act="ebaixo" type="button">Só baixo ou zerado ('+nB+')</button></div>'
   +'<div class="lista" id="res-est">'+listaEst(u)+'</div>';
 }
 function listaEst(u){
-  const E=G.ui.est;let L=S.estItem.filter(e=>(E.cat==='todos'||e.categoria===E.cat)&&(!E.baixo||sitEst(e)[0]!=='ok')&&(!E.q||norm(e.item).includes(norm(E.q))));
+  const E=G.ui.est,eid=(S.escola||{}).id,loc=locValido(E.loc,eid);let L=estLinhas(loc,eid).filter(e=>(E.cat==='todos'||e.categoria===E.cat)&&(!E.baixo||sitEst(e)[0]!=='ok')&&(!E.q||norm(e.item).includes(norm(E.q))));
   L=L.slice().sort((a,b)=>(sitEst(a)[0]==='ok')-(sitEst(b)[0]==='ok')||a.item.localeCompare(b.item,'pt'));
   if(!L.length)return '<div class="empty">Nenhum item encontrado.</div>';
+  if(loc)return L.map(e=>{const s=sitEst(e);return '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>'+esc(e.item)+'</b><div class="small muted">'+esc((locaisEst(eid).find(l=>l[0]===loc)||['',''])[1])+'</div></div><div style="text-align:right"><b style="font-size:20px">'+fmt(e.saldo)+'</b> <span class="small muted">'+esc(e.unidade)+'</span>'+(s[0]==='zero'?'<br><span class="pill zero">Zerado</span>':'')+'</div></div></div>'}).join('');
   return L.map(e=>{const s=sitEst(e),sa=S.est.filter(x=>x.item_id===e.item_id&&Number(x.saldo)>0),ab=E.exp[e.item_id];
     return '<div class="card pad"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>'+esc(e.item)+'</b><div class="small muted">Aviso em '+fmt(e.limite||0)+' '+esc(e.unidade)+' ('+fmt(e.percentual_alerta)+'% de '+fmt(e.referencia||0)+')</div></div><div style="text-align:right"><b style="font-size:20px">'+fmt(e.saldo)+'</b> <span class="small muted">'+esc(e.unidade)+'</span><br><span class="pill '+s[0]+'">'+s[1]+'</span></div></div>'
     +(temIntegral(e.escola_id||(S.escola||{}).id)?(()=>{const t=saldoTipos(e.item_id);return '<div class="kv"><span>Regular</span><b>'+fmt(t.regular)+' '+esc(e.unidade)+'</b></div><div class="kv"><span>Tempo integral</span><b>'+fmt(t.integral)+' '+esc(e.unidade)+'</b></div>'})():'')
@@ -837,11 +852,46 @@ async function abrirInv(){
   G.ui.inv={id:inv?inv.id:null,primeiro:inv?inv.primeiro:false,linhas:[]};
   if(inv)G.ui.inv.linhas=await lerTudo((a,b)=>sb.from('inventario_itens').select('id,sala_id,item_id,qtd_sistema,qtd_contada,justificativa').eq('inventario_id',inv.id).order('id').range(a,b));
 }
+const invAddVazio=()=>({sala:'',item:'',nome:'',un:'',cat:'alimentacao',erro:''});
+function invAddV(I){
+  const A=I.add||(I.add=invAddVazio()),salas=S.salas.filter(s=>s.escola_id===S.escola.id&&s.ativa);
+  const itens=[['','Escolha o item']].concat(S.itens.filter(i=>i.ativo).slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(i=>[i.id,i.nome+' ('+i.unidade+')']),[['__novo','+ Item que não está na lista']]);
+  return '<div class="card pad" style="margin-bottom:12px"><b>Adicionar item à contagem</b><div class="small muted" style="margin:2px 0 8px">Para o que existe na escola e ainda não aparece na lista abaixo.</div>'
+   +campo('iv-sala','Local de guarda',sel('iv-sala','ui.inv.add.sala',[['','Escolha o local']].concat(salas.map(s=>[s.id,rotSala(s)])),A.sala))
+   +campo('iv-item','Item',sel('iv-item','ui.inv.add.item',itens,A.item,'data-re="1"'))
+   +(A.item==='__novo'?'<div class="small muted" style="margin:-4px 0 8px">Se já existir item com o mesmo nome e unidade, o sistema usa o que já existe.</div>'
+     +campo('iv-nome','Nome do item',inp('iv-nome','ui.inv.add.nome',A.nome,'maxlength="120" autocomplete="off"'))
+     +campo('iv-un','Unidade (kg, pacote, resma, unidade)',inp('iv-un','ui.inv.add.un',A.un,'maxlength="20" autocomplete="off"'))
+     +campo('iv-cat','Categoria',sel('iv-cat','ui.inv.add.cat',Object.entries(CATS),A.cat)):'')
+   +(A.erro?'<div class="err" role="alert">'+esc(A.erro)+'</div>':'')
+   +'<button class="btn" data-act="invAdd" type="button">'+ic('plus')+' Adicionar à contagem</button></div>';
+}
+async function invAdd(){
+  const I=G.ui.inv,A=I.add||(I.add=invAddVazio());A.erro='';
+  if(!A.sala){A.erro='Escolha o local de guarda.';return render()}
+  if(!A.item){A.erro='Escolha o item.';return render()}
+  try{
+    let id=A.item;
+    if(id==='__novo'){
+      if(A.nome.trim().length<2){A.erro='Informe o nome do item.';return render()}
+      if(!A.un.trim()){A.erro='Informe a unidade.';return render()}
+      id=await q(sb.rpc('criar_item_inventario',{p_nome:A.nome.trim(),p_unidade:A.un.trim(),p_categoria:A.cat}));
+      if(!S.itens.some(i=>i.id===id))await carregarBase();
+    }
+    if(I.linhas.some(l=>l.sala_id===A.sala&&l.item_id===id)){A.erro='Este item já está na contagem deste local.';return render()}
+    const r=await q(sb.from('inventario_itens').insert({inventario_id:I.id,sala_id:A.sala,item_id:id}).select('id,sala_id,item_id,qtd_sistema,qtd_contada,justificativa').single());
+    I.linhas.push(r);A.item='';A.nome='';A.un='';
+    toast('Item adicionado. Informe a quantidade contada.');render();
+    const c=$('[data-inv="'+r.id+'"][data-f="qtd_contada"]');if(c){c.scrollIntoView({block:'center'});c.focus()}
+  }catch(e){A.erro=msgErro(e);render()}
+}
 function vInv(u){
   const I=G.ui.inv,volta='<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>';
   if(!I.id)return volta+'<h2>Inventário</h2><p class="muted">Conte o que existe na escola. O sistema compara com o estoque e, ao concluir, acerta as diferenças. Os ajustes ficam registrados no histórico.</p><button class="btn big" data-act="iniInv" type="button">Iniciar inventário</button>';
   const L=I.linhas.slice().sort((a,b)=>nItem(a.item_id).nome.localeCompare(nItem(b.item_id).nome,'pt'));
   return volta+'<h2>Inventário em andamento</h2><div class="muted" style="margin-bottom:10px">Preencha a contagem de todos os itens'+(I.primeiro?' (primeiro inventário: o saldo contado vira o saldo inicial)':'. Itens com diferença exigem justificativa')+'.</div>'
+  +invAddV(I)
+  +(L.length?'':'<div class="empty">Ainda não há itens para contar. Use o quadro acima para adicionar o que existe na escola.</div>')
   +L.map(x=>{const it=nItem(x.item_id),c=x.qtd_contada,dif=c!=null&&Number(c)!==Number(x.qtd_sistema);
     return '<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(it.nome)+'</b>'+(dif?'<span class="pill baixo" id="df-'+x.id+'">Diferença '+fmt(Number(c)-Number(x.qtd_sistema))+'</span>':'<span id="df-'+x.id+'"></span>')+'</div><div class="small muted">'+esc(nSala(x.sala_id))+' · no sistema: '+fmt(x.qtd_sistema)+' '+esc(it.unidade)+'</div>'
     +'<div style="display:flex;gap:8px;margin-top:8px"><input class="in" style="width:120px" inputmode="decimal" placeholder="Contado" data-inv="'+x.id+'" data-f="qtd_contada" value="'+(c==null?'':esc(String(c).replace('.',',')))+'" aria-label="Quantidade contada"><input class="in" placeholder="Justificativa (se houver diferença)" data-inv="'+x.id+'" data-f="justificativa" value="'+esc(x.justificativa||'')+'" aria-label="Justificativa"></div></div>'}).join('')
@@ -2069,14 +2119,14 @@ async function okNovaRem(){
 /* ---------- Estoque das escolas ---------- */
 const cab=(t)=>'<div class="printhead"><img src="seduc.webp" alt=""><div><b>Secretaria Municipal de Educação — Curral de Dentro</b><br>'+t+'</div></div>';
 function vEstoqueD(u){
-  const e=G.ui.eEsc,L=S.estItem.filter(x=>!G.ui.eq||norm(x.item).includes(norm(G.ui.eq))).sort((a,b)=>(sitEst(a)[0]==='ok')-(sitEst(b)[0]==='ok')||a.item.localeCompare(b.item,'pt'));
-  return '<h2>Estoque das escolas</h2><p class="lead">Saldo atual por escola. Itens em atenção aparecem primeiro.</p>'
-  +'<div class="bar noprint">'+sel('es-e','ui.eEsc',S.escolas.map(x=>[x.id,x.nome]),e,'data-reload="estoque" aria-label="Escola"')+'<input class="in grow" type="search" placeholder="Buscar item" data-search="eq" value="'+esc(G.ui.eq)+'" aria-label="Buscar item"><button class="btn sec" data-act="csvEst" type="button">'+ic('download')+' Planilha (CSV)</button><button class="btn sec" data-act="imprimir" type="button">'+ic('print')+' Imprimir / PDF</button></div>'
-  +cab('Estoque: '+esc(semTeste(nEscola(e)))+' — '+br(D(0)))
-  +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Categoria</th><th class="num">Saldo'+(temIntegral(e)?' total':'')+'</th>'+(temIntegral(e)?'<th class="num">Regular</th><th class="num">Tempo integral</th>':'')+'<th>Un.</th><th class="num">Aviso em</th><th>Situação</th></tr></thead><tbody id="res-eq">'+linhasEstD(L)+'</tbody></table></div>';
+  const e=G.ui.eEsc,loc=locValido(G.ui.eLoc,e),LC=locaisEst(e),L=estLinhas(loc,e).filter(x=>!G.ui.eq||norm(x.item).includes(norm(G.ui.eq))).sort((a,b)=>(sitEst(a)[0]==='ok')-(sitEst(b)[0]==='ok')||a.item.localeCompare(b.item,'pt')),ti=!loc&&temIntegral(e),ln=(LC.find(l=>l[0]===loc)||['',''])[1];
+  return '<h2>Estoque das escolas</h2><p class="lead">Saldo atual por escola'+(loc?', só em: '+esc(ln):'')+'. Itens em atenção aparecem primeiro.</p>'
+  +'<div class="bar noprint">'+sel('es-e','ui.eEsc',S.escolas.map(x=>[x.id,x.nome]),e,'data-reload="estoque" aria-label="Escola"')+(LC.length>1?sel('es-l','ui.eLoc',LC,loc,'data-re="1" aria-label="Local de guarda"'):'')+'<input class="in grow" type="search" placeholder="Buscar item" data-search="eq" value="'+esc(G.ui.eq)+'" aria-label="Buscar item"><button class="btn sec" data-act="csvEst" type="button">'+ic('download')+' Planilha (CSV)</button><button class="btn sec" data-act="imprimir" type="button">'+ic('print')+' Imprimir / PDF</button></div>'
+  +cab('Estoque: '+esc(semTeste(nEscola(e)))+(loc?' ('+esc(ln)+')':'')+' — '+br(D(0)))
+  +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Categoria</th><th class="num">Saldo'+(ti?' total':loc?' no local':'')+'</th>'+(ti?'<th class="num">Regular</th><th class="num">Tempo integral</th>':'')+'<th>Un.</th>'+(loc?'':'<th class="num">Aviso em</th>')+'<th>Situação</th></tr></thead><tbody id="res-eq">'+linhasEstD(L)+'</tbody></table></div>';
 }
-function linhasEstD(L){const ti=temIntegral(G.ui.eEsc);return L.map(x=>{const s=sitEst(x),t=ti?saldoTipos(x.item_id):null;return '<tr><td><b>'+esc(x.item)+'</b></td><td>'+esc(CATS[x.categoria]||'')+'</td><td class="num"><b>'+fmt(x.saldo)+'</b></td>'+(ti?'<td class="num">'+fmt(t.regular)+'</td><td class="num">'+fmt(t.integral)+'</td>':'')+'<td>'+esc(x.unidade)+'</td><td class="num">'+fmt(x.limite||0)+'</td><td><span class="pill '+s[0]+'">'+s[1]+'</span></td></tr>'}).join('')||'<tr><td colspan="'+(ti?8:6)+'" class="empty">Nenhum item com movimentação nesta escola.</td></tr>'}
-function csvEst(){const ti=temIntegral(G.ui.eEsc);baixar('estoque-'+semTeste(nEscola(G.ui.eEsc)).replace(/\W+/g,'-')+'-'+hojeISO()+'.csv',csvTxt([['Item','Categoria','Saldo total'].concat(ti?['Regular','Tempo integral']:[],['Unidade','Aviso em','Situação'])].concat(S.estItem.map(x=>{const t=ti?saldoTipos(x.item_id):null;return [x.item,CATS[x.categoria],x.saldo].concat(ti?[t.regular,t.integral]:[],[x.unidade,x.limite,sitEst(x)[1]])}))))}
+function linhasEstD(L){const loc=locValido(G.ui.eLoc,G.ui.eEsc),ti=!loc&&temIntegral(G.ui.eEsc);return L.map(x=>{const s=sitEst(x),t=ti?saldoTipos(x.item_id):null;return '<tr><td><b>'+esc(x.item)+'</b></td><td>'+esc(CATS[x.categoria]||'')+'</td><td class="num"><b>'+fmt(x.saldo)+'</b></td>'+(ti?'<td class="num">'+fmt(t.regular)+'</td><td class="num">'+fmt(t.integral)+'</td>':'')+'<td>'+esc(x.unidade)+'</td>'+(loc?'':'<td class="num">'+fmt(x.limite||0)+'</td>')+'<td><span class="pill '+s[0]+'">'+s[1]+'</span></td></tr>'}).join('')||'<tr><td colspan="'+(ti?8:loc?5:6)+'" class="empty">Nenhum item com movimentação '+(loc?'neste local':'nesta escola')+'.</td></tr>'}
+function csvEst(){const loc=locValido(G.ui.eLoc,G.ui.eEsc),ti=!loc&&temIntegral(G.ui.eEsc),LC=locaisEst(G.ui.eEsc);baixar('estoque-'+semTeste(nEscola(G.ui.eEsc)).replace(/\W+/g,'-')+(loc?'-'+(LC.find(l=>l[0]===loc)||['',''])[1].replace(/\W+/g,'-'):'')+'-'+hojeISO()+'.csv',csvTxt([['Item','Categoria',loc?'Saldo no local':'Saldo total'].concat(ti?['Regular','Tempo integral']:[],loc?['Unidade','Situação']:['Unidade','Aviso em','Situação'])].concat(estLinhas(loc,G.ui.eEsc).map(x=>{const t=ti?saldoTipos(x.item_id):null;return [x.item,CATS[x.categoria],x.saldo].concat(ti?[t.regular,t.integral]:[],loc?[x.unidade,sitEst(x)[1]]:[x.unidade,x.limite,sitEst(x)[1]])}))))}
 /* ---------- Movimentações ---------- */
 function movFiltrados(){const q_=G.ui.fil.q;return S.mov.filter(m=>!q_||norm(nItem(m.item_id).nome).includes(norm(q_)))}
 function linhasMov(L,u){
@@ -2321,6 +2371,11 @@ const DICAS={
   'devolver':'Devolver|Registra a volta deste item ao estoque.',
 
   /* ----- estoque ----- */
+  'eloc':'Local de guarda|Mostra só o estoque que está nesta sala ou local.',
+  'eloc:':'Todos os locais|Mostra o estoque da escola inteira.',
+  'eloc:integral':'Tempo integral|Mostra só o estoque das salas de tempo integral.',
+  'eloc:regular':'Regular|Mostra só o estoque das salas regulares, sem o tempo integral.',
+  '#es-l':'Local de guarda|Escolha uma sala ou o tempo integral para ver só o estoque dele.',
   'ecat':'Categoria|Mostra só os itens desta categoria.',
   'ebaixo':'Só baixo ou zerado|Mostra apenas os itens que estão acabando ou sem estoque.',
   'expEst':'Ver por sala|Mostra ou esconde o saldo do item em cada sala.',
@@ -2354,6 +2409,12 @@ const DICAS={
   'aplicaMov':'Aplicar filtros|Atualiza a lista com os filtros escolhidos.',
 
   /* ----- inventário ----- */
+  'invAdd':'Adicionar à contagem|Inclui na contagem um item que existe na escola e ainda não aparece na lista.|'+DIR_VICE,
+  '#iv-sala':'Local de guarda|Sala ou local onde o item está guardado.',
+  '#iv-item':'Item|Escolha da lista. Se não estiver, escolha "Item que não está na lista" e cadastre.',
+  '#iv-nome':'Nome do item|Como o item deve aparecer no sistema. Ex.: Sabão em pó.',
+  '#iv-un':'Unidade|Como o item é contado. Ex.: kg, pacote, resma, unidade.',
+  '#iv-cat':'Categoria|Alimentação, limpeza, pedagógico ou uso da secretaria.',
   'iniInv':'Iniciar inventário|Abre uma contagem do estoque físico para comparar com o sistema.|'+DIR_VICE,
   'fimInv':'Concluir inventário|Aplica ao estoque os ajustes das diferenças contadas.|'+DIR_VICE,
 
@@ -2635,6 +2696,7 @@ document.addEventListener('click',async ev=>{
     case 'devolver':folhaDevolver(d.id);break;
     case 'okDevolver':await confirmarDevolucao();break;
     case 'ecat':G.ui.est.cat=d.c;render();break;
+    case 'eloc':G.ui.est.loc=d.v;render();break;
     case 'ebaixo':G.ui.est.baixo=!G.ui.est.baixo;render();break;
     case 'expEst':G.ui.est.exp[d.i]=!G.ui.est.exp[d.i];render();break;
     case 'limite':abrirLimite(d.i);break;
@@ -2648,6 +2710,7 @@ document.addEventListener('click',async ev=>{
     case 'aplicaMov':await loadMov(G.ui.fil.escola,G.ui.fil);render();break;
     case 'estornar':abrirM({kind:'estorno',id:d.id,motivo:'',erro:''});break;
     case 'okEstorno':await okEstorno();break;
+    case 'invAdd':await invAdd();break;
     case 'iniInv':await q(sb.rpc('iniciar_inventario',{p_escola_id:S.escola.id}));await abrirInv();render();break;
     case 'fimInv':{try{const r=await q(sb.rpc('concluir_inventario',{p_inventario_id:G.ui.inv.id}));G.ui.inv={id:null,linhas:[]};await loadEstoque(S.escola.id);okM('Inventário concluído',[r.ajustes+' ajuste(s) registrado(s) no histórico']);}catch(e){G.ui.inv.erro=msgErro(e)}render();break}
     case 'abrirRem':await abrirRem(d.id);break;
