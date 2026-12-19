@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--papel:#f4efe4;--folha:#fffdf8;--campo:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--head:#1f3a5f;--topo:#1f3a5f;--sobre:#fff;--sobre-t:#fff;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--bord:#d8cfba;--margem:#c9473d;--margem-l:rgba(201,71,61,.4);--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--erro-s:#a6261d;--info:#1f3a5f;--info-bg:#e6edf7;--th:#efe9d9;--nav:#3b4a60;--tab:#58667a;--off-bg:#faf7ef;--off-tx:#8a93a1;--aviso:#fff7e6;--avisotx:#5a4a1b;--grade:rgba(31,58,95,.07);--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07);--dbg:rgba(244,245,247,.88);--dtx:#1f2937;--dbd:rgba(15,23,42,.12);--dquem:#9a4a0c;color-scheme:light}
+:root{--sme:#7a4f00;--sme-bg:#f6e6b8;--sme-tx:#3d2800;--papel:#f4efe4;--folha:#fffdf8;--campo:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--head:#1f3a5f;--topo:#1f3a5f;--sobre:#fff;--sobre-t:#fff;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--bord:#d8cfba;--margem:#c9473d;--margem-l:rgba(201,71,61,.4);--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--erro-s:#a6261d;--info:#1f3a5f;--info-bg:#e6edf7;--th:#efe9d9;--nav:#3b4a60;--tab:#58667a;--off-bg:#faf7ef;--off-tx:#8a93a1;--aviso:#fff7e6;--avisotx:#5a4a1b;--grade:rgba(31,58,95,.07);--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07);--dbg:rgba(244,245,247,.88);--dtx:#1f2937;--dbd:rgba(15,23,42,.12);--dquem:#9a4a0c;color-scheme:light}
 /* temas (modo claro): o padrão "papel" são os valores acima */
 html[data-tema=azul]{--tinta:#1e4f8a;--tinta-d:#173b68;--head:#1e4f8a;--topo:#1e4f8a;--papel:#eef3f9;--folha:#ffffff;--campo:#ffffff;--linha:#cfdbea;--bord:#a9bcd3;--info:#1e4f8a;--info-bg:#e0e9f4;--th:#e0e9f4;--off-bg:#eef3f9;--aviso:#eef5ff;--avisotx:#1e3a5f}
 html[data-tema=verde]{--tinta:#1f5a43;--tinta-d:#174432;--head:#1f5a43;--topo:#1f5a43;--papel:#eef4ee;--folha:#ffffff;--campo:#ffffff;--linha:#cfe0d2;--bord:#a8c2ae;--info:#1f5a43;--info-bg:#e0ece2;--th:#e0ece2;--off-bg:#eef4ee;--aviso:#eef8f0;--avisotx:#1f4a36}
@@ -230,6 +230,12 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 #folha-acervo{display:none}
 @media print{body.imp-acervo>*:not(#folha-acervo){display:none!important}body.imp-acervo #folha-acervo{display:block}body.imp-acervo #folha-acervo .tb{width:100%;border-collapse:collapse;font-size:11px}body.imp-acervo #folha-acervo th,body.imp-acervo #folha-acervo td{border-bottom:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}body.imp-acervo #folha-acervo .num{text-align:right}body.imp-acervo #folha-acervo thead{display:table-header-group}body.imp-acervo #folha-acervo tr{break-inside:avoid}@page{margin:14mm}}
 @media print{html[data-dark],html[data-tema],html[data-dark][data-tema]{--papel:#fff;--folha:#fff;--campo:#fff;--texto:#000;--suave:#444;--linha:#999;--bord:#999;--head:#000;--tinta:#000;--tinta-d:#000;--th:#eee;--nav:#000;--info:#000;--info-bg:#eee;--ok:#1b5e20;--ok-bg:#fff;--alerta:#5d3a00;--alerta-bg:#fff;--erro:#8b0000;--erro-bg:#fff;--grade:transparent;--sombra:none;--off-bg:#fff;--off-tx:#666;color-scheme:light}body{background:#fff;color:#000}}
+
+.sme-faixa{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--sme-bg);color:var(--sme-tx);border-left:6px solid var(--sme);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-weight:700}
+.sme-faixa .ic{color:var(--sme);vertical-align:-3px;margin-right:6px}
+.sme-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sme-g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.sme-lin{display:grid;grid-template-columns:1fr 130px auto;gap:8px;margin-bottom:8px}
+@media(max-width:700px){.sme-g2,.sme-g3{grid-template-columns:1fr}.sme-lin{grid-template-columns:1fr 100px auto}}
 </style>
 </head>
 <body>
@@ -285,7 +291,7 @@ const CGD_URL='https://aeqqvrgeoknlijjbwzia.supabase.co';
 const CGD_CHAVE='sb_publishable_TlmknsuDcEmm5tuiBHcz1A_v81scAXk';
 const DOMINIO='@cgd.local',FUSO='America/Sao_Paulo',PREFIXO_TESTE='[TESTE]';
 const CATS={alimentacao:'Alimentação',limpeza:'Limpeza',pedagogico:'Pedagógico',uso_secretaria_escola:'Uso da secretaria'};
-const PERFIS={secretaria:'Secretaria',nutricionista:'Nutricionista',direcao:'Direção',vice_direcao:'Vice-direção',auxiliar_secretaria:'Auxiliar de secretaria',merendeira:'Merendeira',auxiliar_biblioteca:'Auxiliar de biblioteca',bibliotecario:'Bibliotecário(a)'};
+const PERFIS={secretaria:'Secretaria',nutricionista:'Nutricionista',direcao:'Direção',vice_direcao:'Vice-direção',auxiliar_secretaria:'Auxiliar de secretaria',merendeira:'Merendeira',auxiliar_biblioteca:'Auxiliar de biblioteca',bibliotecario:'Bibliotecário(a)',recepcionista_sme:'Recepcionista da SME'};
 const ANOS=['Educação infantil','1º ano','2º ano','3º ano','4º ano','5º ano'],TURNOS=['Manhã','Tarde','Integral'],ASSUNTOS=['Literatura infantil','Literatura juvenil','Romance e contos','Poesia','Didático e consulta','Outros'],PAL=['#1f3a5f','#3A5A9C','#2E8B3A','#8A3B5A','#B77400','#5B4B9A'];
 const TIPOS={entrada:'Entrada',retirada:'Retirada',devolucao:'Devolução',perda:'Perda',avaria:'Avaria',vencimento:'Vencimento',ajuste_inventario:'Ajuste de inventário',estorno:'Estorno'};
 const LOCAIS=['Curral de Dentro','Maristela','Zona rural'];
@@ -317,17 +323,17 @@ const temLib=typeof supabase!=='undefined';
 const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 
 /* ---------- estado ---------- */
-const S={user:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
+const S={user:null,sme:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
 const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{},loc:''},
   rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
   fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eLoc:'',eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi(),...exUi(),...grUi()});
-const G={ui:novoUi(),M:null};
+const G={ui:novoUi(),M:null,sme:null};
 const me=()=>S.user;
-const ehDesk=u=>DESK.includes(u.perfil);
+const ehDesk=u=>DESK.includes(u.perfil)||u.perfil==='recepcionista_sme';
 const podeGerir=u=>u.perfil==='direcao'||u.perfil==='vice_direcao';
 const mapa=a=>{const m=new Map();a.forEach(x=>m.set(x.id,x));return m};
 const nItem=id=>(S.itens.find(i=>i.id===id)||{nome:'(item)',unidade:'',categoria:''});
-const nEscola=id=>(S.escolas.find(e=>e.id===id)||{nome:'—'}).nome;
+const nEscola=id=>(S.sme&&S.sme.id===id)?'SME':(S.escolas.find(e=>e.id===id)||{nome:'—'}).nome;
 const rotSala=s=>s.nome+(s.tipo==='integral'?' (Tempo integral)':'');
 const nSala=id=>{const s=S.salas.find(x=>x.id===id);return s?rotSala(s):'—'};
 const salaIntegral=id=>(S.salas.find(s=>s.id===id)||{}).tipo==='integral';
@@ -381,7 +387,7 @@ async function aoLogin(){
   await entrar();
 }
 async function sair(){try{await sb.auth.signOut()}catch(e){}resetar()}
-function resetar(av){S.user=null;S.escola=null;G.ui=novoUi();G.ui.login.erro=av||'';fecharM();render()}
+function resetar(av){S.user=null;S.escola=null;S.sme=null;G.sme=null;G.ui=novoUi();G.ui.login.erro=av||'';fecharM();render()}
 async function entrar(){
   S.loading=true;S.erroCarga=null;render();
   try{
@@ -389,12 +395,12 @@ async function entrar(){
     if(!session){S.loading=false;return render()}
     const p=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').eq('id',session.user.id).maybeSingle());
     if(!p||!p.ativo){await sb.auth.signOut();S.loading=false;return resetar('Seu acesso não está ativo. Procure a Secretaria Municipal de Educação.')}
-    S.user=p;G.ui=novoUi();
+    S.user=p;G.ui=novoUi();G.sme=smeNovo();
     await carregarTema(p);aplicaAparencia();
     await carregarBase();
     S.escola=ehDesk(p)?null:S.escolas.find(e=>e.id===p.escola_id)||null;
     G.ui.eEsc=G.ui.cEsc=(S.escolas[0]||{}).id||null;
-    G.ui.tab=ehDesk(p)?'painel':(ehBib(p)?'b-emprestar':'retirar');
+    G.ui.tab=p.perfil==='recepcionista_sme'?'sme':ehDesk(p)?'painel':(ehBib(p)?'b-emprestar':'retirar');
     S.loading=false;
     if(ehEqp(p)&&S.escola)loadExt(S.escola.id).then(()=>{if(!G.M)render()}).catch(()=>{});
     await abrirAba(G.ui.tab,true);
@@ -402,13 +408,13 @@ async function entrar(){
 }
 async function carregarBase(){
   const [es,it,sa,fu,no]=await Promise.all([
-    q(sb.from('escolas').select('id,nome,localidade,ativa,logo_path').order('nome')).catch(()=>q(sb.from('escolas').select('id,nome,localidade,ativa').order('nome'))),
+    q(sb.from('escolas').select('id,nome,localidade,ativa,logo_path,tipo').order('nome')).catch(()=>q(sb.from('escolas').select('id,nome,localidade,ativa,logo_path').order('nome'))).catch(()=>q(sb.from('escolas').select('id,nome,localidade,ativa').order('nome'))),
     lerTudo((a,b)=>sb.from('itens').select('id,nome,unidade,categoria,ativo').order('nome').order('id').range(a,b)),
     lerTudo((a,b)=>sb.from('salas').select('id,escola_id,nome,ativa,tipo').order('nome').order('id').range(a,b)).catch(()=>lerTudo((a,b)=>sb.from('salas').select('id,escola_id,nome,ativa').order('nome').order('id').range(a,b))),
     lerTudo((a,b)=>sb.from('funcionarios').select('id,escola_id,nome,funcao,ativo').order('nome').order('id').range(a,b)),
     lerTudo((a,b)=>sb.from('usuarios_nomes').select('id,nome,perfil,escola_id').order('id').range(a,b))]);
   es.sort((a,b)=>(ehTeste(a)-ehTeste(b))||a.nome.localeCompare(b.nome,'pt'));
-  S.escolas=es;S.itens=it;S.salas=sa;S.funcs=fu;S.nomes=no;
+  S.sme=es.find(e=>e.tipo==='sme')||null;S.escolas=es.filter(e=>e.tipo!=='sme');S.itens=it;S.salas=sa;S.funcs=fu;S.nomes=no;
   await assinarLogos();
 }
 /* ---------- tela e navegação ---------- */
@@ -454,7 +460,8 @@ async function abrirAba(tab,primeira){
 async function carregarAba(u,tab){
   const eid=S.escola&&S.escola.id;
   if(ehDesk(u)){
-    if(tab==='painel')await loadPainel(u);
+    if(tab==='sme')await loadSme();
+    else if(tab==='painel')await loadPainel(u);
     else if(tab==='remessas')await loadRemessas();
     else if(tab==='estoque')await loadEstoque(G.ui.eEsc);
     else if(tab==='mov')await loadMov(G.ui.fil.escola,G.ui.fil);
@@ -1917,6 +1924,198 @@ const ACT_GR={
   rkMostrar:()=>rkMostrar(),
   rkCsv:()=>rkCsv()
 };
+/* ---------- Estoque da SME (Pacote 3, item 9) ----------
+   Perfis: recepcionista_sme, secretaria, nutricionista. A autorização é sempre no banco; aqui só se esconde o que o perfil não usa.
+   Estoque = soma das movimentações da SME. Correção só por estorno. Cor própria: --sme (igual em todos os temas). */
+const SME_SUBS=[['saldo','Estoque'],['entrada','Receber'],['saida','Saída interna'],['enviar','Enviar à escola'],['hist','Histórico'],['inv','Inventário']];
+const ehSme=u=>!!u&&u.perfil==='recepcionista_sme';
+const podeSme=u=>!!u&&['recepcionista_sme','secretaria','nutricionista'].includes(u.perfil);
+const SME_TIPO={entrada:'Entrada',retirada:'Uso interno',perda:'Perda',avaria:'Avaria',vencimento:'Vencimento',envio:'Envio à escola',estorno:'Estorno',ajuste_inventario:'Ajuste de inventário',devolucao:'Devolução'};
+const smeNovo=()=>({sub:'saldo',carregou:false,erro:'',movs:[],rems:[],remItens:[],inv:null,invL:[],busca:'',cat:'todas',motivo:'',
+  f:{entrada:{recurso:'PNAE',outro:'',local:'',data:D(0),por:'',linhas:[{item:'',qtd:''}]},
+     saida:{tipo:'retirada',item:'',qtd:'',prof:'',motivo:''},
+     enviar:{escola:'',por:'',obs:'',linhas:[{item:'',qtd:''}]},
+     novoItem:{nome:'',un:'',cat:'alimentacao'}}});
+function smeItens(){
+  const u=me();return S.itens.filter(i=>i.ativo&&(u.perfil!=='nutricionista'||i.categoria==='alimentacao'||i.categoria==='limpeza'));
+}
+const smeSala=()=>S.sme?S.salas.find(s=>s.escola_id===S.sme.id&&s.ativa):null;
+async function loadSme(){
+  if(!S.sme){G.sme.carregou=true;return}
+  const id=S.sme.id;
+  try{
+    const [mv,rm,fu]=await Promise.all([
+      lerTudo((a,b)=>sb.from('movimentacoes').select('id,escola_id,tipo,sinal,item_id,quantidade,funcionario_id,data_fato,registrado_em,registrado_por,motivo,remessa_id,estorna_id,inventario_id').eq('escola_id',id).order('registrado_em',{ascending:false}).order('id').range(a,b)),
+      q(sb.from('remessas').select('id,numero,origem,situacao,escola_id,origem_sme_id,data_remessa,local_compra,entregue_por,recurso,criada_em,cancelada_motivo').or('escola_id.eq.'+id+',origem_sme_id.eq.'+id).order('criada_em',{ascending:false}).limit(200)),
+      q(sb.from('funcionarios').select('id,escola_id,nome,funcao,ativo').eq('escola_id',id))]);
+    G.sme.movs=mv.filter(m=>m.escola_id===id);G.sme.rems=rm;
+    S.funcs=S.funcs.filter(f=>f.escola_id!==id).concat(fu);
+    G.sme.remItens=rm.length?await q(sb.from('remessa_itens').select('id,remessa_id,item_id,qtd_enviada,qtd_recebida,situacao').in('remessa_id',rm.map(r=>r.id))):[];
+    const inv=await q(sb.from('inventarios').select('id,situacao,primeiro,iniciado_em').eq('escola_id',id).eq('situacao','em_andamento').maybeSingle());
+    G.sme.inv=inv;G.sme.invL=inv?await q(sb.from('inventario_itens').select('id,sala_id,item_id,qtd_sistema,qtd_contada,justificativa').eq('inventario_id',inv.id)):[];
+    G.sme.erro='';
+  }catch(e){G.sme.erro=msgErro(e)}
+  G.sme.carregou=true;
+}
+function smeSaldos(){
+  const m=new Map();
+  G.sme.movs.forEach(x=>{m.set(x.item_id,(m.get(x.item_id)||0)+x.sinal*Number(x.quantidade))});
+  return m;
+}
+const smeOpcItens=(sel)=>'<option value="">Escolha o item</option>'+smeItens().map(i=>'<option value="'+i.id+'"'+(sel===i.id?' selected':'')+'>'+esc(i.nome)+' ('+esc(i.unidade)+')</option>').join('');
+const smeCampo=(rot,id,corpo,extra)=>'<div class="field"><label for="'+id+'">'+rot+'</label>'+corpo+'</div>';
+function smeLinhas(f){
+  const L=G.sme.f[f].linhas;
+  return L.map((l,i)=>'<div class="sme-lin"><select class="in" id="sme-'+f+'-it-'+i+'" data-bind="sme.f.'+f+'.linhas.'+i+'.item" aria-label="Item da linha '+(i+1)+'">'+smeOpcItens(l.item)+'</select>'
+    +'<input class="in" id="sme-'+f+'-qt-'+i+'" inputmode="decimal" placeholder="Quantidade" aria-label="Quantidade da linha '+(i+1)+'" data-bind="sme.f.'+f+'.linhas.'+i+'.qtd" value="'+esc(l.qtd)+'">'
+    +(L.length>1?'<button class="btn sec sm" type="button" data-act="smeDelLin" data-f="'+f+'" data-x="'+i+'" aria-label="Tirar a linha '+(i+1)+'">'+ic('x','sm')+'</button>':'')+'</div>').join('')
+    +'<button class="btn sec sm" type="button" data-act="smeAddLin" data-f="'+f+'">'+ic('plus','sm')+' Mais um item</button>';
+}
+function smeSaldo(){
+  const sd=smeSaldos(),B=G.sme,t=(B.busca||'').toLowerCase();
+  const its=S.itens.filter(i=>sd.has(i.id)&&(B.cat==='todas'||i.categoria===B.cat)&&(!t||i.nome.toLowerCase().includes(t)));
+  const cats=[...new Set(S.itens.filter(i=>sd.has(i.id)).map(i=>i.categoria))];
+  return '<div class="bar"><input type="search" id="sme-busca" placeholder="Buscar item" aria-label="Buscar item da SME" data-bind="sme.busca" data-re="1" value="'+esc(B.busca)+'">'
+    +'<select class="in" id="sme-cat" aria-label="Categoria" data-bind="sme.cat" data-re="1"><option value="todas">Todas as categorias</option>'+cats.map(c=>'<option value="'+c+'"'+(B.cat===c?' selected':'')+'>'+esc(CATS[c]||c)+'</option>').join('')+'</select></div>'
+    +(its.length?'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Categoria</th><th class="num">Saldo</th></tr></thead><tbody>'
+      +its.map(i=>'<tr><td>'+esc(i.nome)+'</td><td>'+esc(CATS[i.categoria]||'')+'</td><td class="num"><b>'+fmt(sd.get(i.id))+'</b> '+esc(i.unidade)+'</td></tr>').join('')+'</tbody></table></div>'
+     :'<div class="empty card">Nenhum item no estoque da SME. Use "Receber" para registrar uma entrada ou "Inventário" para contar o que já existe.</div>');
+}
+function smeEntrada(){
+  const f=G.sme.f.entrada;
+  return '<form class="card pad" data-form="smeEntrada" onsubmit="return false"><h3 class="sec-h" style="margin-top:0">Receber material na SME</h3>'
+   +'<div class="sme-g2">'+smeCampo('Recurso','sme-e-rec','<select class="in" id="sme-e-rec" data-bind="sme.f.entrada.recurso" data-re="1"><option value="PNAE"'+(f.recurso==='PNAE'?' selected':'')+'>PNAE</option><option value="PDDE"'+(f.recurso==='PDDE'?' selected':'')+'>PDDE</option><option value="recurso_proprio"'+(f.recurso==='recurso_proprio'?' selected':'')+'>Recurso próprio</option><option value="outro"'+(f.recurso==='outro'?' selected':'')+'>Outro</option></select>')
+   +(f.recurso==='outro'?smeCampo('Qual recurso','sme-e-outro','<input class="in" id="sme-e-outro" data-bind="sme.f.entrada.outro" value="'+esc(f.outro)+'">'):'')+'</div>'
+   +'<div class="sme-g2">'+smeCampo('Fornecedor ou local da compra','sme-e-local','<input class="in" id="sme-e-local" data-bind="sme.f.entrada.local" value="'+esc(f.local)+'">')
+   +smeCampo('Data da entrega','sme-e-data','<input class="in" id="sme-e-data" type="date" max="'+D(0)+'" data-bind="sme.f.entrada.data" value="'+esc(f.data)+'">')+'</div>'
+   +smeCampo('Quem entregou','sme-e-por','<input class="in" id="sme-e-por" data-bind="sme.f.entrada.por" value="'+esc(f.por)+'">')
+   +'<h4>Itens recebidos</h4>'+smeLinhas('entrada')
+   +'<div class="bar"><button class="btn big" type="button" data-act="smeEntrada">Registrar entrada</button></div></form>';
+}
+function smeSaida(){
+  const f=G.sme.f.saida,nomes=S.funcs.filter(x=>S.sme&&x.escola_id===S.sme.id).map(x=>'<option value="'+esc(x.nome)+'">').join('');
+  return '<form class="card pad" data-form="smeSaida" onsubmit="return false"><h3 class="sec-h" style="margin-top:0">Saída interna da SME</h3><p class="small muted">Material usado na própria Secretaria. Para enviar a uma escola, use "Enviar à escola".</p>'
+   +smeCampo('Tipo','sme-s-tipo','<select class="in" id="sme-s-tipo" data-bind="sme.f.saida.tipo" data-re="1">'+[['retirada','Uso interno'],['perda','Perda'],['avaria','Avaria'],['vencimento','Vencimento']].map(x=>'<option value="'+x[0]+'"'+(f.tipo===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>')
+   +'<div class="sme-g2">'+smeCampo('Item','sme-s-item','<select class="in" id="sme-s-item" data-bind="sme.f.saida.item">'+smeOpcItens(f.item)+'</select>')
+   +smeCampo('Quantidade','sme-s-qtd','<input class="in" id="sme-s-qtd" inputmode="decimal" data-bind="sme.f.saida.qtd" value="'+esc(f.qtd)+'">')+'</div>'
+   +(f.tipo==='retirada'?smeCampo('Nome do profissional que retirou','sme-s-prof','<input class="in" id="sme-s-prof" list="sme-nomes" autocomplete="off" data-bind="sme.f.saida.prof" value="'+esc(f.prof)+'"><datalist id="sme-nomes">'+nomes+'</datalist>'):'')
+   +smeCampo(f.tipo==='retirada'?'Para que (opcional)':'Motivo','sme-s-mot','<input class="in" id="sme-s-mot" data-bind="sme.f.saida.motivo" value="'+esc(f.motivo)+'">')
+   +'<div class="bar"><button class="btn big" type="button" data-act="smeSaida">Registrar saída</button></div></form>';
+}
+function smeEnviar(){
+  const f=G.sme.f.enviar;
+  return '<form class="card pad" data-form="smeEnviar" onsubmit="return false"><h3 class="sec-h" style="margin-top:0">Enviar material a uma escola</h3><p class="small muted">O estoque da SME baixa agora. A escola confirma o recebimento; se recusar ou receber menos, a diferença volta para a SME.</p>'
+   +smeCampo('Escola de destino','sme-v-esc','<select class="in" id="sme-v-esc" data-bind="sme.f.enviar.escola"><option value="">Escolha a escola</option>'+S.escolas.filter(e=>e.ativa).map(e=>'<option value="'+e.id+'"'+(f.escola===e.id?' selected':'')+'>'+esc(semTeste(e.nome))+'</option>').join('')+'</select>')
+   +smeCampo('Quem vai entregar','sme-v-por','<input class="in" id="sme-v-por" data-bind="sme.f.enviar.por" value="'+esc(f.por)+'">')
+   +'<h4>Itens enviados</h4>'+smeLinhas('enviar')
+   +smeCampo('Observação (opcional)','sme-v-obs','<input class="in" id="sme-v-obs" data-bind="sme.f.enviar.obs" value="'+esc(f.obs)+'">')
+   +'<div class="bar"><button class="btn big" type="button" data-act="smeEnviar">Enviar à escola</button></div></form>';
+}
+function smeHist(u){
+  const B=G.sme,podeCorrigir=u.perfil!=='recepcionista_sme',estornados=new Set(B.movs.filter(m=>m.estorna_id).map(m=>m.estorna_id));
+  const vis=new Set(S.itens.map(i=>i.id));
+  const movs=B.movs.filter(m=>vis.has(m.item_id)).slice(0,150);
+  const rems=B.rems.filter(r=>r.origem_sme_id).slice(0,40);
+  const SIT={pendente:'Aguardando a escola',recebida:'Recebida',recebida_com_diferenca:'Recebida com diferença',recusada:'Recusada',cancelada:'Cancelada'};
+  return (podeCorrigir?smeCampo('Motivo da correção (para estornar ou cancelar)','sme-motivo','<input class="in" id="sme-motivo" data-bind="sme.motivo" value="'+esc(B.motivo)+'">'):'<p class="small muted">Para corrigir um lançamento, peça à Secretaria ou à Nutricionista.</p>')
+   +'<h3 class="sec-h">Envios às escolas</h3>'+(rems.length?rems.map(r=>{const its=B.remItens.filter(x=>x.remessa_id===r.id);
+      return '<div class="card pad" style="margin-bottom:8px"><b>Nº '+r.numero+' · '+esc(semTeste(nEscola(r.escola_id)))+'</b> <span class="pill">'+esc(SIT[r.situacao]||r.situacao)+'</span>'
+       +'<div class="small muted">'+br(r.data_remessa)+' · '+esc(r.entregue_por)+'</div><div class="small">'+its.map(x=>esc(nItem(x.item_id).nome)+': '+fmt(x.qtd_enviada)+(x.qtd_recebida!=null?' (recebido '+fmt(x.qtd_recebida)+')':'')).join(' · ')+'</div>'
+       +(r.situacao==='pendente'&&podeCorrigir?'<button class="btn sec sm" type="button" data-act="smeCancelar" data-id="'+r.id+'" style="margin-top:6px">Cancelar envio</button>':'')+'</div>'}).join(''):'<div class="empty card">Nenhum envio ainda.</div>')
+   +'<h3 class="sec-h">Lançamentos</h3>'+(movs.length?'<div class="tw"><table class="tb"><thead><tr><th>Data</th><th>Tipo</th><th>Item</th><th class="num">Qtd</th><th>Quem / motivo</th><th></th></tr></thead><tbody>'
+     +movs.map(m=>{const est=estornados.has(m.id),pode=podeCorrigir&&!est&&m.tipo!=='estorno'&&m.tipo!=='envio';
+       return '<tr'+(est?' class="off"':'')+'><td>'+br(m.data_fato)+'</td><td>'+esc(SME_TIPO[m.tipo]||m.tipo)+(est?' <span class="pill">estornado</span>':'')+'</td><td>'+esc(nItem(m.item_id).nome)+'</td><td class="num">'+(m.sinal<0?'−':'+')+fmt(m.quantidade)+'</td>'
+       +'<td class="small">'+esc(m.funcionario_id?nFunc(m.funcionario_id):'')+(m.motivo?' '+esc(m.motivo):'')+'</td><td>'+(pode?'<button class="btn sec sm" type="button" data-act="smeEstornar" data-id="'+m.id+'">Estornar</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>'
+     :'<div class="empty card">Nenhum lançamento ainda.</div>');
+}
+function smeInv(u){
+  const B=G.sme,pode=u.perfil==='recepcionista_sme'||u.perfil==='secretaria';
+  if(!pode)return '<div class="empty card">O inventário da SME é feito pela recepcionista ou pela Secretaria.</div>';
+  if(!B.inv)return '<div class="card pad"><h3 class="sec-h" style="margin-top:0">Inventário da SME</h3><p class="small muted">Conte o que há no almoxarifado. As diferenças viram ajustes no estoque, com justificativa.</p><button class="btn big" type="button" data-act="smeIniInv">Iniciar inventário</button></div>';
+  const rows=B.invL.slice().sort((a,b)=>nItem(a.item_id).nome.localeCompare(nItem(b.item_id).nome,'pt'));
+  const nI=B.f.novoItem;
+  return '<div class="card pad"><h3 class="sec-h" style="margin-top:0">Inventário em andamento'+(B.inv.primeiro?' (primeiro: vira saldo inicial)':'')+'</h3>'
+   +(rows.length?'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th class="num">Sistema</th><th>Contado</th><th>Justificativa</th></tr></thead><tbody>'
+     +rows.map(l=>'<tr><td>'+esc(nItem(l.item_id).nome)+'</td><td class="num">'+fmt(l.qtd_sistema)+'</td><td><input inputmode="decimal" aria-label="Contagem de '+esc(nItem(l.item_id).nome)+'" data-sinv="'+l.id+'" data-f="qtd_contada" value="'+(l.qtd_contada==null?'':esc(fmt(l.qtd_contada)))+'" style="width:96px"></td>'
+       +'<td><input aria-label="Justificativa de '+esc(nItem(l.item_id).nome)+'" data-sinv="'+l.id+'" data-f="justificativa" value="'+esc(l.justificativa||'')+'"></td></tr>').join('')+'</tbody></table></div>'
+     :'<p class="small muted">Ainda não há itens. Cadastre os itens que encontrar abaixo.</p>')
+   +'<h4>Item que ainda não existe no sistema</h4><div class="sme-g3">'
+   +smeCampo('Nome','sme-n-nome','<input class="in" id="sme-n-nome" data-bind="sme.f.novoItem.nome" value="'+esc(nI.nome)+'">')
+   +smeCampo('Unidade','sme-n-un','<input class="in" id="sme-n-un" placeholder="kg, pacote, resma" data-bind="sme.f.novoItem.un" value="'+esc(nI.un)+'">')
+   +smeCampo('Categoria','sme-n-cat','<select class="in" id="sme-n-cat" data-bind="sme.f.novoItem.cat">'+Object.keys(CATS).filter(c=>c!=='uso_secretaria_escola').map(c=>'<option value="'+c+'"'+(nI.cat===c?' selected':'')+'>'+esc(CATS[c])+'</option>').join('')+'</select>')+'</div>'
+   +'<div class="bar"><button class="btn sec" type="button" data-act="smeItemNovo">Cadastrar item</button><button class="btn big" type="button" data-act="smeConcInv">Concluir inventário</button></div></div>';
+}
+function vSme(u){
+  const B=G.sme;
+  if(!S.sme)return '<h2>Estoque da SME</h2><div class="empty card">A SME ainda não foi cadastrada no sistema.</div>';
+  if(!B.carregou)return '<h2>Estoque da SME</h2><p class="lead">Carregando...</p>';
+  const subs=SME_SUBS.filter(s=>s[0]!=='inv'||u.perfil!=='nutricionista');
+  if(!subs.some(s=>s[0]===B.sub))B.sub='saldo';
+  const corpo=B.erro?'<div class="card pad err" role="alert">'+esc(B.erro)+'<div style="margin-top:8px"><button class="btn sec sm" type="button" data-act="smeRecarregar">Tentar de novo</button></div></div>'
+    :B.sub==='entrada'?smeEntrada():B.sub==='saida'?smeSaida():B.sub==='enviar'?smeEnviar():B.sub==='hist'?smeHist(u):B.sub==='inv'?smeInv(u):smeSaldo();
+  return '<div class="sme-faixa"><span>'+ic('box')+' Estoque da SME</span><span class="small">Secretaria Municipal de Educação</span></div>'
+   +'<div class="seg" role="tablist">'+subs.map(s=>'<button class="btn ghost'+(B.sub===s[0]?' on':'')+'" role="tab" aria-selected="'+(B.sub===s[0])+'" data-act="smeSub" data-s="'+s[0]+'" type="button">'+s[1]+'</button>').join('')+'</div>'+corpo;
+}
+const smeLinhasOk=(L)=>{
+  const out=[];const vis=new Set();
+  for(const l of L){
+    if(!l.item&&!String(l.qtd).trim())continue;
+    const n=num(l.qtd);if(!l.item)throw new Error('Escolha o item em todas as linhas.');
+    if(!(n>0))throw new Error('Informe a quantidade, maior que zero, em todas as linhas.');
+    if(vis.has(l.item))throw new Error('Há item repetido na lista.');vis.add(l.item);out.push({item_id:l.item,quantidade:n});
+  }
+  if(!out.length)throw new Error('Informe ao menos um item.');return out;
+};
+async function smeApos(msg){toast(msg);await loadSme();render()}
+async function smeFazer(btn,fn){
+  if(btn)btn.disabled=true;
+  try{await fn()}catch(e){toast(e&&e.message&&!e.code?e.message:msgErro(e),true)}finally{if(btn)btn.disabled=false}
+}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]');if(!el||!/^sme/.test(el.dataset.act))return;
+  const a=el.dataset.act,d=el.dataset,B=G.sme,F=B.f;
+  switch(a){
+    case 'smeSub':B.sub=d.s;G.reset=true;render();break;
+    case 'smeRecarregar':B.carregou=false;render();await loadSme();render();break;
+    case 'smeAddLin':F[d.f].linhas.push({item:'',qtd:''});render();break;
+    case 'smeDelLin':F[d.f].linhas.splice(Number(d.x),1);render();break;
+    case 'smeEntrada':await smeFazer(el,async()=>{const e=F.entrada;
+      await q(sb.rpc('sme_registrar_entrada',{p_sme:S.sme.id,p_recurso:e.recurso,p_recurso_outro:e.outro||null,p_local_compra:e.local,p_data_remessa:e.data,p_entregue_por:e.por,p_itens:smeLinhasOk(e.linhas)}));
+      F.entrada={recurso:'PNAE',outro:'',local:'',data:D(0),por:'',linhas:[{item:'',qtd:''}]};B.sub='saldo';await smeApos('Entrada registrada. O estoque da SME foi atualizado.')});break;
+    case 'smeSaida':await smeFazer(el,async()=>{const s=F.saida,n=num(s.qtd);
+      if(!s.item)throw new Error('Escolha o item.');if(!(n>0))throw new Error('Informe a quantidade, maior que zero.');
+      await q(sb.rpc('sme_registrar_saida',{p_sme:S.sme.id,p_tipo:s.tipo,p_item:s.item,p_qtd:n,p_profissional:s.prof||null,p_motivo:s.motivo||null}));
+      F.saida={tipo:s.tipo,item:'',qtd:'',prof:'',motivo:''};B.sub='saldo';await smeApos('Saída registrada.')});break;
+    case 'smeEnviar':await smeFazer(el,async()=>{const v=F.enviar;
+      if(!v.escola)throw new Error('Escolha a escola de destino.');
+      const r=await q(sb.rpc('sme_enviar_remessa',{p_sme:S.sme.id,p_escola:v.escola,p_entregue_por:v.por,p_itens:smeLinhasOk(v.linhas),p_observacao:v.obs||null}));
+      F.enviar={escola:'',por:'',obs:'',linhas:[{item:'',qtd:''}]};B.sub='hist';await smeApos('Envio nº '+(r&&r.numero)+' registrado. A escola vai confirmar o recebimento.')});break;
+    case 'smeEstornar':await smeFazer(el,async()=>{
+      if(!B.motivo.trim())throw new Error('Escreva o motivo da correção antes de estornar.');
+      await q(sb.rpc('sme_estornar',{p_mov_id:d.id,p_motivo:B.motivo}));B.motivo='';await smeApos('Lançamento estornado.')});break;
+    case 'smeCancelar':await smeFazer(el,async()=>{
+      if(!B.motivo.trim())throw new Error('Escreva o motivo antes de cancelar o envio.');
+      await q(sb.from('remessas').update({situacao:'cancelada',cancelada_motivo:B.motivo.trim()}).eq('id',d.id));B.motivo='';await smeApos('Envio cancelado. O material voltou ao estoque da SME.')});break;
+    case 'smeIniInv':await smeFazer(el,async()=>{await q(sb.rpc('sme_iniciar_inventario',{p_sme:S.sme.id}));await smeApos('Inventário iniciado. Conte os itens.')});break;
+    case 'smeItemNovo':await smeFazer(el,async()=>{const n=F.novoItem,sala=smeSala();
+      if(!sala)throw new Error('A SME ainda não tem almoxarifado cadastrado.');
+      const id=await q(sb.rpc('sme_criar_item_inventario',{p_sme:S.sme.id,p_nome:n.nome,p_unidade:n.un,p_categoria:n.cat}));
+      if(!B.invL.some(l=>l.item_id===id))await q(sb.from('inventario_itens').insert({inventario_id:B.inv.id,sala_id:sala.id,item_id:id}));
+      S.itens=await lerTudo((a,b)=>sb.from('itens').select('id,nome,unidade,categoria,ativo').order('nome').order('id').range(a,b));
+      F.novoItem={nome:'',un:'',cat:n.cat};await smeApos('Item cadastrado no inventário.')});break;
+    case 'smeConcInv':await smeFazer(el,async()=>{
+      const r=await q(sb.rpc('sme_concluir_inventario',{p_inventario_id:B.inv.id}));B.sub='saldo';await smeApos('Inventário concluído. '+(r&&r.ajustes)+' ajuste(s) no estoque.')});break;
+  }
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target;if(!t.dataset||!t.dataset.sinv)return;
+  try{
+    const l=G.sme.invL.find(x=>x.id===t.dataset.sinv);if(!l)return;
+    const campo=t.dataset.f,v=campo==='qtd_contada'?(t.value.trim()===''?null:num(t.value)):t.value.trim();
+    if(campo==='qtd_contada'&&v!==null&&!(v>=0)){toast('A contagem precisa ser um número igual ou maior que zero.',true);return}
+    await q(sb.from('inventario_itens').update({[campo]:v}).eq('id',l.id));l[campo]=v;
+  }catch(e){toast(msgErro(e),true)}
+});
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -2010,17 +2209,19 @@ async function copiaJson(){
 }
 /* ---------- Secretaria / Nutricionista (computador) ---------- */
 function navDe(u){
+  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['aparencia','paleta','Aparência']];
   const n=[['painel','home','Painel'],['remessas','truck','Remessas'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['graficos','grafico','Gráficos'],['itens','box','Itens']];
+  n.splice(3,0,['sme','box','Estoque da SME']);
   if(u.perfil==='secretaria')n.push(['usuarios','users','Usuários'],['cadastros','school','Escolas e cadastros'],['copia','db','Cópia de dados']);
   n.push(['aparencia','paleta','Aparência']);
   return n;
 }
 function vDesk(u){
-  const nav=navDe(u);if(!nav.some(n=>n[0]===G.ui.tab))G.ui.tab='painel';
+  const nav=navDe(u);if(!nav.some(n=>n[0]===G.ui.tab))G.ui.tab=nav[0][0];
   const side='<aside class="side noprint"><div class="brand"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><div>Caderno de Gestão Digital</div></div>'
    +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+'</button>').join('')
    +'<div class="who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div>'+chaveDicas('Dicas nos botões')+'<button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button><p class="foot" style="text-align:left;margin:14px 0 0">Desenvolvido por <b>Stephen Barreto</b></p></div></aside>';
-  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='graficos'?vGraficos(u,'desk'):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
+  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='sme'?vSme(u):t==='graficos'?vGraficos(u,'desk'):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
   return '<div class="d-shell">'+side+'<main class="d-main">'+body+'</main></div>';
 }
 async function loadPainel(u){
@@ -2171,7 +2372,7 @@ function vUsuarios(u){
   +'<p class="small muted" style="margin-top:12px">Desativar não apaga nada: o histórico continua e apenas o login é bloqueado.</p>';
 }
 function abrirNovoUsr(){abrirM({kind:'novousr',nome:'',numero:'',perfil:'direcao',escola:'',senha:'',erro:''})}
-MV.novousr=M=>{const sem=DESK.includes(M.perfil);
+MV.novousr=M=>{const sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme';
   return bloco('Novo usuário',campo('nu-n','Nome completo',inp('nu-n','M.nome',M.nome))
   +campo('nu-l','Telefone ou número de usuário',inp('nu-l','M.numero',M.numero,'inputmode="numeric" placeholder="Somente números (4 a 15 dígitos)"'))
   +campo('nu-p','Perfil',sel('nu-p','M.perfil',Object.entries(PERFIS),M.perfil,'data-re="1"'))
@@ -2179,13 +2380,14 @@ MV.novousr=M=>{const sem=DESK.includes(M.perfil);
   +campo('nu-s','Senha (opcional)',inp('nu-s','M.senha',M.senha,'placeholder="Em branco: o sistema cria uma senha temporária"'))+erroHtml(M)+botoesM('okNovoUsr','Criar usuário'))};
 MV.usrok=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><p style="text-align:center;margin:8px 0 0">'+esc(M.nome)+'<br><span class="muted small">Login: '+esc(M.numero)+'</span></p><div class="small muted" style="text-align:center;margin-top:10px">Senha (aparece só agora; peça para trocar depois)</div><div class="pw">'+esc(M.senha)+'</div><div class="acts"><button class="btn sec" data-act="copiar" data-v="'+esc(M.senha)+'" type="button">'+ic('copy')+' Copiar senha</button><button class="btn" data-act="fechar" type="button">Pronto</button></div>');
 async function okNovoUsr(){
-  const M=G.M,n=M.numero.replace(/\D/g,''),sem=DESK.includes(M.perfil);
+  const M=G.M,n=M.numero.replace(/\D/g,''),rsme=M.perfil==='recepcionista_sme',sem=DESK.includes(M.perfil)||rsme;
   if(M.nome.trim().length<3)return erroM('Informe o nome completo.');
   if(!/^[0-9]{4,15}$/.test(n))return erroM('O telefone ou número deve ter de 4 a 15 dígitos.');
+  if(rsme&&!S.sme)return erroM('A SME ainda não foi cadastrada. Peça o script de criação da SME.');
   if(!sem&&!M.escola)return erroM('Escolha a escola deste perfil.');
   const senha=M.senha.trim()||senhaTemp();if(senha.length<6)return erroM('A senha deve ter ao menos 6 caracteres.');
   try{
-    await chamarUsuarios({acao:'criar',nome:M.nome.trim(),numero:n,perfil:M.perfil,escola_id:sem?null:M.escola,senha});
+    await chamarUsuarios({acao:'criar',nome:M.nome.trim(),numero:n,perfil:M.perfil,escola_id:rsme?S.sme.id:sem?null:M.escola,senha});
     S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));await carregarBase();
     abrirM({kind:'usrok',titulo:'Usuário criado',nome:M.nome.trim(),numero:n,senha});render();
   }catch(e){erroM(msgErro(e))}
@@ -2289,6 +2491,48 @@ function vCopiaD(u){return '<h2>Cópia de dados</h2><p class="lead">Guarde uma c
    O texto é ligado ao elemento pelo nome da ação (data-act), pelo código do campo (id) ou pelo texto da etiqueta de status. */
 const DIR_VICE='Direção, Vice-direção';
 const DICAS={
+  /* ----- Estoque da SME ----- */
+  'aba:sme':'Estoque da SME|Material guardado no almoxarifado da Secretaria de Educação: receber, usar, enviar às escolas e contar.|Recepcionista da SME, Secretaria, Nutricionista',
+  'smeSub:saldo':'Estoque|Quanto há de cada item no almoxarifado da SME.',
+  'smeSub:entrada':'Receber|Registre o material que chegou à SME, com fornecedor e quem entregou.',
+  'smeSub:saida':'Saída interna|Material usado na própria Secretaria, com o nome de quem retirou. Também perda, avaria e vencimento.',
+  'smeSub:enviar':'Enviar à escola|Envie material do estoque da SME para uma escola. A escola confirma o recebimento.',
+  'smeSub:hist':'Histórico|Envios às escolas e tudo que entrou e saiu da SME. Aqui se corrige por estorno.',
+  'smeSub:inv':'Inventário|Conte o que há no almoxarifado. As diferenças viram ajustes com justificativa.|Recepcionista da SME, Secretaria',
+  'smeAddLin':'Mais um item|Acrescenta uma linha para outro item na mesma lista.',
+  'smeDelLin':'Tirar linha|Retira esta linha da lista.',
+  'smeEntrada':'Registrar entrada|Guarda o recebimento e soma os itens ao estoque da SME.',
+  'smeSaida':'Registrar saída|Baixa o item do estoque da SME. A quantidade não pode passar do saldo.',
+  'smeEnviar':'Enviar à escola|Baixa o estoque da SME agora e deixa o envio aguardando a confirmação da escola.',
+  'smeEstornar':'Estornar|Cancela este lançamento com um novo lançamento contrário. Escreva o motivo antes.|Secretaria, Nutricionista',
+  'smeCancelar':'Cancelar envio|Cancela o envio que a escola ainda não confirmou. O material volta ao estoque da SME.|Secretaria, Nutricionista',
+  'smeIniInv':'Iniciar inventário|Abre a contagem do almoxarifado da SME.',
+  'smeItemNovo':'Cadastrar item|Cria no sistema um item que foi encontrado na contagem e ainda não existia.',
+  'smeConcInv':'Concluir inventário|Fecha a contagem e ajusta o estoque pelas diferenças. Todos os itens precisam estar contados.',
+  'smeRecarregar':'Tentar de novo|Busca novamente os dados da SME.',
+  '#sme-busca':'Buscar|Digite parte do nome do item.',
+  '#sme-cat':'Categoria|Mostra só os itens desta categoria.',
+  '#sme-e-rec':'Recurso|De onde veio o dinheiro da compra.',
+  '#sme-e-outro':'Outro recurso|Escreva qual foi o recurso.',
+  '#sme-e-local':'Fornecedor ou local|Nome do mercado, loja ou fornecedor.',
+  '#sme-e-data':'Data da entrega|Dia em que o material chegou à SME.',
+  '#sme-e-por':'Quem entregou|Nome da pessoa que trouxe o material.',
+  '#sme-s-tipo':'Tipo da saída|Uso interno, perda, avaria ou vencimento.',
+  '#sme-s-item':'Item|Escolha o item que saiu.',
+  '#sme-s-qtd':'Quantidade|Quanto saiu. Não pode ser maior que o saldo.',
+  '#sme-s-prof':'Profissional|Nome de quem retirou o material.',
+  '#sme-s-mot':'Motivo|Para que foi usado ou o que aconteceu.',
+  '#sme-v-esc':'Escola de destino|Escola que vai receber o material.',
+  '#sme-v-por':'Quem vai entregar|Nome de quem leva o material até a escola.',
+  '#sme-v-obs':'Observação|Anotação para a escola, se precisar.',
+  '#sme-motivo':'Motivo da correção|Escreva por que está estornando ou cancelando. É obrigatório.',
+  '#sme-n-nome':'Nome do item|Como o item deve aparecer no sistema.',
+  '#sme-n-un':'Unidade|Como o item é contado: kg, pacote, resma...',
+  '#sme-n-cat':'Categoria|Grupo do item.',
+  '#sme-inv-qtd_contada':'Contado|Quantidade que você contou no almoxarifado.',
+  '#sme-inv-justificativa':'Justificativa|Explique a diferença entre o contado e o sistema.',
+  '#sme-linha-item':'Item|Escolha o item desta linha.',
+  '#sme-linha-qtd':'Quantidade|Quanto deste item.',
   /* ----- abas e menus ----- */
   'aba:retirar':'Retirar|Registre o que saiu do estoque: material usado, devolvido, perdido, estragado ou vencido.',
   'aba:receber':'Receber|Confira e dê entrada no material que chegou da Secretaria de Educação.|'+DIR_VICE,
@@ -2641,6 +2885,9 @@ function textoDica(el){
     if(el.type==='file'){const k=['notarem','nota','capa','logoesc','logo','exdevfoto','exfoto'].find(x=>el.hasAttribute('data-'+x));return k?DICAS['file:'+k]:null}
     if(el.type==='hidden'||el.type==='checkbox'&&!el.id)return null;
     if(el.id&&DICAS['#'+el.id])return DICAS['#'+el.id];
+    if(el.id&&/^sme-(entrada|enviar)-it-/.test(el.id))return DICAS['#sme-linha-item'];
+    if(el.id&&/^sme-(entrada|enviar)-qt-/.test(el.id))return DICAS['#sme-linha-qtd'];
+    if(el.dataset.sinv)return DICAS['#sme-inv-'+el.dataset.f];
     if(el.id&&/^rq-/.test(el.id))return DICAS['#rq-*'];
     if(el.id&&/^ni-/.test(el.id))return 'Item|Escolha o item que faz parte desta remessa.';
     if(el.id&&/^nq-|^ni-q/.test(el.id))return 'Quantidade|Quanto foi enviado deste item.';
