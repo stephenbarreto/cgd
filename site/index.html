@@ -2012,7 +2012,7 @@ function smeEnviar(){
    +'<div class="bar"><button class="btn big" type="button" data-act="smeEnviar">Enviar à escola</button></div></form>';
 }
 function smeHist(u){
-  const B=G.sme,podeCorrigir=u.perfil!=='recepcionista_sme',estornados=new Set(B.movs.filter(m=>m.estorna_id).map(m=>m.estorna_id));
+  const B=G.sme,podeCorrigir=true,estornados=new Set(B.movs.filter(m=>m.estorna_id).map(m=>m.estorna_id));
   const vis=new Set(S.itens.map(i=>i.id));
   const movs=B.movs.filter(m=>vis.has(m.item_id)).slice(0,150);
   const rems=B.rems.filter(r=>r.origem_sme_id).slice(0,40);
@@ -2095,7 +2095,7 @@ document.addEventListener('click',async ev=>{
       await q(sb.rpc('sme_estornar',{p_mov_id:d.id,p_motivo:B.motivo}));B.motivo='';await smeApos('Lançamento estornado.')});break;
     case 'smeCancelar':await smeFazer(el,async()=>{
       if(!B.motivo.trim())throw new Error('Escreva o motivo antes de cancelar o envio.');
-      await q(sb.from('remessas').update({situacao:'cancelada',cancelada_motivo:B.motivo.trim()}).eq('id',d.id));B.motivo='';await smeApos('Envio cancelado. O material voltou ao estoque da SME.')});break;
+      await q(sb.rpc('sme_cancelar_remessa',{p_remessa:d.id,p_motivo:B.motivo}));B.motivo='';await smeApos('Envio cancelado. O material voltou ao estoque da SME.')});break;
     case 'smeIniInv':await smeFazer(el,async()=>{await q(sb.rpc('sme_iniciar_inventario',{p_sme:S.sme.id}));await smeApos('Inventário iniciado. Conte os itens.')});break;
     case 'smeItemNovo':await smeFazer(el,async()=>{const n=F.novoItem,sala=smeSala();
       if(!sala)throw new Error('A SME ainda não tem almoxarifado cadastrado.');
@@ -2209,7 +2209,7 @@ async function copiaJson(){
 }
 /* ---------- Secretaria / Nutricionista (computador) ---------- */
 function navDe(u){
-  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['aparencia','paleta','Aparência']];
+  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['aparencia','paleta','Aparência']];
   const n=[['painel','home','Painel'],['remessas','truck','Remessas'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['graficos','grafico','Gráficos'],['itens','box','Itens']];
   n.splice(3,0,['sme','box','Estoque da SME']);
   if(u.perfil==='secretaria')n.push(['usuarios','users','Usuários'],['cadastros','school','Escolas e cadastros'],['copia','db','Cópia de dados']);
@@ -2380,14 +2380,13 @@ MV.novousr=M=>{const sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme'
   +campo('nu-s','Senha (opcional)',inp('nu-s','M.senha',M.senha,'placeholder="Em branco: o sistema cria uma senha temporária"'))+erroHtml(M)+botoesM('okNovoUsr','Criar usuário'))};
 MV.usrok=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><p style="text-align:center;margin:8px 0 0">'+esc(M.nome)+'<br><span class="muted small">Login: '+esc(M.numero)+'</span></p><div class="small muted" style="text-align:center;margin-top:10px">Senha (aparece só agora; peça para trocar depois)</div><div class="pw">'+esc(M.senha)+'</div><div class="acts"><button class="btn sec" data-act="copiar" data-v="'+esc(M.senha)+'" type="button">'+ic('copy')+' Copiar senha</button><button class="btn" data-act="fechar" type="button">Pronto</button></div>');
 async function okNovoUsr(){
-  const M=G.M,n=M.numero.replace(/\D/g,''),rsme=M.perfil==='recepcionista_sme',sem=DESK.includes(M.perfil)||rsme;
+  const M=G.M,n=M.numero.replace(/\D/g,''),sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme';
   if(M.nome.trim().length<3)return erroM('Informe o nome completo.');
   if(!/^[0-9]{4,15}$/.test(n))return erroM('O telefone ou número deve ter de 4 a 15 dígitos.');
-  if(rsme&&!S.sme)return erroM('A SME ainda não foi cadastrada. Peça o script de criação da SME.');
   if(!sem&&!M.escola)return erroM('Escolha a escola deste perfil.');
   const senha=M.senha.trim()||senhaTemp();if(senha.length<6)return erroM('A senha deve ter ao menos 6 caracteres.');
   try{
-    await chamarUsuarios({acao:'criar',nome:M.nome.trim(),numero:n,perfil:M.perfil,escola_id:rsme?S.sme.id:sem?null:M.escola,senha});
+    await chamarUsuarios({acao:'criar',nome:M.nome.trim(),numero:n,perfil:M.perfil,escola_id:sem?null:M.escola,senha});
     S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));await carregarBase();
     abrirM({kind:'usrok',titulo:'Usuário criado',nome:M.nome.trim(),numero:n,senha});render();
   }catch(e){erroM(msgErro(e))}
@@ -2504,8 +2503,8 @@ const DICAS={
   'smeEntrada':'Registrar entrada|Guarda o recebimento e soma os itens ao estoque da SME.',
   'smeSaida':'Registrar saída|Baixa o item do estoque da SME. A quantidade não pode passar do saldo.',
   'smeEnviar':'Enviar à escola|Baixa o estoque da SME agora e deixa o envio aguardando a confirmação da escola.',
-  'smeEstornar':'Estornar|Cancela este lançamento com um novo lançamento contrário. Escreva o motivo antes.|Secretaria, Nutricionista',
-  'smeCancelar':'Cancelar envio|Cancela o envio que a escola ainda não confirmou. O material volta ao estoque da SME.|Secretaria, Nutricionista',
+  'smeEstornar':'Estornar|Cancela este lançamento com um novo lançamento contrário. Escreva o motivo antes.|Recepcionista da SME, Secretaria, Nutricionista',
+  'smeCancelar':'Cancelar envio|Cancela o envio que a escola ainda não confirmou. O material volta ao estoque da SME.|Recepcionista da SME, Secretaria, Nutricionista',
   'smeIniInv':'Iniciar inventário|Abre a contagem do almoxarifado da SME.',
   'smeItemNovo':'Cadastrar item|Cria no sistema um item que foi encontrado na contagem e ainda não existia.',
   'smeConcInv':'Concluir inventário|Fecha a contagem e ajusta o estoque pelas diferenças. Todos os itens precisam estar contados.',
