@@ -227,7 +227,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
   .m-main .field,.m-main .in{max-width:560px}
   .m-main .chips{flex-wrap:wrap}
 }
-#folha-acervo{display:none}
+#folha-acervo,#folha-atest{display:none}
+@media print{body.imp-atest>*:not(#folha-atest){display:none!important}body.imp-atest #folha-atest{display:block}body.imp-atest #folha-atest .tb{width:100%;border-collapse:collapse;font-size:13px}body.imp-atest #folha-atest th,body.imp-atest #folha-atest td{border-bottom:1px solid #999;padding:5px 8px;text-align:left}body.imp-atest #folha-atest th{width:34%}}
 @media print{body.imp-acervo>*:not(#folha-acervo){display:none!important}body.imp-acervo #folha-acervo{display:block}body.imp-acervo #folha-acervo .tb{width:100%;border-collapse:collapse;font-size:11px}body.imp-acervo #folha-acervo th,body.imp-acervo #folha-acervo td{border-bottom:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}body.imp-acervo #folha-acervo .num{text-align:right}body.imp-acervo #folha-acervo thead{display:table-header-group}body.imp-acervo #folha-acervo tr{break-inside:avoid}@page{margin:14mm}}
 @media print{html[data-dark],html[data-tema],html[data-dark][data-tema]{--papel:#fff;--folha:#fff;--campo:#fff;--texto:#000;--suave:#444;--linha:#999;--bord:#999;--head:#000;--tinta:#000;--tinta-d:#000;--th:#eee;--nav:#000;--info:#000;--info-bg:#eee;--ok:#1b5e20;--ok-bg:#fff;--alerta:#5d3a00;--alerta-bg:#fff;--erro:#8b0000;--erro-bg:#fff;--grade:transparent;--sombra:none;--off-bg:#fff;--off-tx:#666;color-scheme:light}body{background:#fff;color:#000}}
 
@@ -404,6 +405,7 @@ async function entrar(){
     S.loading=false;
     if(ehEqp(p)&&S.escola)loadExt(S.escola.id).then(()=>{if(!G.M)render()}).catch(()=>{});
     if(ehSme(p))loadAvisosSme().then(()=>{if(!G.M)render()}).catch(()=>{});
+    if(podeEmpSme(p))loadEmpSme().then(()=>{if(!G.M)render()}).catch(()=>{});
     await abrirAba(G.ui.tab,true);
   }catch(e){S.loading=false;S.erroCarga=msgErro(e);render()}
 }
@@ -463,6 +465,8 @@ async function carregarAba(u,tab){
   if(ehDesk(u)){
     if(tab==='sme')await loadSme();
     else if(tab==='avisos')await loadAvisosSme();
+    else if(tab==='atestados')await loadAtestados();
+    else if(tab==='emprestimos')await loadEmpSme();
     else if(tab==='painel')await loadPainel(u);
     else if(tab==='remessas')await loadRemessas();
     else if(tab==='estoque')await loadEstoque(G.ui.eEsc);
@@ -813,11 +817,13 @@ function vMais(u){
   const sub=G.ui.sub;
   if(sub==='apar')return vAparencia(u);
   if(sub==='graf'&&podeGraficos(u))return vGraficos(u,'sub');
+  if(sub==='atest'&&podeVerAtM(u))return vAtestadosM(u);
   if(sub==='hist')return vHistM(u);if(sub==='inv')return vInv(u);if(sub==='cad')return vCadastros(S.escola.id,'sub');if(sub==='copia')return vCopiaEscola(u);
   const mi=(k,i,t,d)=>'<button class="menu-i" data-act="sub" data-s="'+k+'" type="button">'+ic(i)+'<span>'+t+'<br><span class="small muted" style="font-weight:400">'+d+'</span></span>'+ic('chev','chev')+'</button>';
   return '<h2>Mais opções</h2><div class="muted" style="margin-bottom:12px">'+esc(u.nome)+'</div>'
   +mi('hist','hist','Histórico','Tudo que entrou e saiu, com opção de estorno')
   +(podeGraficos(u)?mi('graf','grafico','Gráficos',podeConsumo(u)?'Consumo por escola e quem mais retirou':'Quem mais retirou cada item'):'')
+  +(podeVerAtM(u)?mi('atest','clip','Atestados','Atestados dos servidores da escola, com ficha para imprimir'):'')
   +mi('apar','paleta','Aparência','Modo claro ou escuro, tema de cores e dicas')
   +(podeGerir(u)?'<button class="menu-i" data-act="modoBib" type="button">'+ic('book')+'<span>Biblioteca<br><span class="small muted" style="font-weight:400">Empréstimos, devoluções e acervo de livros</span></span>'+ic('chev','chev')+'</button>'+mi('inv','clip','Inventário','Contar o que existe e acertar o estoque')+mi('cad','sliders','Cadastros da escola','Funcionários e salas')+mi('copia','db','Cópia de dados','Baixar uma cópia de segurança da escola'):'')
   +(ehEqp(u)?'<button class="menu-i" data-act="modoEq" type="button">'+ic('cal')+'<span>Equipamentos<br><span class="small muted" style="font-weight:400">Agenda de projetor, caixa de som, notebook</span></span>'+ic('chev','chev')+'</button>':'')
@@ -1929,7 +1935,7 @@ const ACT_GR={
 /* ---------- Estoque da SME (Pacote 3, item 9) ----------
    Perfis: recepcionista_sme, secretaria, nutricionista. A autorização é sempre no banco; aqui só se esconde o que o perfil não usa.
    Estoque = soma das movimentações da SME. Correção só por estorno. Cor própria: --sme (igual em todos os temas). */
-const SME_SUBS=[['saldo','Estoque'],['entrada','Receber'],['saida','Saída interna'],['enviar','Enviar à escola'],['hist','Histórico'],['inv','Inventário']];
+const SME_SUBS=[['saldo','Estoque'],['entrada','Receber'],['saida','Saída interna'],['enviar','Enviar à escola'],['hist','Histórico'],['graf','Gráficos'],['inv','Inventário']];
 const ehSme=u=>!!u&&u.perfil==='recepcionista_sme';
 const podeSme=u=>!!u&&['recepcionista_sme','secretaria','nutricionista'].includes(u.perfil);
 const SME_TIPO={entrada:'Entrada',retirada:'Uso interno',perda:'Perda',avaria:'Avaria',vencimento:'Vencimento',envio:'Envio à escola',estorno:'Estorno',ajuste_inventario:'Ajuste de inventário',devolucao:'Devolução'};
@@ -2054,7 +2060,7 @@ function vSme(u){
   const subs=SME_SUBS.filter(s=>s[0]!=='inv'||u.perfil!=='nutricionista');
   if(!subs.some(s=>s[0]===B.sub))B.sub='saldo';
   const corpo=B.erro?'<div class="card pad err" role="alert">'+esc(B.erro)+'<div style="margin-top:8px"><button class="btn sec sm" type="button" data-act="smeRecarregar">Tentar de novo</button></div></div>'
-    :B.sub==='entrada'?smeEntrada():B.sub==='saida'?smeSaida():B.sub==='enviar'?smeEnviar():B.sub==='hist'?smeHist(u):B.sub==='inv'?smeInv(u):smeSaldo();
+    :B.sub==='entrada'?smeEntrada():B.sub==='saida'?smeSaida():B.sub==='enviar'?smeEnviar():B.sub==='hist'?smeHist(u):B.sub==='graf'?smeGraficos(u):B.sub==='inv'?smeInv(u):smeSaldo();
   return '<div class="sme-faixa"><span>'+ic('box')+' Estoque da SME</span><span class="small">Secretaria Municipal de Educação</span></div>'
    +'<div class="seg" role="tablist">'+subs.map(s=>'<button class="btn ghost'+(B.sub===s[0]?' on':'')+'" role="tab" aria-selected="'+(B.sub===s[0])+'" data-act="smeSub" data-s="'+s[0]+'" type="button">'+s[1]+'</button>').join('')+'</div>'+corpo;
 }
@@ -2188,6 +2194,414 @@ document.addEventListener('click',async ev=>{
   if(el.dataset.act==='smeAvAtualizar'){B.av=B.av||avSmeNovo();B.av.carregou=false;render();await loadAvisosSme();render()}
   else if(el.dataset.act==='smeAvHist'){B.sub='hist';await abrirAba('sme');B.sub='hist';render()}
 });
+/* ---------- Gráficos do estoque da SME (Pacote 3, item 11) ----------
+   Recepcionista, Secretaria e Nutricionista. Só leitura, calculado no aparelho a partir das movimentações da SME já carregadas
+   (G.sme.movs; o banco já limita quem lê). Entradas e saídas não contam movimento estornado nem o próprio estorno; o saldo conta tudo. */
+function smeGNovo(){const [y,m]=grPartes(D(0));return {cat:'todas',item:'',per:'mes',de:grIso(y,m-5,1),ate:D(0)}}
+function smeGBucket(dt,per){
+  if(per==='dia')return dt;
+  const [y,m,d]=grPartes(dt);return grIso(y,m,per==='quinzena'&&d>15?16:1);
+}
+function smeGCalc(g){
+  const B=G.sme,vis=new Set(smeItens().map(i=>i.id)),est=new Set(B.movs.filter(m=>m.estorna_id).map(m=>m.estorna_id));
+  const its=S.itens.filter(i=>vis.has(i.id)&&(g.cat==='todas'||i.categoria===g.cat));
+  const ids=new Set(its.map(i=>i.id));
+  const M=B.movs.filter(m=>ids.has(m.item_id)&&(!g.item||m.item_id===g.item)&&m.data_fato<=g.ate);
+  const bk=grBuckets(g.de,g.ate,g.per),ini=M.filter(m=>m.data_fato<g.de).reduce((s,m)=>s+m.sinal*Number(m.quantidade),0);
+  const ent=bk.map(()=>0),sai=bk.map(()=>0),pos=new Map(bk.map((b,i)=>[b,i])),tipos={};
+  let sd=ini;const saldo=bk.map(()=>0),delta=bk.map(()=>0);
+  M.filter(m=>m.data_fato>=g.de).forEach(m=>{
+    const i=pos.get(smeGBucket(m.data_fato,g.per));if(i==null)return;
+    const q=Number(m.quantidade);delta[i]+=m.sinal*q;
+    if(m.tipo==='estorno'||est.has(m.id))return;
+    if(m.sinal>0)ent[i]+=q;else{sai[i]+=q;tipos[m.tipo]=(tipos[m.tipo]||0)+q}
+  });
+  bk.forEach((b,i)=>{sd+=delta[i];saldo[i]=sd});
+  return {bk,ent,sai,saldo,ini,tipos,its,M,est};
+}
+function smeGSvg(r,per,rotulo){
+  const n=r.bk.length,pw=n>16?(per==='dia'?26:34):54,bw=Math.round(pw*0.36),W=Math.max(340,n*pw+24),alt=96;
+  const mx=Math.max(1e-9,...r.ent,...r.sai,...r.saldo),y=v=>112-Math.round(Math.max(v,0)/mx*alt);
+  const passo=Math.max(1,Math.ceil(34/pw));
+  const bars=r.bk.map((b,i)=>{const x0=14+i*pw+Math.round((pw-2*bw-2)/2),cx=14+i*pw+pw/2;
+    return '<rect x="'+x0+'" y="'+y(r.ent[i])+'" width="'+bw+'" height="'+(112-y(r.ent[i]))+'" rx="2" style="fill:var(--ok)"/>'
+     +'<rect x="'+(x0+bw+2)+'" y="'+y(r.sai[i])+'" width="'+bw+'" height="'+(112-y(r.sai[i]))+'" rx="2" style="fill:var(--erro)"/>'
+     +(i%passo===0?'<text x="'+cx+'" y="130" text-anchor="middle" font-size="10.5" style="fill:var(--suave)">'+esc(grRot(b,per))+'</text>':'')}).join('');
+  const linha=r.saldo.map((v,i)=>(14+i*pw+pw/2)+','+y(v)).join(' ');
+  return '<svg viewBox="0 0 '+W+' 138" style="width:100%;min-width:'+W+'px;max-width:'+Math.max(W,720)+'px;height:auto" role="img" aria-label="'+esc(rotulo)+'"><line x1="8" x2="'+(W-8)+'" y1="112.5" y2="112.5" style="stroke:var(--linha)" stroke-width="1"/>'+bars
+   +'<polyline points="'+linha+'" fill="none" stroke-width="2.5" style="stroke:var(--sme)"/>'+r.saldo.map((v,i)=>'<circle cx="'+(14+i*pw+pw/2)+'" cy="'+y(v)+'" r="3" style="fill:var(--sme)"/>').join('')+'</svg>';
+}
+function smeGraficos(u){
+  const B=G.sme,g=B.g||(B.g=smeGNovo());
+  const vis=new Set(smeItens().map(i=>i.id)),com=new Set(B.movs.map(m=>m.item_id));
+  const itsCat=S.itens.filter(i=>vis.has(i.id)&&com.has(i.id)&&(g.cat==='todas'||i.categoria===g.cat)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  if(g.item&&!itsCat.some(i=>i.id===g.item))g.item='';
+  const cats=[...new Set(S.itens.filter(i=>vis.has(i.id)&&com.has(i.id)).map(i=>i.categoria))];
+  const filtros='<div class="bar noprint">'
+   +'<select class="in" id="sme-g-cat" aria-label="Categoria" data-bind="sme.g.cat" data-re="1"><option value="todas">Todas as categorias</option>'+cats.map(c=>'<option value="'+c+'"'+(g.cat===c?' selected':'')+'>'+esc(CATS[c]||c)+'</option>').join('')+'</select>'
+   +'<select class="in" id="sme-g-item" aria-label="Item" data-bind="sme.g.item" data-re="1"><option value="">Todos os itens</option>'+itsCat.map(i=>'<option value="'+i.id+'"'+(g.item===i.id?' selected':'')+'>'+esc(i.nome)+' ('+esc(i.unidade)+')</option>').join('')+'</select>'
+   +'<select class="in" id="sme-g-per" aria-label="Período" data-bind="sme.g.per" data-re="1">'+GR_PER.map(p=>'<option value="'+p[0]+'"'+(g.per===p[0]?' selected':'')+'>'+p[1]+'</option>').join('')+'</select></div>'
+   +'<div class="bar noprint"><label class="small muted" for="sme-g-de">De</label><input class="in" type="date" id="sme-g-de" data-bind="sme.g.de" data-re="1" max="'+esc(g.ate)+'" value="'+esc(g.de)+'"><label class="small muted" for="sme-g-ate">Até</label><input class="in" type="date" id="sme-g-ate" data-bind="sme.g.ate" data-re="1" min="'+esc(g.de)+'" max="'+D(0)+'" value="'+esc(g.ate)+'"></div>';
+  if(!B.movs.length)return filtros+'<div class="empty card">A SME ainda não tem movimentos. Use "Receber" para registrar a primeira entrada.</div>';
+  if(!g.de||!g.ate||g.de>g.ate)return filtros+'<div class="card pad err" role="alert">A data inicial precisa ser anterior à final.</div>';
+  const r=smeGCalc(g),bk=r.bk;
+  const tot=a=>a.reduce((s,x)=>s+x,0),it=g.item?nItem(g.item):null,un=it?it.unidade:'';
+  const unid=it?' '+esc(un):'';
+  let corpo='';
+  if(it){
+    corpo='<div class="card pad"><h3 class="sec-h" style="margin-top:0">'+esc(it.nome)+'</h3>'
+     +'<div class="small muted" style="margin-bottom:8px"><span style="color:var(--ok)">■</span> Entradas &nbsp; <span style="color:var(--erro)">■</span> Saídas &nbsp; <span style="color:var(--sme)">●</span> Saldo no fim do período</div>'
+     +'<div style="overflow-x:auto">'+smeGSvg(r,g.per,'Entradas, saídas e saldo de '+it.nome)+'</div></div>'
+     +'<div class="tw"><table class="tb"><thead><tr><th>Período</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo</th></tr></thead><tbody>'
+     +bk.map((b,i)=>'<tr><td>'+esc(grRot(b,g.per))+'</td><td class="num">'+fmt(r.ent[i])+'</td><td class="num">'+fmt(r.sai[i])+'</td><td class="num"><b>'+fmt(r.saldo[i])+'</b></td></tr>').join('')
+     +'</tbody><tfoot><tr><td><b>Total</b></td><td class="num"><b>'+fmt(tot(r.ent))+'</b></td><td class="num"><b>'+fmt(tot(r.sai))+'</b></td><td class="num"><b>'+fmt(r.saldo[r.saldo.length-1]||r.ini)+'</b></td></tr></tfoot></table></div>'
+     +(Object.keys(r.tipos).length?'<h4>Para onde saiu (total do período)</h4><div class="tw"><table class="tb"><tbody>'+Object.keys(r.tipos).map(t=>'<tr><td>'+esc(SME_TIPO[t]||t)+'</td><td class="num">'+fmt(r.tipos[t])+unid+'</td></tr>').join('')+'</tbody></table></div>':'');
+  }else{
+    const linhas=itsCat.map(i=>{
+      const gi=Object.assign({},g,{item:i.id}),c=smeGCalc(gi);
+      return {i,e:tot(c.ent),s:tot(c.sai),sd:c.saldo[c.saldo.length-1]!=null?c.saldo[c.saldo.length-1]:c.ini};
+    });
+    corpo=linhas.length?'<p class="small muted">Cada item na sua unidade. Escolha um item para ver o gráfico.</p><div class="tw"><table class="tb"><thead><tr><th>Item</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo no fim</th></tr></thead><tbody>'
+     +linhas.map(l=>'<tr><td>'+esc(l.i.nome)+'</td><td class="num">'+fmt(l.e)+'</td><td class="num">'+fmt(l.s)+'</td><td class="num"><b>'+fmt(l.sd)+'</b> '+esc(l.i.unidade)+'</td></tr>').join('')+'</tbody></table></div>'
+     :'<div class="empty card">Nenhum item com movimento nesta categoria.</div>';
+  }
+  return filtros+corpo+'<div class="bar noprint" style="margin-top:12px"><button class="btn sec" type="button" data-act="smeGCsv">'+ic('download')+' Planilha (CSV)</button></div>';
+}
+function smeGCsv(){
+  const g=G.sme.g,r=smeGCalc(g),it=g.item?nItem(g.item):null;
+  if(it)baixar('estoque-sme-'+it.nome.replace(/\W+/g,'-')+'-'+hojeISO()+'.csv',csvTxt([['Período','Entradas','Saídas','Saldo ('+it.unidade+')']].concat(r.bk.map((b,i)=>[grRot(b,g.per),r.ent[i],r.sai[i],r.saldo[i]]))));
+  else baixar('estoque-sme-itens-'+hojeISO()+'.csv',csvTxt([['Item','Unidade','Entradas','Saídas','Saldo no fim']].concat(r.its.filter(i=>G.sme.movs.some(m=>m.item_id===i.id)).map(i=>{const c=smeGCalc(Object.assign({},g,{item:i.id})),t=a=>a.reduce((s,x)=>s+x,0);return [i.nome,i.unidade,t(c.ent),t(c.sai),c.saldo[c.saldo.length-1]!=null?c.saldo[c.saldo.length-1]:c.ini]}))));
+}
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act="smeGCsv"]');if(el)smeGCsv()});
+/* ---------- Resumo das remessas por escola e ano (Secretaria e Nutricionista) ----------
+   Controle do que foi enviado a cada escola no ano: compra direta (remessa registrada pela Secretaria ou Nutricionista) e envios do
+   estoque da SME. Só leitura; sem SQL novo. Conta como recebido o que a escola confirmou; pendente aparece à parte. */
+const rrNovo=()=>({ano:String(new Date(hojeISO()).getFullYear()),escola:'todas',carr:false,erro:'',dados:null});
+async function loadResumoRem(){
+  const R=G.rr||(G.rr=rrNovo());R.carr=true;R.erro='';R.dados=null;render();
+  try{
+    const a=Number(R.ano),rem=await lerTudo((x,y)=>sb.from('remessas').select('id,numero,situacao,escola_id,origem,origem_sme_id,data_remessa').gte('data_remessa',a+'-01-01').lte('data_remessa',a+'-12-31').order('data_remessa').range(x,y));
+    const ok=rem.filter(r=>r.situacao!=='cancelada'&&r.situacao!=='recusada'),ids=ok.map(r=>r.id),itens=[];
+    for(let i=0;i<ids.length;i+=100)itens.push(...await q(sb.from('v_entradas_remessa').select('remessa_id,item_id,item,unidade,qtd_enviada,qtd_recebida,situacao_item').in('remessa_id',ids.slice(i,i+100))));
+    const rm=new Map(ok.map(r=>[r.id,r])),linhas=[];
+    itens.forEach(x=>{const r=rm.get(x.remessa_id);if(!r)return;
+      linhas.push({escola_id:r.escola_id,item_id:x.item_id,item:x.item,un:x.unidade,sme:!!r.origem_sme_id,pend:r.situacao==='pendente',
+        env:Number(x.qtd_enviada)||0,rec:x.qtd_recebida==null?0:Number(x.qtd_recebida)})});
+    R.dados={ano:a,n:ok.length,linhas};
+  }catch(e){R.erro=msgErro(e)}
+  R.carr=false;
+}
+function rrAgrupa(R){
+  const m=new Map();
+  R.dados.linhas.filter(l=>R.escola==='todas'||l.escola_id===R.escola).forEach(l=>{
+    const k=l.escola_id+'|'+l.item_id;
+    if(!m.has(k))m.set(k,{escola_id:l.escola_id,item:l.item,un:l.un,direta:0,sme:0,aguard:0});
+    const g=m.get(k);
+    if(l.pend)g.aguard+=l.env;else if(l.sme)g.sme+=l.rec;else g.direta+=l.rec;
+  });
+  return [...m.values()].sort((a,b)=>grEsc(a.escola_id).localeCompare(grEsc(b.escola_id),'pt')||a.item.localeCompare(b.item,'pt'));
+}
+function vResumoRem(){
+  const R=G.rr||(G.rr=rrNovo()),a0=new Date(hojeISO()).getFullYear(),anos=[a0,a0-1,a0-2];
+  const bar='<div class="bar noprint"><select class="in" id="rr-ano" aria-label="Ano" data-bind="rr.ano">'+anos.map(y=>'<option value="'+y+'"'+(R.ano==String(y)?' selected':'')+'>'+y+'</option>').join('')+'</select>'
+   +'<select class="in" id="rr-esc" aria-label="Escola" data-bind="rr.escola" data-re="1">'+grEscolas().map(o=>'<option value="'+esc(o[0])+'"'+(R.escola===o[0]?' selected':'')+'>'+esc(semTeste(o[1]))+'</option>').join('')+'</select>'
+   +'<button class="btn" type="button" data-act="remResMostrar">Mostrar</button></div>';
+  if(R.carr)return bar+'<div class="empty card">Carregando...</div>';
+  if(R.erro)return bar+'<div class="card pad err" role="alert">'+esc(R.erro)+' Nada foi alterado.</div>';
+  if(!R.dados)return bar+'<div class="empty card">Escolha o ano e toque em Mostrar.</div>';
+  const L=rrAgrupa(R);
+  if(!L.length)return bar+'<div class="empty card">Nenhuma remessa em '+R.dados.ano+(R.escola==='todas'?'':' para esta escola')+'.</div>';
+  let ult=null;
+  return bar+'<p class="small muted">Material recebido pelas escolas em '+R.dados.ano+'. "Direta" é a compra enviada pela Secretaria ou Nutricionista; "Da SME" saiu do estoque da SME; "Aguardando" ainda não foi confirmado pela escola.</p>'
+   +'<div class="tw"><table class="tb"><thead><tr><th>Escola</th><th>Item</th><th class="num">Direta</th><th class="num">Da SME</th><th class="num">Aguardando</th><th class="num">Total recebido</th></tr></thead><tbody>'
+   +L.map(l=>{const novo=l.escola_id!==ult;ult=l.escola_id;return '<tr><td>'+(novo?'<b>'+esc(grEsc(l.escola_id))+'</b>':'')+'</td><td>'+esc(l.item)+' <span class="small muted">('+esc(l.un)+')</span></td><td class="num">'+fmt(l.direta)+'</td><td class="num">'+fmt(l.sme)+'</td><td class="num">'+fmt(l.aguard)+'</td><td class="num"><b>'+fmt(l.direta+l.sme)+'</b></td></tr>'}).join('')
+   +'</tbody></table></div><div class="bar noprint" style="margin-top:12px"><button class="btn sec" type="button" data-act="remResCsv">'+ic('download')+' Planilha (CSV)</button></div>';
+}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='remSub'){G.ui.rsub=el.dataset.s;G.reset=true;render()}
+  else if(a==='remResMostrar'){await loadResumoRem();render()}
+  else if(a==='remResCsv'){const R=G.rr;baixar('remessas-resumo-'+R.dados.ano+'-'+hojeISO()+'.csv',csvTxt([['Escola','Item','Unidade','Direta','Da SME','Aguardando','Total recebido']].concat(rrAgrupa(R).map(l=>[grEsc(l.escola_id),l.item,l.un,l.direta,l.sme,l.aguard,l.direta+l.sme]))))}
+});
+/* ---------- Atestados dos servidores (Pacote 3, item 10) ----------
+   Registra e anula: recepcionista da SME e Secretaria (computador). Veem e imprimem: Direção, Vice e Auxiliar de secretaria da própria escola (celular: Mais > Atestados).
+   Sem CID. Foto reduzida no aparelho (lado maior 1800 px) e guardada em bucket privado; a autorização é toda no banco (RLS e RPC). */
+const podeRegAt=u=>!!u&&(u.perfil==='recepcionista_sme'||u.perfil==='secretaria');
+const podeVerAtM=u=>!!u&&(u.perfil==='direcao'||u.perfil==='vice_direcao'||u.perfil==='auxiliar_secretaria');
+const atNovo=()=>({carregou:false,erro:'',lista:[],sub:'lista',q:'',escola:'todas',sit:'afastados',urls:{},
+  f:{busca:'',func:'',entrega:D(0),retorno:'',por:'',blob:null,prev:'',salvando:false,erro:'',msg:''}});
+async function loadAtestados(){
+  const A=G.at||(G.at=atNovo());
+  try{
+    A.lista=await lerTudo((a,b)=>sb.from('atestados').select('id,funcionario_id,escola_id,data_entrega,data_retorno,entregue_por,foto_path,criado_em,anulado_em,anulado_motivo').order('data_entrega',{ascending:false}).order('id').range(a,b));
+    A.erro='';
+  }catch(e){A.erro=msgErro(e)}
+  A.carregou=true;
+}
+const atNomeEsc=id=>(S.sme&&S.sme.id===id)?'SME':semTeste(nEscola(id));
+const atFunc=id=>S.funcs.find(f=>f.id===id)||{nome:'(servidor não encontrado)',funcao:''};
+const atHoje=a=>!a.anulado_em&&a.data_retorno>=D(0);
+function atFiltrados(u){
+  const A=G.at,t=norm(A.q||'');
+  return A.lista.filter(a=>(A.escola==='todas'||a.escola_id===A.escola)
+    &&(!t||norm(atFunc(a.funcionario_id).nome+' '+a.entregue_por).includes(t))
+    &&(A.sit==='todos'||(A.sit==='afastados'&&atHoje(a))||(A.sit==='voltaram'&&!a.anulado_em&&a.data_retorno<D(0))||(A.sit==='anulados'&&a.anulado_em)));
+}
+function atPill(a){
+  if(a.anulado_em)return '<span class="pill">Anulado</span>';
+  return a.data_retorno>=D(0)?'<span class="pill baixo">Volta em '+br(a.data_retorno).slice(0,5)+'</span>':'<span class="pill ok">Já voltou</span>';
+}
+function atFiltros(u,desk){
+  const A=G.at;
+  return '<div class="bar noprint"><input class="in grow" type="search" id="at-q" placeholder="Buscar servidor" aria-label="Buscar servidor" data-bind="at.q" value="'+esc(A.q)+'">'
+   +(desk?'<select class="in" id="at-esc" aria-label="Escola" data-bind="at.escola" data-re="1"><option value="todas">Todas as escolas</option>'+(S.sme?'<option value="'+S.sme.id+'"'+(A.escola===S.sme.id?' selected':'')+'>SME</option>':'')+S.escolas.filter(e=>e.ativa!==false).map(e=>'<option value="'+e.id+'"'+(A.escola===e.id?' selected':'')+'>'+esc(semTeste(e.nome))+'</option>').join('')+'</select>':'')
+   +'<select class="in" id="at-sit" aria-label="Situação" data-bind="at.sit" data-re="1">'+[['afastados','Ainda afastados'],['voltaram','Já voltaram'],['todos','Todos']].concat(desk?[['anulados','Anulados']]:[]).map(s=>'<option value="'+s[0]+'"'+(A.sit===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>';
+}
+function vAtestadosD(u){
+  const A=G.at||(G.at=atNovo());
+  const cab='<div class="sme-faixa"><span>'+ic('clip')+' Atestados</span><span class="small">Servidores da rede</span></div>';
+  const tabs='<div class="seg" role="tablist">'+[['lista','Lista'],['novo','Registrar atestado']].map(s=>'<button class="btn ghost'+(A.sub===s[0]?' on':'')+'" role="tab" aria-selected="'+(A.sub===s[0])+'" data-act="atSub" data-s="'+s[0]+'" type="button">'+s[1]+'</button>').join('')+'</div>';
+  if(!A.carregou)return cab+'<p class="lead">Carregando...</p>';
+  if(A.erro)return cab+'<div class="card pad err" role="alert">'+esc(A.erro)+' Nada foi alterado.<div style="margin-top:8px"><button class="btn sec sm" type="button" data-act="atRecarregar">Tentar de novo</button></div></div>';
+  if(A.sub==='novo')return cab+tabs+atForm(u);
+  const L=atFiltrados(u);
+  return cab+tabs+atFiltros(u,true)+(L.length?'<div class="tw"><table class="tb"><thead><tr><th>Servidor</th><th>Escola</th><th>Entrega</th><th>Volta ao trabalho</th><th>Entregue por</th><th>Situação</th><th></th></tr></thead><tbody>'
+   +L.map(a=>{const f=atFunc(a.funcionario_id);return '<tr'+(a.anulado_em?' class="off"':'')+'><td><b>'+esc(f.nome)+'</b><div class="small muted">'+esc(f.funcao)+'</div></td><td>'+esc(atNomeEsc(a.escola_id))+'</td><td>'+br(a.data_entrega)+'</td><td>'+br(a.data_retorno)+'</td><td>'+esc(a.entregue_por)+'</td><td>'+atPill(a)+(a.anulado_motivo?'<div class="small muted">'+esc(a.anulado_motivo)+'</div>':'')+'</td>'
+     +'<td class="num" style="white-space:nowrap"><button class="btn sec sm" type="button" data-act="atVer" data-id="'+a.id+'">Ver foto</button> <button class="btn sec sm" type="button" data-act="atImprimir" data-id="'+a.id+'">'+ic('print','sm')+' Imprimir</button>'+(a.anulado_em?'':' <button class="btn ghost sm" type="button" data-act="atAnular" data-id="'+a.id+'">Anular</button>')+'</td></tr>'}).join('')+'</tbody></table></div>'
+   :'<div class="empty card">'+(A.lista.length?'Nenhum atestado com este filtro.':'Nenhum atestado registrado ainda. Use "Registrar atestado".')+'</div>');
+}
+function vAtestadosM(u){
+  const A=G.at||(G.at=atNovo());
+  const topo='<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button><h2>Atestados</h2><div class="muted" style="margin-bottom:12px">Servidores da sua escola. Toque em Imprimir para a ficha em A4 com a foto.</div>';
+  if(!A.carregou)return topo+'<div class="empty">Carregando...</div>';
+  if(A.erro)return topo+'<div class="card pad err" role="alert">'+esc(A.erro)+'<div style="margin-top:8px"><button class="btn sec sm" type="button" data-act="atRecarregar">Tentar de novo</button></div></div>';
+  const L=atFiltrados(u);
+  return topo+atFiltros(u,false)+(L.length?L.map(a=>{const f=atFunc(a.funcionario_id);
+    return '<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(f.nome)+'</b>'+atPill(a)+'</div><div class="small muted">'+esc(f.funcao)+'</div>'
+     +'<div class="small">Entregue em '+br(a.data_entrega)+' por '+esc(a.entregue_por)+'<br>Volta ao trabalho: <b>'+br(a.data_retorno)+'</b></div>'
+     +'<div style="margin-top:8px;display:flex;gap:8px"><button class="btn sec sm" type="button" data-act="atVer" data-id="'+a.id+'">Ver foto</button><button class="btn sm" type="button" data-act="atImprimir" data-id="'+a.id+'">'+ic('print','sm')+' Imprimir</button></div></div>'}).join('')
+   :'<div class="empty">'+(A.lista.length?'Nenhum atestado com este filtro.':'Nenhum atestado registrado para a sua escola.')+'</div>');
+}
+function atForm(u){
+  const F=G.at.f,t=norm(F.busca||'');
+  const fs=S.funcs.filter(x=>x.ativo!==false&&(!t||norm(x.nome).includes(t))).sort((a,b)=>atNomeEsc(a.escola_id).localeCompare(atNomeEsc(b.escola_id),'pt')||a.nome.localeCompare(b.nome,'pt'));
+  const esc2=[...new Set(fs.map(x=>x.escola_id))];
+  const opts='<option value="">'+(fs.length?'Escolha o servidor':'Nenhum servidor encontrado')+'</option>'+esc2.map(e=>'<optgroup label="'+esc(atNomeEsc(e))+'">'+fs.filter(x=>x.escola_id===e).slice(0,300).map(x=>'<option value="'+x.id+'"'+(F.func===x.id?' selected':'')+'>'+esc(x.nome)+' · '+esc(x.funcao)+'</option>').join('')+'</optgroup>').join('');
+  return '<form class="card pad" data-form="atRegistrar" onsubmit="return false"><h3 class="sec-h" style="margin-top:0">Registrar atestado</h3>'
+   +smeCampo('Buscar servidor','at-busca','<input class="in" type="search" id="at-busca" autocomplete="off" data-bind="at.f.busca" value="'+esc(F.busca)+'">')
+   +smeCampo('Servidor','at-func','<select class="in" id="at-func" data-bind="at.f.func">'+opts+'</select>')
+   +'<div class="sme-g2">'+smeCampo('Data da entrega','at-ent','<input class="in" type="date" id="at-ent" max="'+D(0)+'" data-bind="at.f.entrega" value="'+esc(F.entrega)+'">')
+   +smeCampo('Volta ao trabalho em','at-ret','<input class="in" type="date" id="at-ret" data-bind="at.f.retorno" value="'+esc(F.retorno)+'">')+'</div>'
+   +smeCampo('Quem entregou o atestado','at-por','<input class="in" id="at-por" data-bind="at.f.por" value="'+esc(F.por)+'">')
+   +'<div class="field"><label>Foto do atestado</label>'+(F.prev?'<img src="'+F.prev+'" alt="Foto do atestado" style="width:100%;max-width:360px;max-height:320px;object-fit:contain;border:1px solid var(--linha);border-radius:12px;margin-bottom:8px;display:block">':'')
+   +'<label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">'+ic('camera','sm')+' '+(F.prev?'Trocar foto':'Tirar ou escolher foto')+'<input type="file" accept="image/*" data-atfoto style="display:none"></label>'
+   +'<span class="small muted" style="display:block;margin-top:4px">Não registre CID nem diagnóstico. A foto é reduzida antes de enviar.</span></div>'
+   +(F.erro?'<div class="err" role="alert" style="margin:10px 0">'+esc(F.erro)+'</div>':'')
+   +'<div class="bar"><button class="btn big" type="button" data-act="atSalvar"'+(F.salvando?' disabled':'')+'>'+(F.salvando?'Salvando...':'Registrar atestado')+'</button></div></form>';
+}
+async function atUrl(a){
+  const A=G.at;if(A.urls[a.foto_path])return A.urls[a.foto_path];
+  const {data,error}=await sb.storage.from('atestados').createSignedUrl(a.foto_path,600);
+  if(error||!data)throw error||new Error('Foto indisponível.');
+  return A.urls[a.foto_path]=data.signedUrl;
+}
+MV.atfoto=M=>bloco(esc(M.nome),(M.url?'<img src="'+esc(M.url)+'" alt="Foto do atestado de '+esc(M.nome)+'" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px">':'<div class="small muted">'+esc(M.erro||'Foto indisponível agora.')+'</div>')
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Fechar</button></div>');
+MV.atanular=M=>bloco('Anular atestado','<p class="muted small" style="margin-top:-6px">'+esc(M.nome)+' · entregue em '+br(M.data)+'. O registro continua guardado, marcado como anulado.</p>'
+  +campo('atm-mt','Motivo da anulação',inp('atm-mt','M.mot',M.mot))+erroHtml(M)
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Voltar</button><button class="btn warn" data-act="atAnularOk" type="button">Anular atestado</button></div>');
+async function atImprimir(a){
+  const f=atFunc(a.funcionario_id);let url='';
+  try{url=await atUrl(a)}catch(e){toast('Não foi possível carregar a foto. A ficha vai sem a foto.',true)}
+  let el=document.getElementById('folha-atest');if(!el){el=document.createElement('div');el.id='folha-atest';document.body.appendChild(el)}
+  el.innerHTML='<div class="printhead"><img src="seduc.webp" alt=""><div><b>'+esc(atNomeEsc(a.escola_id)==='SME'?'Secretaria Municipal de Educação':nEscola(a.escola_id))+'</b><br>Ficha de atestado</div></div>'
+   +'<table class="tb"><tbody><tr><th>Servidor</th><td>'+esc(f.nome)+'</td></tr><tr><th>Função</th><td>'+esc(f.funcao)+'</td></tr><tr><th>Data da entrega</th><td>'+br(a.data_entrega)+'</td></tr><tr><th>Volta ao trabalho em</th><td><b>'+br(a.data_retorno)+'</b></td></tr><tr><th>Entregue por</th><td>'+esc(a.entregue_por)+'</td></tr></tbody></table>'
+   +(url?'<img id="atf-img" src="'+esc(url)+'" alt="Foto do atestado" style="display:block;margin:12px auto 0;max-width:100%;max-height:200mm;object-fit:contain">':'')
+   +'<p style="font-size:10px;margin-top:10px">Impresso em '+dh(new Date().toISOString())+'</p>';
+  const img=el.querySelector('#atf-img');
+  if(img&&!img.complete)await new Promise(r=>{img.onload=r;img.onerror=r;setTimeout(r,4000)});
+  const fim=()=>{document.body.classList.remove('imp-atest');window.removeEventListener('afterprint',fim)};
+  window.addEventListener('afterprint',fim);document.body.classList.add('imp-atest');
+  window.print();
+}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]');if(!el||!/^at[A-Z]/.test(el.dataset.act))return;
+  const a=el.dataset.act,d=el.dataset,A=G.at,F=A&&A.f,u=me();
+  const at=d.id&&A.lista.find(x=>x.id===d.id);
+  try{
+  switch(a){
+    case 'atSub':A.sub=d.s;G.reset=true;render();break;
+    case 'atRecarregar':A.carregou=false;render();await loadAtestados();render();break;
+    case 'atVer':{const f=atFunc(at.funcionario_id);abrirM({kind:'atfoto',nome:f.nome,url:'',erro:''});
+      try{G.M.url=await atUrl(at)}catch(e){G.M.erro='Não foi possível abrir a foto. Tente de novo.'}
+      if(G.M&&G.M.kind==='atfoto')$('#modal').innerHTML=vModal();break}
+    case 'atImprimir':await atImprimir(at);break;
+    case 'atAnular':abrirM({kind:'atanular',id:at.id,nome:atFunc(at.funcionario_id).nome,data:at.data_entrega,mot:'',erro:''});break;
+    case 'atAnularOk':{const M=G.M;if(M.mot.trim().length<3)return erroM('Informe o motivo da anulação.');
+      try{await q(sb.rpc('atestado_anular',{p_id:M.id,p_motivo:M.mot.trim()}))}catch(e){return erroM(msgErro(e))}
+      fecharM();toast('Atestado anulado.');await loadAtestados();render();break}
+    case 'atSalvar':{
+      F.erro='';
+      if(!F.func)F.erro='Escolha o servidor.';
+      else if(!F.entrega)F.erro='Informe a data da entrega.';
+      else if(!F.retorno)F.erro='Informe o dia em que o servidor volta ao trabalho.';
+      else if(F.retorno<F.entrega)F.erro='A volta ao trabalho está antes da entrega. Confira as datas.';
+      else if(F.por.trim().length<2)F.erro='Informe quem entregou o atestado.';
+      else if(!F.blob)F.erro='Tire a foto do atestado.';
+      else if(navigator.onLine===false)F.erro='Sem internet. Nada foi salvo. Conecte e tente de novo.';
+      if(F.erro){render();break}
+      const fn=atFunc(F.func);F.salvando=true;render();
+      try{
+        const path=fn.escola_id+'/'+crypto.randomUUID()+'.jpg';
+        const up=await sb.storage.from('atestados').upload(path,F.blob,{contentType:'image/jpeg'});if(up.error)throw up.error;
+        await q(sb.rpc('atestado_registrar',{p_funcionario:F.func,p_entrega:F.entrega,p_retorno:F.retorno,p_entregue_por:F.por.trim(),p_foto:path}));
+        const nome=fn.nome;A.f=atNovo().f;A.sub='lista';A.sit='afastados';await loadAtestados();toast('Atestado de '+nome+' registrado.');
+      }catch(e){F.erro=msgErro(e)+' Nada foi registrado.';F.salvando=false}
+      render();break}
+  }}catch(e){toast(msgErro(e),true)}
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target;if(!t||t.dataset.atfoto===undefined||!t.files[0])return;
+  const F=G.at.f;
+  try{
+    if(!/^image\//.test(t.files[0].type))throw new Error('Use uma foto (JPG, PNG ou WEBP).');
+    F.blob=await comprimirImagem(t.files[0],1800,.8,900*1024);
+    if(F.prev)URL.revokeObjectURL(F.prev);F.prev=URL.createObjectURL(F.blob);F.erro='';
+  }catch(e){F.erro=e&&e.message?e.message:'Não foi possível ler a foto.'}
+  render();
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;if(!t||(t.id!=='at-q'&&t.id!=='at-busca'))return;
+  if(t.id==='at-q')G.at.q=t.value;else G.at.f.busca=t.value;
+  render();refocar('#'+t.id);
+});
+/* ---------- Empréstimos de itens da SME (Pacote 3, item 8) ----------
+   Secretaria e recepcionista da SME (computador). Item que sai da SME para outro setor ou outra escola: foto obrigatória na saída,
+   devolução total ou parcial controlada, atraso avisa. Não mexe em estoque (igual ao empréstimo das escolas). Usa as RPCs sme_emprestimo_*.
+   A Secretaria também consulta (só leitura) os empréstimos das escolas. */
+const podeEmpSme=u=>!!u&&(u.perfil==='secretaria'||u.perfil==='recepcionista_sme');
+const emNovo=()=>({carregou:false,erro:'',lista:[],sub:'lista',ver:'abertos',q:'',local:'sme',urls:{},
+  f:{item:'',qtd:'1',quem:'',setor:'',prev:D(7),blob:null,prev_img:'',salvando:false,erro:''}});
+async function loadEmpSme(){
+  const E=G.em||(G.em=emNovo());
+  try{
+    E.lista=await lerTudo((a,b)=>sb.from('emprestimos_externos').select('id,escola_id,item,quantidade,qtd_devolvida,quem_levou,setor,retirado_em,prevista_em,foto_path,encerrado_em').or('encerrado_em.is.null,retirado_em.gte.'+D(-180)).order('prevista_em').order('id').range(a,b));
+    E.erro='';
+  }catch(e){E.erro=msgErro(e)}
+  E.carregou=true;
+}
+const emResta=e=>e.quantidade-e.qtd_devolvida;
+const emAtraso=e=>!e.encerrado_em&&e.prevista_em<D(0);
+const emDoLocal=e=>{const E=G.em;return E.local==='todas'||e.escola_id===(E.local==='sme'?(S.sme&&S.sme.id):E.local)};
+const nAtrasoEm=()=>{const E=G.em;return E&&E.carregou&&!E.erro&&S.sme?E.lista.filter(e=>e.escola_id===S.sme.id&&emAtraso(e)).length:0};
+function emPill(e){
+  if(e.encerrado_em)return '<span class="pill ok">Devolvido</span>';
+  if(emAtraso(e)){const d=diasEntre(e.prevista_em,D(0));return '<span class="pill zero">Atrasado há '+d+(d===1?' dia':' dias')+'</span>'}
+  const f=diasEntre(D(0),e.prevista_em);return '<span class="pill info">'+(f===1?'Devolver amanhã':'Devolver em '+f+' dias')+'</span>';
+}
+function vEmprestimosSme(u){
+  const E=G.em||(G.em=emNovo());
+  const cab='<div class="sme-faixa"><span>'+ic('truck')+' Empréstimos</span><span class="small">Itens que saem para outro setor ou outra escola</span></div>';
+  if(!E.carregou)return cab+'<p class="lead">Carregando...</p>';
+  if(E.erro)return cab+'<div class="card pad err" role="alert">'+esc(E.erro)+' Nada foi alterado.<div style="margin-top:8px"><button class="btn sec sm" type="button" data-act="emRecarregar">Tentar de novo</button></div></div>';
+  const tabs='<div class="seg" role="tablist">'+[['lista','Lista'],['novo','Registrar saída']].map(s=>'<button class="btn ghost'+(E.sub===s[0]?' on':'')+'" role="tab" aria-selected="'+(E.sub===s[0])+'" data-act="emSub" data-s="'+s[0]+'" type="button">'+s[1]+'</button>').join('')+'</div>';
+  if(E.sub==='novo')return cab+tabs+emForm(u);
+  const t=norm(E.q||''),L=E.lista.filter(e=>emDoLocal(e)&&(E.ver==='todos'||(E.ver==='abertos'&&!e.encerrado_em)||(E.ver==='atrasados'&&emAtraso(e))||(E.ver==='devolvidos'&&e.encerrado_em))&&(!t||norm(e.item+' '+e.quem_levou+' '+e.setor).includes(t)));
+  const atr=E.lista.filter(e=>e.escola_id===(S.sme&&S.sme.id)&&emAtraso(e));
+  const sme=S.sme&&S.sme.id;
+  return cab+tabs
+   +(atr.length?'<div class="aviso r" role="alert">'+ic('alert')+'<div class="grow"><b>'+atr.length+(atr.length===1?' item não foi devolvido no prazo':' itens não foram devolvidos no prazo')+'</b><span class="small muted">'+esc(atr.slice(0,3).map(e=>e.item+' · '+e.setor).join(' | '))+(atr.length>3?' ...':'')+'</span></div><button class="btn sec sm" type="button" data-act="emVerAtrasos">Ver atrasados</button></div>':'')
+   +'<div class="bar noprint"><input class="in grow" type="search" id="em-q" placeholder="Buscar item, pessoa ou setor" aria-label="Buscar empréstimo" data-bind="em.q" value="'+esc(E.q)+'">'
+   +(me().perfil==='secretaria'?'<select class="in" id="em-local" aria-label="Local" data-bind="em.local" data-re="1"><option value="sme"'+(E.local==='sme'?' selected':'')+'>SME (Secretaria)</option><option value="todas"'+(E.local==='todas'?' selected':'')+'>SME e escolas</option>'+S.escolas.filter(x=>x.ativa!==false).map(x=>'<option value="'+x.id+'"'+(E.local===x.id?' selected':'')+'>'+esc(semTeste(x.nome))+'</option>').join('')+'</select>':'')
+   +'<select class="in" id="em-ver" aria-label="Situação" data-bind="em.ver" data-re="1">'+[['abertos','Ainda fora'],['atrasados','Atrasados'],['devolvidos','Devolvidos'],['todos','Todos']].map(s=>'<option value="'+s[0]+'"'+(E.ver===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>'
+   +(L.length?'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Quem levou</th><th>Setor ou escola</th><th>Saiu</th><th>Prevista</th><th>Situação</th><th></th></tr></thead><tbody>'
+    +L.map(e=>'<tr><td><b>'+esc(e.item)+'</b>'+(e.quantidade>1?' <span class="muted">('+e.quantidade+(e.qtd_devolvida&&!e.encerrado_em?', faltam '+emResta(e):'')+')</span>':'')+(e.escola_id!==sme?'<div class="small muted">'+esc(semTeste(nEscola(e.escola_id)))+'</div>':'')+'</td><td>'+esc(e.quem_levou)+'</td><td>'+esc(e.setor)+'</td><td>'+br(e.retirado_em)+'</td><td>'+br(e.prevista_em)+'</td><td>'+emPill(e)+'</td>'
+     +'<td class="num" style="white-space:nowrap"><button class="btn sec sm" type="button" data-act="emVer" data-id="'+e.id+'">Ver foto</button>'+(!e.encerrado_em&&e.escola_id===sme?' <button class="btn sm" type="button" data-act="emDevolver" data-id="'+e.id+'">Devolver</button>':'')+'</td></tr>').join('')+'</tbody></table></div>'
+    :'<div class="empty card">'+(E.lista.length?'Nenhum empréstimo com este filtro.':'Nenhum empréstimo registrado. Use "Registrar saída".')+'</div>');
+}
+function emForm(u){
+  const F=G.em.f,sug=[...new Set(S.escolas.filter(e=>e.ativa!==false).map(e=>semTeste(e.nome)).concat(G.em.lista.map(e=>e.setor)))];
+  return '<form class="card pad" data-form="emRegistrar" onsubmit="return false"><h3 class="sec-h" style="margin-top:0">Registrar saída de item</h3><p class="small muted">Para outro setor da Prefeitura ou outra escola. O estoque não muda: o sistema só controla a devolução.</p>'
+   +smeCampo('O que está saindo','em-item','<input class="in" id="em-item" data-bind="em.f.item" value="'+esc(F.item)+'">')
+   +'<div class="sme-g2">'+smeCampo('Quantidade','em-qtd','<input class="in" id="em-qtd" type="number" min="1" max="9999" inputmode="numeric" data-bind="em.f.qtd" value="'+esc(F.qtd)+'">')
+   +smeCampo('Devolução prevista','em-prev','<input class="in" id="em-prev" type="date" min="'+D(1)+'" data-bind="em.f.prev" value="'+esc(F.prev)+'">')+'</div>'
+   +smeCampo('Quem está levando','em-quem','<input class="in" id="em-quem" data-bind="em.f.quem" value="'+esc(F.quem)+'">')
+   +smeCampo('Setor ou escola','em-setor','<input class="in" id="em-setor" list="em-sug" autocomplete="off" data-bind="em.f.setor" value="'+esc(F.setor)+'"><datalist id="em-sug">'+sug.map(s=>'<option value="'+esc(s)+'">').join('')+'</datalist>')
+   +'<div class="field"><label>Foto do item</label>'+(F.prev_img?'<img src="'+F.prev_img+'" alt="Foto do item" style="width:100%;max-width:320px;max-height:240px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block">':'')
+   +'<label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">'+ic('camera','sm')+' '+(F.prev_img?'Trocar foto':'Tirar ou escolher foto')+'<input type="file" accept="image/*" data-emfoto style="display:none"></label></div>'
+   +(F.erro?'<div class="err" role="alert" style="margin:10px 0">'+esc(F.erro)+'</div>':'')
+   +'<div class="bar"><button class="btn big" type="button" data-act="emSalvar"'+(F.salvando?' disabled':'')+'>'+(F.salvando?'Salvando...':'Registrar saída')+'</button></div></form>';
+}
+async function emUrl(e){
+  const E=G.em;if(E.urls[e.foto_path])return E.urls[e.foto_path];
+  const {data,error}=await sb.storage.from('fotos-emprestimos').createSignedUrl(e.foto_path,600);
+  if(error||!data)throw error||new Error('Foto indisponível.');return E.urls[e.foto_path]=data.signedUrl;
+}
+MV.emfoto=M=>bloco(esc(M.nome),(M.url?'<img src="'+esc(M.url)+'" alt="Foto do item '+esc(M.nome)+'" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px">':'<div class="small muted">'+esc(M.erro||'Foto indisponível agora.')+'</div>')
+  +'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Fechar</button></div>');
+MV.emdev=M=>bloco('Devolver '+esc(M.nome),'<p class="muted small" style="margin-top:-6px">Faltam '+M.resta+'. Para devolução parcial, digite menos.</p>'
+  +campo('emd-q','Quantidade devolvida agora','<input class="in" id="emd-q" type="number" min="1" max="'+M.resta+'" inputmode="numeric" data-bind="M.qtd" value="'+esc(M.qtd)+'">')
+  +'<label>Foto da devolução (opcional)</label>'+(M.prev?'<img src="'+M.prev+'" alt="Foto da devolução" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:8px">':'')
+  +'<label class="btn sec sm" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px">'+ic('camera','sm')+' '+(M.prev?'Trocar foto':'Tirar ou escolher foto')+'<input type="file" accept="image/*" data-emdevfoto style="display:none"></label>'
+  +erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Voltar</button><button class="btn" data-act="emDevolverOk" type="button">Confirmar devolução</button></div>');
+async function emEnviarFoto(blob){
+  const path=S.sme.id+'/'+crypto.randomUUID()+'.jpg';
+  const r=await sb.storage.from('fotos-emprestimos').upload(path,blob,{contentType:'image/jpeg'});if(r.error)throw r.error;return path;
+}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]');if(!el||!/^em[A-Z]/.test(el.dataset.act))return;
+  const a=el.dataset.act,d=el.dataset,E=G.em,F=E&&E.f;
+  const e=d.id&&E.lista.find(x=>x.id===d.id);
+  try{
+  switch(a){
+    case 'emSub':E.sub=d.s;G.reset=true;render();break;
+    case 'emRecarregar':E.carregou=false;render();await loadEmpSme();render();break;
+    case 'emVerAtrasos':E.ver='atrasados';E.local='sme';render();break;
+    case 'emVer':{abrirM({kind:'emfoto',nome:e.item,url:'',erro:''});
+      try{G.M.url=await emUrl(e)}catch(x){G.M.erro='Não foi possível abrir a foto. Tente de novo.'}
+      if(G.M&&G.M.kind==='emfoto')$('#modal').innerHTML=vModal();break}
+    case 'emDevolver':abrirM({kind:'emdev',id:e.id,nome:e.item,resta:emResta(e),qtd:String(emResta(e)),blob:null,prev:'',erro:''});break;
+    case 'emDevolverOk':{
+      const M=G.M,n=parseInt(M.qtd,10);
+      if(!(n>=1&&n<=M.resta))return erroM('A quantidade deve ser de 1 a '+M.resta+'.');
+      if(navigator.onLine===false)return erroM('Sem internet. Nada foi salvo.');
+      try{
+        const path=M.blob?await emEnviarFoto(M.blob):null;
+        await q(sb.rpc('sme_emprestimo_devolver',{p_id:M.id,p_qtd:n,p_foto:path}));
+      }catch(x){return erroM(msgErro(x)+' Nada foi registrado.')}
+      fecharM();toast('Devolução registrada.');await loadEmpSme();render();break}
+    case 'emSalvar':{
+      F.erro='';const n=parseInt(F.qtd,10);
+      if(F.item.trim().length<2)F.erro='Informe o que está saindo.';
+      else if(!(n>=1))F.erro='Informe a quantidade.';
+      else if(F.quem.trim().length<3)F.erro='Informe o nome de quem está levando.';
+      else if(F.setor.trim().length<2)F.erro='Informe o setor ou a escola.';
+      else if(!F.prev||F.prev<=D(0))F.erro='A devolução prevista deve ser depois de hoje.';
+      else if(!F.blob)F.erro='Tire a foto do item.';
+      else if(navigator.onLine===false)F.erro='Sem internet. Nada foi salvo. Conecte e tente de novo.';
+      if(F.erro){render();break}
+      F.salvando=true;render();
+      try{
+        const path=await emEnviarFoto(F.blob);
+        await q(sb.rpc('sme_emprestimo_registrar',{p_item:F.item.trim(),p_qtd:n,p_quem:F.quem.trim(),p_setor:F.setor.trim(),p_prevista:F.prev,p_foto:path}));
+        const nome=F.item.trim();E.f=emNovo().f;E.sub='lista';E.ver='abertos';E.local='sme';await loadEmpSme();toast('Saída de '+nome+' registrada.');
+      }catch(x){F.erro=msgErro(x)+' Nada foi registrado.';F.salvando=false}
+      render();break}
+  }}catch(x){toast(msgErro(x),true)}
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target;if(!t||!t.files||!t.files[0])return;
+  const novo=t.dataset.emfoto!==undefined,dev=t.dataset.emdevfoto!==undefined;if(!novo&&!dev)return;
+  try{
+    if(!/^image\//.test(t.files[0].type))throw new Error('Use uma foto (JPG, PNG ou WEBP).');
+    const blob=await comprimirImagem(t.files[0],1280,.8,500*1024);
+    if(novo){const F=G.em.f;if(F.prev_img)URL.revokeObjectURL(F.prev_img);F.blob=blob;F.prev_img=URL.createObjectURL(blob);F.erro='';render()}
+    else{const M=G.M;if(M.prev)URL.revokeObjectURL(M.prev);M.blob=blob;M.prev=URL.createObjectURL(blob);$('#modal').innerHTML=vModal()}
+  }catch(x){const m=x&&x.message?x.message:'Não foi possível ler a foto.';if(novo){G.em.f.erro=m;render()}else erroM(m)}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;if(!t||t.id!=='em-q')return;G.em.q=t.value;render();refocar('#em-q');
+});
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -2281,9 +2695,10 @@ async function copiaJson(){
 }
 /* ---------- Secretaria / Nutricionista (computador) ---------- */
 function navDe(u){
-  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['avisos','bell','Avisos'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['aparencia','paleta','Aparência']];
+  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['avisos','bell','Avisos'],['atestados','clip','Atestados'],['emprestimos','truck','Empréstimos'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['aparencia','paleta','Aparência']];
   const n=[['painel','home','Painel'],['remessas','truck','Remessas'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['graficos','grafico','Gráficos'],['itens','box','Itens']];
   n.splice(3,0,['sme','box','Estoque da SME']);
+  if(u.perfil==='secretaria')n.splice(4,0,['atestados','clip','Atestados'],['emprestimos','truck','Empréstimos']);
   if(u.perfil==='secretaria')n.push(['usuarios','users','Usuários'],['cadastros','school','Escolas e cadastros'],['copia','db','Cópia de dados']);
   n.push(['aparencia','paleta','Aparência']);
   return n;
@@ -2291,9 +2706,9 @@ function navDe(u){
 function vDesk(u){
   const nav=navDe(u);if(!nav.some(n=>n[0]===G.ui.tab))G.ui.tab=nav[0][0];
   const side='<aside class="side noprint"><div class="brand"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><div>Caderno de Gestão Digital</div></div>'
-   +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+(n[0]==='avisos'&&nAvSme()?'<span class="n">'+nAvSme()+'</span>':'')+'</button>').join('')
+   +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+(n[0]==='emprestimos'&&nAtrasoEm()?'<span class="n">'+nAtrasoEm()+'</span>':'')+(n[0]==='avisos'&&nAvSme()?'<span class="n">'+nAvSme()+'</span>':'')+'</button>').join('')
    +'<div class="who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div>'+chaveDicas('Dicas nos botões')+'<button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button><p class="foot" style="text-align:left;margin:14px 0 0">Desenvolvido por <b>Stephen Barreto</b></p></div></aside>';
-  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='sme'?vSme(u):t==='avisos'?vAvisosSme(u):t==='graficos'?vGraficos(u,'desk'):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
+  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='sme'?vSme(u):t==='avisos'?vAvisosSme(u):t==='atestados'?vAtestadosD(u):t==='emprestimos'?vEmprestimosSme(u):t==='graficos'?vGraficos(u,'desk'):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
   return '<div class="d-shell">'+side+'<main class="d-main">'+body+'</main></div>';
 }
 async function loadPainel(u){
@@ -2323,8 +2738,10 @@ async function validarEntrada(id){try{await q(sb.rpc('validar_entrada_sem_remess
 /* ---------- Remessas ---------- */
 async function loadRemessas(){S.remessas=await q(sb.from('remessas').select('id,numero,origem,situacao,escola_id,recurso,recurso_outro,local_compra,data_remessa,entregue_por,observacao,cadastrada_por,criada_em,recebida_em,acompanhante,validada_em,cancelada_motivo,nota_path').order('criada_em',{ascending:false}).limit(200))}
 function vRemessas(u){
+  const sb2='<div class="seg" role="tablist">'+[['lista','Lista'],['resumo','Resumo por escola e ano']].map(s=>'<button class="btn ghost'+((G.ui.rsub||'lista')===s[0]?' on':'')+'" role="tab" aria-selected="'+((G.ui.rsub||'lista')===s[0])+'" data-act="remSub" data-s="'+s[0]+'" type="button">'+s[1]+'</button>').join('')+'</div>';
+  if(G.ui.rsub==='resumo')return '<h2>Remessas</h2><p class="lead">Resumo do material enviado a cada escola no ano.</p>'+sb2+vResumoRem();
   const f=G.ui.rq,L=S.remessas.filter(r=>!f||norm(nEscola(r.escola_id)+' '+r.numero+' '+r.local_compra).includes(norm(f)));
-  return '<h2>Remessas</h2><p class="lead">Material enviado às escolas e o que foi recebido.</p><div class="bar"><input class="in grow" type="search" placeholder="Buscar por escola, número ou local" data-search="rq" value="'+esc(f)+'" aria-label="Buscar"><button class="btn" data-act="novaRem" type="button">'+ic('plus')+' Nova remessa</button></div>'
+  return '<h2>Remessas</h2><p class="lead">Material enviado às escolas e o que foi recebido.</p>'+sb2+'<div class="bar"><input class="in grow" type="search" placeholder="Buscar por escola, número ou local" data-search="rq" value="'+esc(f)+'" aria-label="Buscar"><button class="btn" data-act="novaRem" type="button">'+ic('plus')+' Nova remessa</button></div>'
   +'<div class="tw"><table class="tb"><thead><tr><th>Nº</th><th>Escola</th><th>Data</th><th>Recurso</th><th>Local</th><th>Situação</th><th></th></tr></thead><tbody>'
   +(L.length?L.map(r=>'<tr><td><b>'+r.numero+'</b></td><td>'+esc(semTeste(nEscola(r.escola_id)))+'</td><td>'+br(r.data_remessa)+'</td><td>'+esc(RECURSOS[r.recurso]||r.recurso)+'</td><td>'+esc(r.local_compra)+(r.origem==='sem_remessa'?' <span class="pill info">sem remessa</span>':'')+'</td><td><span class="pill '+SITR[r.situacao][1]+'">'+SITR[r.situacao][0]+'</span></td><td class="num"><button class="btn sec sm" data-act="abrirRemD" data-id="'+r.id+'" type="button">Abrir</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">Nenhuma remessa.</td></tr>')+'</tbody></table></div>';
 }
@@ -2569,6 +2986,13 @@ const DICAS={
   'smeSub:saida':'Saída interna|Material usado na própria Secretaria, com o nome de quem retirou. Também perda, avaria e vencimento.',
   'smeSub:enviar':'Enviar à escola|Envie material do estoque da SME para uma escola. A escola confirma o recebimento.',
   'smeSub:hist':'Histórico|Envios às escolas e tudo que entrou e saiu da SME. Aqui se corrige por estorno.',
+  'smeSub:graf':'Gráficos|Entradas, saídas e saldo do almoxarifado da SME, por categoria, item e período.',
+  'smeGCsv':'Planilha (CSV)|Baixa os números desta tela para abrir no Excel.',
+  '#sme-g-cat':'Categoria|Mostra só os itens desta categoria.',
+  '#sme-g-item':'Item|Escolha um item para ver o gráfico dele. Sem item, mostra uma tabela com todos.',
+  '#sme-g-per':'Período|Agrupa os números por mês, quinzena ou dia.',
+  '#sme-g-de':'De|Data inicial do gráfico.',
+  '#sme-g-ate':'Até|Data final do gráfico.',
   'smeSub:inv':'Inventário|Conte o que há no almoxarifado. As diferenças viram ajustes com justificativa.|Recepcionista da SME, Secretaria',
   'smeAddLin':'Mais um item|Acrescenta uma linha para outro item na mesma lista.',
   'smeDelLin':'Tirar linha|Retira esta linha da lista.',
@@ -2716,6 +3140,12 @@ const DICAS={
   'okCancelRem':'Confirmar cancelamento|Cancela a remessa e grava o motivo.',
   'validar':'Validar entrada|Confirma que a entrada sem remessa está correta.|Secretaria',
   'salvarEnv':'Salvar correção|Corrige a quantidade enviada antes do recebimento. A original continua visível.|Secretaria',
+  'remSub:lista':'Lista|Todas as remessas, uma por uma.',
+  'remSub:resumo':'Resumo por escola e ano|Quanto de cada item cada escola recebeu no ano, separando compra direta e envios da SME.',
+  'remResMostrar':'Mostrar|Busca o resumo do ano escolhido.',
+  'remResCsv':'Planilha (CSV)|Baixa o resumo para abrir no Excel.',
+  '#rr-ano':'Ano|Ano da data da remessa.',
+  '#rr-esc':'Escola|Mostra uma escola ou todas.',
   'novaRem':'Nova remessa|Registra o material enviado a uma escola.',
   'okNovaRem':'Criar remessa|Grava a remessa e avisa a escola de destino.',
   'addLinhaM':'Adicionar item|Inclui mais uma linha de item.',
@@ -2820,6 +3250,45 @@ const DICAS={
   'bdevolver':'Registrar devolução|O livro volta para a estante e fica disponível para novo empréstimo.',
 
   /* ----- arquivos (foto, logo, nota fiscal) ----- */
+  'file:atfoto':'Foto do atestado|Tire a foto ou escolha uma imagem do atestado. Ela é reduzida antes de enviar.',
+  'aba:atestados':'Atestados|Registre e consulte os atestados dos servidores, com a foto para imprimir.|Recepcionista da SME, Secretaria',
+  'atSub:lista':'Lista|Atestados já registrados.',
+  'atSub:novo':'Registrar atestado|Cadastra um atestado novo, com a foto.',
+  'atVer':'Ver foto|Abre a foto do atestado.',
+  'atImprimir':'Imprimir|Imprime a ficha em A4 com os dados e a foto do atestado.',
+  'atAnular':'Anular|Marca o atestado como anulado, com motivo. O registro continua guardado.|Recepcionista da SME, Secretaria',
+  'atAnularOk':'Anular atestado|Confirma a anulação.',
+  'atSalvar':'Registrar atestado|Salva o atestado com a foto.',
+  'atRecarregar':'Tentar de novo|Busca novamente os atestados.',
+  '#at-q':'Buscar|Digite parte do nome do servidor.',
+  '#at-esc':'Escola|Mostra os atestados de uma escola.',
+  '#at-sit':'Situação|Ainda afastados, já voltaram, todos ou anulados.',
+  '#at-busca':'Buscar servidor|Digite parte do nome para encurtar a lista.',
+  '#at-func':'Servidor|Escolha quem entregou o atestado.',
+  '#at-ent':'Data da entrega|Dia em que o atestado foi entregue.',
+  '#at-ret':'Volta ao trabalho|Primeiro dia em que o servidor volta a trabalhar.',
+  '#at-por':'Quem entregou|Nome de quem trouxe o atestado.',
+  '#atm-mt':'Motivo|Explique por que o atestado está sendo anulado.',
+  'file:emfoto':'Foto do item|Tire a foto do item que está saindo. É obrigatória.',
+  'file:emdevfoto':'Foto da devolução|Foto do item devolvido. É opcional.',
+  'aba:emprestimos':'Empréstimos|Itens que saem da Secretaria para outro setor ou outra escola, com foto e controle de devolução.|Recepcionista da SME, Secretaria',
+  'emSub:lista':'Lista|Empréstimos registrados.',
+  'emSub:novo':'Registrar saída|Registra um item que está saindo, com foto.',
+  'emVer':'Ver foto|Abre a foto do item na saída.',
+  'emDevolver':'Devolver|Registra a devolução, total ou parcial.',
+  'emDevolverOk':'Confirmar devolução|Salva a devolução.',
+  'emSalvar':'Registrar saída|Salva o empréstimo com a foto.',
+  'emRecarregar':'Tentar de novo|Busca novamente os empréstimos.',
+  'emVerAtrasos':'Ver atrasados|Mostra só os itens que passaram do prazo.',
+  '#em-q':'Buscar|Digite parte do item, da pessoa ou do setor.',
+  '#em-local':'Local|SME, escolas ou todos. Os empréstimos das escolas são só para consulta.|Secretaria',
+  '#em-ver':'Situação|Ainda fora, atrasados, devolvidos ou todos.',
+  '#em-item':'O que está saindo|Nome do item, por exemplo: projetor, cadeiras.',
+  '#em-qtd':'Quantidade|Quantas unidades estão saindo.',
+  '#em-prev':'Devolução prevista|Dia combinado para devolver. Tem de ser depois de hoje.',
+  '#em-quem':'Quem está levando|Nome de quem retira o item.',
+  '#em-setor':'Setor ou escola|Para onde o item vai.',
+  '#emd-q':'Quantidade devolvida|Quanto voltou agora. Menos que o total é devolução parcial.',
   'file:nota':'Anexar nota fiscal|Foto ou PDF da nota fiscal. A foto é reduzida antes de enviar.',
   'file:notarem':'Anexar nota fiscal|Foto ou PDF da nota fiscal. A foto é reduzida antes de enviar.',
   'file:capa':'Foto da capa|Escolhe uma foto da capa já guardada no aparelho.',
@@ -2956,7 +3425,7 @@ function textoDica(el){
     return DICAS[d.act+':'+v]||DICAS[d.act]||null;
   }
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){
-    if(el.type==='file'){const k=['notarem','nota','capa','logoesc','logo','exdevfoto','exfoto'].find(x=>el.hasAttribute('data-'+x));return k?DICAS['file:'+k]:null}
+    if(el.type==='file'){const k=['notarem','nota','capa','logoesc','logo','exdevfoto','exfoto','atfoto','emfoto','emdevfoto'].find(x=>el.hasAttribute('data-'+x));return k?DICAS['file:'+k]:null}
     if(el.type==='hidden'||el.type==='checkbox'&&!el.id)return null;
     if(el.id&&DICAS['#'+el.id])return DICAS['#'+el.id];
     if(el.id&&/^sme-(entrada|enviar)-it-/.test(el.id))return DICAS['#sme-linha-item'];
@@ -3025,7 +3494,7 @@ document.addEventListener('click',async ev=>{
     case 'avLidos':G.ui.avLidos=!G.ui.avLidos;render();break;
     case 'lerAviso':await lerAviso(d.id);break;
     case 'sub':{G.ui.sub=d.s||null;G.reset=true;
-      if(d.s==='hist')await loadMov(S.escola.id,G.ui.hf);else if(d.s==='inv')await abrirInv();else if(d.s==='copia')await loadCopia();
+      if(d.s==='hist')await loadMov(S.escola.id,G.ui.hf);else if(d.s==='inv')await abrirInv();else if(d.s==='copia')await loadCopia();else if(d.s==='atest'){G.at=G.at||atNovo();await loadAtestados()}
       render();break}
     case 'aplicaHist':await loadMov(S.escola.id,G.ui.hf);render();break;
     case 'aplicaMov':await loadMov(G.ui.fil.escola,G.ui.fil);render();break;
