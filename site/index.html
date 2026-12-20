@@ -229,7 +229,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 }
 #folha-acervo,#folha-atest,#folha-graf{display:none}
 @page{size:A4;margin:10mm}
-@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important}body.imp-atest>*:not(#folha-atest),body.imp-graf>*:not(#folha-graf){display:none!important}body.imp-atest #folha-atest,body.imp-graf #folha-graf{display:block;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.imp-atest #folha-atest .printhead{margin-bottom:8px}body.imp-atest #folha-atest .printhead img{height:40px}body.imp-atest #folha-atest .tb{width:100%;border-collapse:collapse;font-size:12px}body.imp-atest #folha-atest th,body.imp-atest #folha-atest td{border-bottom:1px solid #999;padding:3px 8px;text-align:left}body.imp-atest #folha-atest th{width:34%}body.imp-atest #folha-atest #atf-img{max-height:175mm!important}body.imp-graf #folha-graf .printhead img{height:44px}body.imp-graf #folha-graf .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}body.imp-graf #folha-graf svg{max-width:100%!important;min-width:0!important}}
+@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important}body.imp-atest>*:not(#folha-atest),body.imp-graf>*:not(#folha-graf){display:none!important}body.imp-atest #folha-atest,body.imp-graf #folha-graf{display:block;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.imp-atest #folha-atest .printhead{margin-bottom:8px}body.imp-atest #folha-atest .printhead img{height:40px}body.imp-atest #folha-atest .tb{width:100%;border-collapse:collapse;font-size:12px}body.imp-atest #folha-atest th,body.imp-atest #folha-atest td{border-bottom:1px solid #999;padding:3px 8px;text-align:left}body.imp-atest #folha-atest th{width:34%}body.imp-atest #folha-atest #atf-img{max-height:175mm!important}body.imp-graf #folha-graf .printhead img{height:44px}body.imp-graf #folha-graf .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}body.imp-graf #folha-graf svg{max-width:100%!important;min-width:0!important}body.imp-graf #folha-graf .tb th,body.imp-graf #folha-graf .tb td{padding:3px 8px!important;font-size:12px}body.imp-graf #folha-graf .card{padding:8px 12px;margin:6px 0}body.imp-graf #folha-graf tr{break-inside:avoid}}
 @media print{body.imp-acervo>*:not(#folha-acervo){display:none!important}body.imp-acervo #folha-acervo{display:block}body.imp-acervo #folha-acervo .tb{width:100%;border-collapse:collapse;font-size:11px}body.imp-acervo #folha-acervo th,body.imp-acervo #folha-acervo td{border-bottom:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}body.imp-acervo #folha-acervo .num{text-align:right}body.imp-acervo #folha-acervo thead{display:table-header-group}body.imp-acervo #folha-acervo tr{break-inside:avoid}@page{margin:14mm}}
 @media print{html[data-dark],html[data-tema],html[data-dark][data-tema]{--papel:#fff;--folha:#fff;--campo:#fff;--texto:#000;--suave:#444;--linha:#999;--bord:#999;--head:#000;--tinta:#000;--tinta-d:#000;--th:#eee;--nav:#000;--info:#000;--info-bg:#eee;--ok:#1b5e20;--ok-bg:#fff;--alerta:#5d3a00;--alerta-bg:#fff;--erro:#8b0000;--erro-bg:#fff;--grade:transparent;--sombra:none;--off-bg:#fff;--off-tx:#666;color-scheme:light}body{background:#fff;color:#000}}
 
@@ -1863,7 +1863,25 @@ function grConsumoV(g){
   return '<div class="card pad" style="margin-top:12px"><div class="kv"><span>Consumo no período ('+esc(nomeAnal)+')</span><b>'+fmt(soma)+' '+esc(un)+'</b></div>'
    +'<div style="overflow-x:auto" tabindex="0" role="group" aria-label="Gráfico de consumo; use as setas para rolar">'+grSvg(tot,rot,d.per,rotulo)+'</div></div>'
    +tabela+perdas
-   +'<div class="bar noprint" style="margin-top:12px"><button class="btn sec" data-act="grCsv" type="button">'+ic('download')+' Planilha (CSV)</button></div>';
+   +'<div class="bar noprint" style="margin-top:12px"><button class="btn" data-act="grPdf" type="button">'+ic('print')+' Imprimir ou salvar em PDF</button><button class="btn sec" data-act="grCsv" type="button">'+ic('download')+' Planilha (CSV)</button></div>';
+}
+function grFolha(titulo,sub,caixa){
+  const cl=caixa.cloneNode(true);cl.querySelectorAll('.noprint,button,select,input').forEach(x=>x.remove());cl.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  let el=document.getElementById('folha-graf');if(!el){el=document.createElement('div');el.id='folha-graf';document.body.appendChild(el)}
+  const esc0=me().perfil==='secretaria'||me().perfil==='nutricionista'||ehDesk(me());
+  el.innerHTML='<div class="printhead"><img src="seduc.webp" alt=""><div><b>'+(esc0?'Secretaria Municipal de Educação':esc(semTeste(nEscola(me().escola_id))))+'</b><br>'+esc(titulo)+'</div></div>'
+   +'<p style="font-size:12px;margin:0 0 10px">'+esc(sub)+'</p>'+cl.innerHTML+'<p style="font-size:10px;margin-top:10px">Impresso em '+dh(new Date().toISOString())+'</p>';
+  const fim=()=>{document.body.classList.remove('imp-graf');window.removeEventListener('afterprint',fim)};
+  window.addEventListener('afterprint',fim);document.body.classList.add('imp-graf');window.print();
+}
+function grPdf(el){
+  const d=G.ui.gr.dados,g=G.ui.gr,caixa=el.closest('[data-grpdf]');if(!d||!caixa)return;
+  const per=GR_PER.find(p=>p[0]===d.per);
+  grFolha('Consumo por escola',nItem(d.item).nome+' · por '+(per?per[1].toLowerCase():'período')+' · de '+br(d.de)+' até '+br(d.ate)+(g.escola&&g.escola!=='todas'?' · '+grEsc(g.escola):''),caixa);
+}
+function rkPdf(el){
+  const r=G.ui.gr.rk,d=r.dados,caixa=el.closest('[data-grpdf]');if(!d||!caixa)return;
+  grFolha('Quem mais retirou',nItem(d.item).nome+' · de '+br(d.de)+' até '+br(d.ate)+(r.escola&&r.escola!=='todas'?' · '+grEsc(r.escola):''),caixa);
 }
 function grCsv(){
   const d=G.ui.gr.dados;if(!d)return;const it=nItem(d.item);
@@ -1889,7 +1907,7 @@ function grRankV(r,u){
   return '<div class="tw" style="margin-top:12px"><table class="tb"><thead><tr><th class="num">Nº</th><th>Funcionário</th><th class="num">Retiradas</th><th class="num">Qtd. ('+esc(it.unidade)+')</th></tr></thead><tbody>'
    +L.map((x,i)=>'<tr><td class="num">'+(i+1)+'</td><td><b>'+esc(x.f)+'</b><div class="small muted">'+esc(x.fn)+(todas?' · '+esc(grEsc(x.e)):'')+'</div><div style="height:6px;border-radius:3px;margin-top:4px;background:var(--tinta);width:'+Math.max(3,Math.round(x.q/mx*100))+'%" aria-hidden="true"></div></td><td class="num">'+x.n+'</td><td class="num"><b>'+fmt(x.q)+'</b></td></tr>').join('')+'</tbody></table></div>'
    +'<p class="small muted" style="margin-top:8px">Até 50 pessoas. Retiradas estornadas não contam; o que foi devolvido é descontado.</p>'
-   +'<div class="bar noprint" style="margin-top:8px"><button class="btn sec" data-act="rkCsv" type="button">'+ic('download')+' Planilha (CSV)</button></div>';
+   +'<div class="bar noprint" style="margin-top:8px"><button class="btn" data-act="rkPdf" type="button">'+ic('print')+' Imprimir ou salvar em PDF</button><button class="btn sec" data-act="rkCsv" type="button">'+ic('download')+' Planilha (CSV)</button></div>';
 }
 function rkCsv(){
   const d=G.ui.gr.rk.dados;if(!d)return;const it=nItem(d.item);
@@ -1915,7 +1933,7 @@ function vGraficos(u,modo){
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:140px">'+campo('gr-de','De','<input class="in" id="gr-de" type="date" data-bind="ui.gr.de" value="'+esc(g.de)+'">')+'</div><div style="flex:1;min-width:140px">'+campo('gr-ate','Até','<input class="in" id="gr-ate" type="date" data-bind="ui.gr.ate" value="'+esc(g.ate)+'">')+'</div></div>'
     +(desk?campo('gr-escola','Escola',sel('gr-escola','ui.gr.escola',grEscolas(),g.escola)):'')
     +'<button class="btn" data-act="grMostrar" type="button">Mostrar</button>'+(g.erro&&!g.dados?'':'')+'</div>'
-    +grConsumoV(g)
+    +'<div data-grpdf="cons">'+grConsumoV(g)+'</div>'
    :'';
   const pres=[['mes','Mês atual'],['tri','Últimos 3 meses'],['sem','Semestre atual'],['ano','Ano atual']];
   const rank='<h3 class="sec-h">Quem mais retirou</h3><p class="small muted" style="margin-top:-4px">Retiradas feitas por funcionários. O consumo da merenda não entra.</p>'
@@ -1924,13 +1942,15 @@ function vGraficos(u,modo){
    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:140px">'+campo('rk-de','De','<input class="in" id="rk-de" type="date" data-bind="ui.gr.rk.de" value="'+esc(r.de)+'">')+'</div><div style="flex:1;min-width:140px">'+campo('rk-ate','Até','<input class="in" id="rk-ate" type="date" data-bind="ui.gr.rk.ate" value="'+esc(r.ate)+'">')+'</div></div>'
    +(desk?campo('rk-escola','Escola',sel('rk-escola','ui.gr.rk.escola',grEscolas(),r.escola)):'')
    +'<button class="btn" data-act="rkMostrar" type="button">Mostrar</button></div>'
-   +grRankV(r,u);
+   +'<div data-grpdf="rank">'+grRankV(r,u)+'</div>';
   return volta+'<h2>Gráficos</h2><p class="lead">'+(desk?'Consumo e retiradas de todas as escolas.':'Consumo e retiradas da sua escola.')+'</p>'+cons+rank;
 }
 const ACT_GR={
   grPer:el=>{const g=G.ui.gr;g.per=el.dataset.v;g.de=grDe(g.per);g.ate=D(0);render()},
   grMostrar:()=>grMostrar(),
   grCsv:()=>grCsv(),
+  grPdf:el=>grPdf(el),
+  rkPdf:el=>rkPdf(el),
   rkPreset:el=>{const r=G.ui.gr.rk,p=grPreset(el.dataset.v);r.preset=el.dataset.v;r.de=p[0];r.ate=p[1];render()},
   rkMostrar:()=>rkMostrar(),
   rkCsv:()=>rkCsv()
@@ -3054,6 +3074,8 @@ const DICAS={
   'smeSub:enviar':'Enviar à escola|Envie material do estoque da SME para uma escola. A escola confirma o recebimento.',
   'smeSub:hist':'Histórico|Envios às escolas e tudo que entrou e saiu da SME. Aqui se corrige por estorno.',
   'smeSub:graf':'Gráficos|Entradas, saídas e saldo do almoxarifado da SME, por categoria, item e período.',
+  'grPdf':'Imprimir ou salvar em PDF|Abre a impressão com o gráfico colorido, como na tela. Para PDF, escolha "Salvar como PDF" no lugar da impressora.',
+  'rkPdf':'Imprimir ou salvar em PDF|Abre a impressão do ranking com as barras coloridas. Para PDF, escolha "Salvar como PDF" no lugar da impressora.',
   'smeGPdf':'Imprimir ou salvar em PDF|Abre a impressão com o gráfico colorido, como na tela. Para PDF, escolha "Salvar como PDF" no lugar da impressora.',
   'smeGCsv':'Planilha (CSV)|Baixa os números desta tela para abrir no Excel.',
   '#sme-g-cat':'Categoria|Mostra só os itens desta categoria.',
