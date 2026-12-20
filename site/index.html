@@ -403,6 +403,7 @@ async function entrar(){
     G.ui.tab=p.perfil==='recepcionista_sme'?'sme':ehDesk(p)?'painel':(ehBib(p)?'b-emprestar':'retirar');
     S.loading=false;
     if(ehEqp(p)&&S.escola)loadExt(S.escola.id).then(()=>{if(!G.M)render()}).catch(()=>{});
+    if(ehSme(p))loadAvisosSme().then(()=>{if(!G.M)render()}).catch(()=>{});
     await abrirAba(G.ui.tab,true);
   }catch(e){S.loading=false;S.erroCarga=msgErro(e);render()}
 }
@@ -461,6 +462,7 @@ async function carregarAba(u,tab){
   const eid=S.escola&&S.escola.id;
   if(ehDesk(u)){
     if(tab==='sme')await loadSme();
+    else if(tab==='avisos')await loadAvisosSme();
     else if(tab==='painel')await loadPainel(u);
     else if(tab==='remessas')await loadRemessas();
     else if(tab==='estoque')await loadEstoque(G.ui.eEsc);
@@ -2116,6 +2118,76 @@ document.addEventListener('change',async ev=>{
     await q(sb.from('inventario_itens').update({[campo]:v}).eq('id',l.id));l[campo]=v;
   }catch(e){toast(msgErro(e),true)}
 });
+/* ---------- Avisos da recepcionista da SME (Pacote 3, etapa 2, item a) ----------
+   Lista automática, calculada do estoque de agora (sem "marcar como lido"): itens baixos ou zerados em qualquer escola ou na SME,
+   e envios da SME que a escola ainda não confirmou há mais de 24 h. Só leitura; não grava nada e não usa SQL novo.
+   A autorização continua no banco: a recepcionista já lê v_estoque_item_escola e remessas pelas políticas *_recep. */
+const AV_SME_HORAS=24;
+const avSmeNovo=()=>({carregou:false,erro:'',baixos:[],envios:[],local:'todos'});
+async function loadAvisosSme(){
+  const B=G.sme;if(!B)return;
+  if(!B.av)B.av=avSmeNovo();
+  const A=B.av;
+  try{
+    const est=await lerTudo((a,b)=>sb.from('v_estoque_item_escola').select('escola_id,escola,item_id,item,unidade,categoria,saldo,referencia,percentual_alerta,limite,estoque_baixo').order('escola').order('item').range(a,b));
+    A.baixos=est.filter(e=>e.estoque_baixo||Number(e.saldo)<=0);
+    const sid=S.sme&&S.sme.id;
+    const rm=sid?await q(sb.from('remessas').select('id,numero,situacao,escola_id,origem_sme_id,criada_em').eq('origem_sme_id',sid).eq('situacao','pendente').order('criada_em').limit(200)):[];
+    const corte=Date.now()-AV_SME_HORAS*3600*1000;
+    A.envios=rm.filter(r=>r.origem_sme_id===sid&&r.situacao==='pendente'&&new Date(r.criada_em).getTime()<corte);
+    A.erro='';
+  }catch(e){A.erro=msgErro(e)}
+  A.carregou=true;
+}
+const nAvSme=()=>{const A=G.sme&&G.sme.av;return A&&A.carregou&&!A.erro?A.baixos.length+A.envios.length:0};
+const avSmeNomeLocal=id=>(S.sme&&S.sme.id===id)?'Almoxarifado da SME':semTeste(nEscola(id));
+function avSmeLocais(A){
+  const m=new Map();
+  A.baixos.forEach(e=>m.set(e.escola_id,avSmeNomeLocal(e.escola_id)));
+  A.envios.forEach(r=>m.set(r.escola_id,avSmeNomeLocal(r.escola_id)));
+  return [...m.entries()].sort((a,b)=>(S.sme&&a[0]===S.sme.id?-1:S.sme&&b[0]===S.sme.id?1:a[1].localeCompare(b[1],'pt-BR')));
+}
+function avSmeLinha(e){
+  const s=sitEst(e),zero=s[0]==='zero';
+  return '<div class="aviso '+(zero?'r':'')+'">'+ic(zero?'alert':'alert')+'<div class="grow"><b>'+esc(e.item)+'</b>'
+   +'<span class="small muted">Saldo: '+fmt(e.saldo)+' '+esc(e.unidade||'')+(e.referencia!=null&&Number(e.referencia)>0?' · referência: '+fmt(e.referencia)+' · alerta em '+fmt(e.limite)+'':'')+'</span></div>'
+   +'<span class="pill '+s[0]+'" style="align-self:center">'+s[1]+'</span></div>';
+}
+function avSmeEnvio(r){
+  const h=Math.floor((Date.now()-new Date(r.criada_em).getTime())/3600000),d=Math.floor(h/24);
+  return '<div class="aviso r">'+ic('truck')+'<div class="grow"><b>Envio nº '+esc(r.numero)+' sem confirmação</b>'
+   +'<span class="small muted">Enviado em '+dh(r.criada_em)+' · aguardando há '+(d>=1?d+(d===1?' dia':' dias'):h+' h')+'</span></div>'
+   +'<button class="btn sec sm" type="button" style="align-self:center;flex:none" data-act="smeAvHist">Ver no histórico</button></div>';
+}
+function vAvisosSme(u){
+  const B=G.sme,A=B.av||(B.av=avSmeNovo());
+  const cab='<div class="sme-faixa"><b>Avisos da SME</b><span class="small">Itens acabando ou zerados e envios sem confirmação</span></div>';
+  if(!A.carregou)return cab+'<div class="empty card">Carregando os avisos…</div>';
+  if(A.erro)return cab+'<div class="card pad"><div class="aviso r">'+ic('alert')+'<div class="grow"><b>Não foi possível carregar os avisos.</b><span class="small muted">'+esc(A.erro)+' Nada foi alterado.</span></div></div><button class="btn" type="button" data-act="smeAvAtualizar">Tentar de novo</button></div>';
+  const locais=avSmeLocais(A);
+  if(A.local!=='todos'&&!locais.some(l=>l[0]===A.local))A.local='todos';
+  const ver=id=>A.local==='todos'||A.local===id;
+  const bx=A.baixos.filter(e=>ver(e.escola_id)),ev=A.envios.filter(r=>ver(r.escola_id));
+  const ordem=(a,b)=>(Number(a.saldo)<=0?0:1)-(Number(b.saldo)<=0?0:1)||String(a.item).localeCompare(String(b.item),'pt-BR');
+  const grupos=locais.filter(l=>ver(l[0])).map(l=>{
+    const it=bx.filter(e=>e.escola_id===l[0]).sort(ordem);
+    return it.length?'<h3 class="sec-h">'+esc(l[1])+' <span class="small muted">('+it.length+')</span></h3>'+it.map(avSmeLinha).join(''):'';
+  }).join('');
+  const bar='<div class="bar"><select class="in" id="sme-av-local" aria-label="Local" data-bind="sme.av.local" data-re="1"><option value="todos">Todos os locais</option>'
+   +locais.map(l=>'<option value="'+esc(l[0])+'"'+(A.local===l[0]?' selected':'')+'>'+esc(l[1])+'</option>').join('')+'</select>'
+   +'<button class="btn sec sm" type="button" data-act="smeAvAtualizar">'+ic('refresh','sm')+' Atualizar</button></div>';
+  const vazio=!bx.length&&!ev.length;
+  return cab+bar
+   +(vazio?'<div class="empty card">Nenhum aviso agora. Todos os itens estão acima do nível de alerta e não há envio esperando confirmação.</div>'
+    :(ev.length?'<h3 class="sec-h">Envios da SME sem confirmação da escola <span class="small muted">('+ev.length+')</span></h3>'+ev.map(avSmeEnvio).join(''):'')+(bx.length?'<h3 class="sec-h" style="margin-top:18px">Estoque baixo ou zerado</h3>'+grupos:''))
+   +'<p class="small muted">A lista é montada com o estoque de agora. Quando o item é reposto, o aviso some sozinho.</p>';
+}
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]');if(!el||!/^smeAv/.test(el.dataset.act))return;
+  const B=G.sme;
+  if(el.dataset.act==='smeAvAtualizar'){B.av=B.av||avSmeNovo();B.av.carregou=false;render();await loadAvisosSme();render()}
+  else if(el.dataset.act==='smeAvHist'){B.sub='hist';await abrirAba('sme');B.sub='hist';render()}
+});
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
@@ -2209,7 +2281,7 @@ async function copiaJson(){
 }
 /* ---------- Secretaria / Nutricionista (computador) ---------- */
 function navDe(u){
-  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['aparencia','paleta','Aparência']];
+  if(u.perfil==='recepcionista_sme')return [['sme','box','Estoque da SME'],['avisos','bell','Avisos'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['aparencia','paleta','Aparência']];
   const n=[['painel','home','Painel'],['remessas','truck','Remessas'],['estoque','estoque','Estoque das escolas'],['mov','hist','Movimentações'],['graficos','grafico','Gráficos'],['itens','box','Itens']];
   n.splice(3,0,['sme','box','Estoque da SME']);
   if(u.perfil==='secretaria')n.push(['usuarios','users','Usuários'],['cadastros','school','Escolas e cadastros'],['copia','db','Cópia de dados']);
@@ -2219,9 +2291,9 @@ function navDe(u){
 function vDesk(u){
   const nav=navDe(u);if(!nav.some(n=>n[0]===G.ui.tab))G.ui.tab=nav[0][0];
   const side='<aside class="side noprint"><div class="brand"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><div>Caderno de Gestão Digital</div></div>'
-   +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+'</button>').join('')
+   +nav.map(n=>'<button class="nav '+(G.ui.tab===n[0]?'on':'')+'" data-act="aba" data-t="'+n[0]+'" type="button">'+ic(n[1])+'<span>'+n[2]+'</span>'+(n[0]==='painel'&&S.nAv?'<span class="n">'+S.nAv+'</span>':'')+(n[0]==='avisos'&&nAvSme()?'<span class="n">'+nAvSme()+'</span>':'')+'</button>').join('')
    +'<div class="who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div>'+chaveDicas('Dicas nos botões')+'<button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button><p class="foot" style="text-align:left;margin:14px 0 0">Desenvolvido por <b>Stephen Barreto</b></p></div></aside>';
-  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='sme'?vSme(u):t==='graficos'?vGraficos(u,'desk'):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
+  const t=G.ui.tab,body=t==='remessas'?vRemessas(u):t==='estoque'?vEstoqueD(u):t==='mov'?vMov(u):t==='sme'?vSme(u):t==='avisos'?vAvisosSme(u):t==='graficos'?vGraficos(u,'desk'):t==='itens'?vItens(u):t==='usuarios'?vUsuarios(u):t==='cadastros'?vCadDesk(u):t==='copia'?vCopiaD(u):t==='aparencia'?vAparencia(u):vPainel(u);
   return '<div class="d-shell">'+side+'<main class="d-main">'+body+'</main></div>';
 }
 async function loadPainel(u){
@@ -2508,6 +2580,9 @@ const DICAS={
   'smeIniInv':'Iniciar inventário|Abre a contagem do almoxarifado da SME.',
   'smeItemNovo':'Cadastrar item|Cria no sistema um item que foi encontrado na contagem e ainda não existia.',
   'smeConcInv':'Concluir inventário|Fecha a contagem e ajusta o estoque pelas diferenças. Todos os itens precisam estar contados.',
+  'smeAvAtualizar':'Atualizar|Busca de novo o estoque das escolas e da SME e refaz a lista de avisos.|Recepcionista da SME',
+  'smeAvHist':'Ver no histórico|Abre o histórico da SME, onde está o envio que a escola ainda não confirmou.|Recepcionista da SME',
+  '#sme-av-local':'Local|Mostra os avisos só da SME ou só de uma escola.|Recepcionista da SME',
   'smeRecarregar':'Tentar de novo|Busca novamente os dados da SME.',
   '#sme-busca':'Buscar|Digite parte do nome do item.',
   '#sme-cat':'Categoria|Mostra só os itens desta categoria.',
