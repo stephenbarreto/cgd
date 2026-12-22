@@ -1,6 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1f3a5f"/>
-  <rect x="146" y="106" width="220" height="300" rx="22" fill="#fffdf8"/>
-  <path d="M186 174h140M186 226h140M186 278h90" stroke="#1f3a5f" stroke-width="16" stroke-linecap="round" opacity=".35"/>
-  <path d="M262 330l32 32 60-70" fill="none" stroke="#2f6b3f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Fundo Mais Alegre: Azul Celeste Luminoso -->
+    <linearGradient id="bgMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#1B98E0"/>
+      <stop offset="100%" stop-color="#0E7490"/>
+    </linearGradient>
+
+    <!-- Capa do Caderno (Azul Petróleo para dar contraste sobre o fundo alegre) -->
+    <linearGradient id="coverBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0B4F6C"/>
+      <stop offset="100%" stop-color="#2E2D4D"/>
+    </linearGradient>
+
+    <!-- Folha Amarelada de Caderno Antigo (Esquerda) -->
+    <linearGradient id="paperLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDF6DC"/>
+      <stop offset="70%" stop-color="#F3E5AB"/>
+      <stop offset="100%" stop-color="#E5D08A"/>
+    </linearGradient>
+
+    <!-- Folha Amarelada de Caderno Antigo (Direita) -->
+    <linearGradient id="paperRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E9B8"/>
+      <stop offset="100%" stop-color="#DFCA81"/>
+    </linearGradient>
+
+    <!-- Corpo do Lápis -->
+    <linearGradient id="pencilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <!-- Sombra Suave -->
+    <filter id="shadow" x="-12%" y="-12%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0B4F6C" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo do Ícone PWA -->
+  <rect width="512" height="512" rx="112" fill="url(#bgMain)"/>
+
+  <!-- Iniciais CGD no Topo -->
+  <rect x="176" y="48" width="160" height="58" rx="29" fill="#FFD166" filter="url(#shadow)"/>
+  <text x="256" y="80" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="38" fill="#2E2D4D" text-anchor="middle" dominant-baseline="middle" letter-spacing="4">CGD</text>
+
+  <!-- Capa Traseira do Caderno -->
+  <path d="M84 152 C136 132, 200 138, 256 164 C312 138, 376 132, 428 152 L428 412 C376 392, 312 398, 256 424 C200 398, 136 392, 84 412 Z" fill="url(#coverBlue)" filter="url(#shadow)"/>
+
+  <!-- Borda de Espessura das Páginas -->
+  <path d="M96 146 C146 128, 204 134, 256 160 C308 134, 366 128, 416 146 L416 398 C366 380, 308 386, 256 412 C204 386, 146 380, 96 398 Z" fill="#C9B370"/>
+
+  <!-- Página Esquerda (Amarelada) -->
+  <path d="M102 140 C150 122, 206 128, 254 154 L254 388 C206 362, 150 356, 102 374 Z" fill="url(#paperLeft)"/>
+
+  <!-- Página Direita (Amarelada) -->
+  <path d="M410 140 C362 122, 306 128, 258 154 L258 388 C306 362, 362 356, 410 374 Z" fill="url(#paperRight)"/>
+
+  <!-- Dobra Central do Caderno -->
+  <rect x="252" y="154" width="8" height="234" fill="#B59E5E" opacity="0.8"/>
+
+  <!-- Margem Vermelha Clássica (Esquerda) -->
+  <path d="M132 134 L132 364" fill="none" stroke="#C0564B" stroke-width="2.5" opacity="0.45"/>
+
+  <!-- Pautas Sutis de Caderno Antigo -->
+  <g fill="none" stroke="#B8A369" stroke-width="2" opacity="0.55">
+    <path d="M112 198 Q180 188, 246 206"/>
+    <path d="M112 236 Q180 226, 246 244"/>
+    <path d="M112 274 Q180 264, 246 282"/>
+    <path d="M112 312 Q180 302, 246 320"/>
+    <path d="M112 348 Q180 338, 246 356"/>
+
+    <path d="M266 206 Q332 188, 400 198"/>
+    <path d="M266 244 Q332 226, 400 236"/>
+    <path d="M266 282 Q332 264, 400 274"/>
+    <path d="M266 320 Q332 302, 400 312"/>
+  </g>
+
+  <!-- Capelo (Chapéu de Formatura) na Página Direita -->
+  <g transform="translate(332, 202) scale(0.75)">
+    <path d="M-30 4 L-30 22 C-30 32, 30 32, 30 22 L30 4 Z" fill="#2E2D4D"/>
+    <polygon points="0,-24 58,0 0,24 -58,0" fill="#1B98E0"/>
+    <path d="M44 4 L44 30" stroke="#FFD166" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="44" cy="34" r="6" fill="#FFD166"/>
+  </g>
+
+  <!-- Checklist em Azul Vibrante na Página Esquerda -->
+  <g fill="none" stroke="#1B98E0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M142 198 L151 207 L168 188"/>
+    <path d="M142 246 L151 255 L168 236"/>
+    <path d="M142 294 L151 303 L168 284"/>
+  </g>
+  <g fill="#2E2D4D" opacity="0.55">
+    <rect x="180" y="194" width="56" height="9" rx="4.5"/>
+    <rect x="180" y="242" width="56" height="9" rx="4.5"/>
+    <rect x="180" y="290" width="44" height="9" rx="4.5"/>
+  </g>
+
+  <!-- Lápis Estilizado -->
+  <g transform="translate(342, 292) rotate(38)" filter="url(#shadow)">
+    <!-- Borracha -->
+    <rect x="-15" y="-92" width="30" height="22" rx="5" fill="#FF758F"/>
+    <!-- Anel metálico -->
+    <rect x="-15" y="-74" width="30" height="14" fill="#F6F7EB"/>
+    <!-- Corpo do Lápis -->
+    <rect x="-15" y="-60" width="30" height="110" fill="url(#pencilGrad)"/>
+    <!-- Brilho lateral -->
+    <rect x="-15" y="-60" width="10" height="110" fill="#F6F7EB" opacity="0.45"/>
+    <!-- Ponta de Madeira -->
+    <polygon points="-15,50 15,50 0,88" fill="#F6F7EB"/>
+    <!-- Grafite -->
+    <polygon points="-5,74 5,74 0,88" fill="#2E2D4D"/>
+  </g>
 </svg>

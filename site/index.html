@@ -10,7 +10,8 @@
 <title>Caderno de Gestão Digital</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--sme:#7a4f00;--sme-bg:#f6e6b8;--sme-tx:#3d2800;--papel:#f4efe4;--folha:#fffdf8;--campo:#fffdf8;--tinta:#1f3a5f;--tinta-d:#16293f;--head:#1f3a5f;--topo:#1f3a5f;--sobre:#fff;--sobre-t:#fff;--texto:#1c2430;--suave:#566173;--linha:#d8cfba;--bord:#d8cfba;--margem:#c9473d;--margem-l:rgba(201,71,61,.4);--ok:#2f6b3f;--ok-bg:#e1f0e4;--alerta:#8a5200;--alerta-bg:#fbefd5;--erro:#a6261d;--erro-bg:#fbe4e1;--erro-s:#a6261d;--info:#1f3a5f;--info-bg:#e6edf7;--th:#efe9d9;--nav:#3b4a60;--tab:#58667a;--off-bg:#faf7ef;--off-tx:#8a93a1;--aviso:#fff7e6;--avisotx:#5a4a1b;--grade:rgba(31,58,95,.07);--teste:#bf360c;--r:14px;--sombra:0 1px 2px rgba(31,58,95,.07),0 4px 14px rgba(31,58,95,.07);--dbg:rgba(244,245,247,.88);--dtx:#1f2937;--dbd:rgba(15,23,42,.12);--dquem:#9a4a0c;color-scheme:light}
 /* temas (modo claro): o padrão "papel" são os valores acima */
@@ -66,6 +67,11 @@ textarea.in{min-height:76px;resize:vertical}
 .btn.warn{background:var(--erro-s);color:#fff}
 .btn.ghost{background:transparent;color:var(--head);padding:8px 10px;min-height:38px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.tb td .acoes{display:grid;grid-template-columns:repeat(2,max-content);justify-content:end}
+.tb td .acoes .btn{justify-content:center}
+.btn.perigo{color:var(--erro);border-color:var(--erro)}
+.btn.perigo:hover{background:var(--erro-bg)}
 .btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 a.btn{text-decoration:none}
@@ -926,7 +932,7 @@ async function salvarInv(id,campo_,val){
 const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
 const ehBib=u=>u.perfil==='auxiliar_biblioteca'||u.perfil==='bibliotecario';
 const modoBib=u=>ehBib(u)||(podeGerir(u)&&!!G.ui.bib);
-function bemNovo(){return {cod:'',tipo:'aluno',nome:'',ano:'',prof:'',turno:'',prev:D(7),erro:''}}
+function bemNovo(){return {cod:'',tq:'',tipo:'aluno',nome:'',ano:'',prof:'',turno:'',prev:D(7),erro:''}}
 function bcadNovo(){return {qtd:1,cod:'',titulo:'',autor:'',editora:'',assunto:ASSUNTOS[0],capa:null,erro:''}}
 function bibUi(){return {bib:false,bem:bemNovo(),bcad:bcadNovo(),bac:{q:'',f:'todos',cad:false},bdev:{q:''},bh:{q:''},scan:null}}
 const corLivro=t=>PAL[[...String(t)].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length];
@@ -1100,7 +1106,7 @@ function vBEmprestar(u){
   else if(cod)lb='<div class="aviso" style="margin-top:10px">'+ic('alert')+'<div><b>Código não encontrado no acervo</b><span class="small muted">Cadastre o livro antes de emprestar.</span><br><button class="btn sec sm" style="margin-top:8px" data-act="bCadDoEmp" type="button">Cadastrar este livro</button></div></div>';
   const dias=diasEntre(D(0),B.prev);const dsem=new Date(B.prev+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'});
   return '<h2>Emprestar livro</h2><div class="muted">Retirada hoje, '+br(D(0))+'.</div>'
-  +'<div class="lbl">1. Livro</div><div class="codebox"><input class="in" id="b-cod" aria-label="Código de barras do livro" placeholder="Código de barras" autocomplete="off" data-bind="ui.bem.cod" data-re="1" value="'+esc(B.cod)+'"><button class="btn" data-act="bscan" data-for="emp" type="button" aria-label="Ler código pela câmera">'+ic('scan')+'</button></div>'+lb
+  +'<div class="lbl">1. Livro</div><div class="field"><label for="b-tit">Procurar pelo título</label><input class="in" id="b-tit" type="search" autocomplete="off" placeholder="Digite parte do título ou do autor" data-search="btitq" value="'+esc(B.tq||'')+'"></div><div id="res-btit">'+listaBTit()+'</div><div class="small muted" style="margin:8px 0 6px">Ou use o código de barras:</div><div class="codebox"><input class="in" id="b-cod" aria-label="Código de barras do livro" placeholder="Código de barras" autocomplete="off" data-bind="ui.bem.cod" data-re="1" value="'+esc(B.cod)+'"><button class="btn" data-act="bscan" data-for="emp" type="button" aria-label="Ler código pela câmera">'+ic('scan')+'</button></div>'+lb
   +'<div class="lbl">2. Quem pegou</div><div class="chips"><button class="chip '+(alu?'on':'')+'" data-act="btipo" data-t="aluno" type="button">Aluno</button><button class="chip '+(!alu?'on':'')+'" data-act="btipo" data-t="professor" type="button">Professor(a)</button></div>'
   +'<div class="field"><label for="b-nome">Nome completo</label><input class="in" id="b-nome" autocomplete="off" placeholder="Comece a digitar o nome" data-search="bnome" value="'+esc(B.nome)+'"></div><div id="res-bsug">'+htmlSug()+'</div>'
   +(alu?'<div class="field"><label>Ano</label><div class="wrapchips">'+chips(ANOS,B.ano,'bano')+'</div></div><div class="field"><label for="b-prof">Professora</label><input class="in" id="b-prof" list="dl-prof" autocomplete="off" placeholder="Nome da professora" data-bind="ui.bem.prof" value="'+esc(B.prof)+'"><datalist id="dl-prof">'+profs.map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist></div>':'')
@@ -1108,6 +1114,12 @@ function vBEmprestar(u){
   +'<div class="lbl">3. Prazo de devolução</div><div class="card pad"><div class="kv"><span class="muted">Retirada</span><b>Hoje, '+br(D(0))+'</b></div><div class="field" style="margin:12px 0 8px"><label for="b-prev">Devolução em</label><input class="in" id="b-prev" type="date" min="'+D(1)+'" max="'+D(60)+'" data-bind="ui.bem.prev" data-re="1" value="'+B.prev+'"></div><div class="small muted">'+(isNaN(dias)?'':dias+(dias===1?' dia':' dias')+' · '+dsem+'. ')+'Já vem pré-definido em 7 dias.</div><div class="wrapchips" style="margin-top:10px">'+[7,14,21].map(n=>'<button class="chip '+(dias===n?'on':'')+'" data-act="bprazo" data-n="'+n+'" type="button">'+n+' dias</button>').join('')+'</div></div>'
   +(B.erro?'<div class="err" role="alert" style="margin-top:12px">'+esc(B.erro)+'</div>':'')
   +'<div style="margin-top:18px"><button class="btn big" data-act="bemprestar" type="button">'+ic('check')+' Registrar empréstimo</button></div>';
+}
+function listaBTit(){
+  const n=norm(G.ui.bem.tq||'');if(n.length<2)return '';
+  const L=S.livros.filter(l=>norm(l.titulo+' '+l.autor).includes(n)).sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
+  if(!L.length)return '<div class="aviso" style="margin-bottom:8px">'+ic('alert')+'<div><b>Nenhum livro com esse título</b><span class="small muted">Confira a escrita ou cadastre o livro no acervo.</span></div></div>';
+  return '<div class="small muted" style="margin:4px 0 6px">'+L.length+(L.length>8?' livros. Mostrando os 8 primeiros; digite mais letras para filtrar.':(L.length===1?' livro encontrado.':' livros encontrados.'))+'</div>'+L.slice(0,8).map(l=>'<button class="tile" data-act="bpicklivro" data-id="'+l.id+'" type="button" style="width:100%;text-align:left"><div style="display:flex;gap:10px;align-items:center;min-width:0">'+capaHtml(l)+'<div style="min-width:0"><div class="nm">'+esc(l.titulo)+'</div><div class="sd">'+esc(l.autor||'')+'</div></div></div><div class="qt"><span class="pill '+(dispL(l)>0?'ok':'info')+'">'+(dispL(l)>0?'Disponível':'Emprestado')+'</span></div></button>').join('');
 }
 function vBDevolver(u){
   return '<h2>Devolver livro</h2><div class="muted">Leia o código do livro ou escolha na lista.</div><button class="btn big" style="margin:14px 0 8px" data-act="bscan" data-for="dev" type="button">'+ic('scan')+' Ler código do livro</button>'
@@ -1272,6 +1284,7 @@ const ACT_BIB={
   btipo(el){G.ui.bem.tipo=el.dataset.t;render()},
   bano(el){G.ui.bem.ano=el.dataset.v;render()},
   bturno(el){G.ui.bem.turno=el.dataset.v;render()},
+  bpicklivro(el){const l=S.livros.find(x=>x.id===el.dataset.id);if(!l)return;if(!l.codigo_barras){G.ui.bem.erro='Este livro está sem código de barras no acervo. Edite o livro e informe um código.';render();return}G.ui.bem.cod=l.codigo_barras;G.ui.bem.tq='';G.ui.bem.erro='';render();window.scrollTo({top:0,behavior:'smooth'})},
   bprazo(el){G.ui.bem.prev=D(Number(el.dataset.n));render()},
   bpick(el){const e=leitoresRecentes().find(x=>x.k===el.dataset.k);if(!e)return;Object.assign(G.ui.bem,{nome:e.leitor_nome,tipo:e.leitor_tipo,ano:e.ano||'',prof:e.professora||'',turno:e.turno||''});render()},
   bscan(el){G.ui.scan={para:el.dataset.for};abrirM({kind:'bscan'});setTimeout(ligarCam,60)},
@@ -1361,6 +1374,7 @@ const ACT_BIB={
   async modoMat(){G.ui.bib=false;G.ui.eqm=false;await abrirAba('retirar')}
 };
 const BUSCAS_BIB={
+  btitq:v=>{G.ui.bem.tq=v;const r=$('#res-btit');if(r)r.innerHTML=listaBTit()},
   bnome:v=>{G.ui.bem.nome=v;const r=$('#res-bsug');if(r)r.innerHTML=htmlSug()},
   bdevq:v=>{G.ui.bdev.q=v;const r=$('#res-bdev');if(r)r.innerHTML=listaBDev()},
   bacq:v=>{G.ui.bac.q=v;const r=$('#res-bac');if(r)r.innerHTML=listaAcervo()},
@@ -2694,15 +2708,135 @@ document.addEventListener('change',async ev=>{
 document.addEventListener('input',ev=>{
   const t=ev.target;if(!t||t.id!=='em-q')return;G.em.q=t.value;render();refocar('#em-q');
 });
+/* ---------- Importar funcionários e itens por planilha (CSV) ---------- */
+const IMP_MAX=500;
+const IMP={
+  func:{titulo:'Importar funcionários',cols:['nome','funcao'],arq:'modelo-funcionarios.csv',
+    ajuda:'Preencha uma linha por funcionário. Coluna nome: nome completo. Coluna funcao: por exemplo Professora, Merendeira, Auxiliar de serviços gerais.'},
+  item:{titulo:'Importar itens',cols:['nome','unidade','categoria'],arq:'modelo-itens.csv',
+    ajuda:'Preencha uma linha por item. Coluna nome: ex. Arroz agulhinha 5 kg. Coluna unidade: ex. pacote, kg, resma. Coluna categoria: Alimentação, Limpeza, Pedagógico ou Uso da secretaria.'}
+};
+function impDecodificar(buf){
+  let t=new TextDecoder('utf-8').decode(buf);
+  if(t.indexOf('\uFFFD')>=0){try{t=new TextDecoder('windows-1252').decode(buf)}catch(e){}}
+  return t.replace(/^\uFEFF/,'');
+}
+function impLerCSV(txt){
+  const prim=(txt.split(/\r?\n/).find(l=>l.trim())||'');
+  const sep=[';',',','\t'].map(s=>[s,prim.split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const R=[];let r=[],c='',asp=false;
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i];
+    if(asp){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else asp=false}else c+=ch}
+    else if(ch==='"')asp=true;
+    else if(ch===sep){r.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;r.push(c);c='';R.push(r);r=[]}
+    else c+=ch;
+  }
+  if(c!==''||r.length){r.push(c);R.push(r)}
+  return R.filter(x=>x.some(v=>String(v).trim()!==''));
+}
+const impLimpa=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const impChave=s=>norm(impLimpa(s));
+function impCategoria(v,perm){
+  const n=impChave(v);if(!n)return null;
+  const e=Object.entries(CATS).find(c=>impChave(c[0])===n||impChave(c[1])===n||(n==='uso da secretaria'&&c[0]==='uso_secretaria_escola'));
+  return e?e[0]:null;
+}
+function impAnalisar(tipo,txt,eid){
+  const cfg=IMP[tipo],R=impLerCSV(txt);
+  if(!R.length)return {erro:'A planilha está vazia. Use a planilha modelo.'};
+  const cab=R[0].map(h=>impChave(h).replace(/[^a-z]/g,''));
+  const alias={nome:['nome','nomecompleto'],funcao:['funcao','cargo'],unidade:['unidade','un'],categoria:['categoria']};
+  const idx={};
+  for(const c of cfg.cols){idx[c]=cab.findIndex(h=>alias[c].includes(h));if(idx[c]<0)return {erro:'Não encontrei a coluna "'+c+'" na primeira linha. Use a planilha modelo, sem trocar os títulos das colunas.'}}
+  const linhas=R.slice(1);
+  if(!linhas.length)return {erro:'A planilha só tem o título das colunas. Preencha ao menos uma linha.'};
+  if(linhas.length>IMP_MAX)return {erro:'A planilha tem '+linhas.length+' linhas. O limite é '+IMP_MAX+' por vez; divida em partes.'};
+  const u=me(),permCat=u.perfil==='secretaria'?Object.keys(CATS):['alimentacao','limpeza'];
+  const vistos=new Set();
+  if(tipo==='func')S.funcs.filter(f=>f.escola_id===eid).forEach(f=>vistos.add(impChave(f.nome)));
+  else S.itens.forEach(i=>vistos.add(impChave(i.nome)+'|'+impChave(i.unidade)));
+  const novos=[],dups=[],inv=[];
+  linhas.forEach((l,k)=>{
+    const n=k+2,g=c=>impLimpa(l[idx[c]]);
+    const nome=g('nome');
+    if(tipo==='func'){
+      const fn=g('funcao');
+      if(!nome)return inv.push({n,m:'nome em branco'});
+      if(!fn)return inv.push({n,m:'função em branco ('+nome+')'});
+      const ch=impChave(nome);if(vistos.has(ch))return dups.push({n,nome});
+      vistos.add(ch);novos.push({nome,funcao:fn,rot:nome+' · '+fn});
+    }else{
+      const un=g('unidade'),cat=impCategoria(g('categoria'));
+      if(!nome)return inv.push({n,m:'nome em branco'});
+      if(!un)return inv.push({n,m:'unidade em branco ('+nome+')'});
+      if(!cat)return inv.push({n,m:'categoria não reconhecida ou em branco ('+nome+')'});
+      if(!permCat.includes(cat))return inv.push({n,m:'categoria "'+CATS[cat]+'" não é permitida para o seu perfil ('+nome+')'});
+      const ch=impChave(nome)+'|'+impChave(un);if(vistos.has(ch))return dups.push({n,nome:nome+' ('+un+')'});
+      vistos.add(ch);novos.push({nome,unidade:un,categoria:cat,rot:nome+' · '+un+' · '+CATS[cat]});
+    }
+  });
+  return {novos,dups,inv};
+}
+function impAbrir(tipo,eid){
+  if(!IMP[tipo])return;
+  abrirM({kind:'importar',tipo,eid:eid||'',etapa:'escolher',res:null,arquivo:'',erro:''});
+}
+function impModelo(){
+  const M=G.M,cfg=IMP[M.tipo];
+  baixar(cfg.arq,csvTxt([cfg.cols]));toast('Planilha modelo baixada.');
+}
+async function impArquivo(f){
+  const M=G.M;if(!M||M.kind!=='importar')return;
+  try{
+    if(f.size>2*1024*1024)throw new Error('Arquivo muito grande para uma planilha de cadastro.');
+    if(/\.xlsx?$/i.test(f.name))throw new Error('Este arquivo é do Excel. Abra-o e use Salvar como, escolhendo CSV (separado por vírgulas ou por ponto e vírgula).');
+    const txt=impDecodificar(await f.arrayBuffer());
+    const r=impAnalisar(M.tipo,txt,M.eid);
+    if(r.erro){M.erro=r.erro;M.arquivo=f.name;$('#modal').innerHTML=vModal();return}
+    M.res=r;M.arquivo=f.name;M.etapa='previa';M.erro='';$('#modal').innerHTML=vModal();
+  }catch(e){M.erro=e.message||'Não foi possível ler o arquivo.';$('#modal').innerHTML=vModal()}
+}
+MV.importar=M=>{
+  const cfg=IMP[M.tipo];
+  if(M.etapa==='escolher'){
+    return bloco(cfg.titulo,'<p class="small muted">Em 3 passos: 1) baixe a planilha modelo; 2) preencha no Excel ou no Calc e use Salvar como CSV; 3) anexe o arquivo aqui.</p><p class="small muted">'+esc(cfg.ajuda)+'</p>'
+     +'<div style="margin:12px 0"><button class="btn sec" data-act="impModelo" type="button">'+ic('download')+' Baixar planilha modelo</button></div>'
+     +'<div class="field" style="margin:0"><label>Anexar planilha preenchida (CSV)</label><label class="btn sec" style="cursor:pointer;text-transform:none;letter-spacing:0;font-size:16px">'+ic('attach')+' <span>'+(M.arquivo?esc(M.arquivo):'Escolher arquivo')+'</span><input type="file" accept=".csv,text/csv,text/plain" data-implan style="display:none"></label></div>'
+     +erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button></div>');
+  }
+  const r=M.res,n=r.novos.length;
+  return bloco('Conferir antes de cadastrar','<p class="small muted" style="margin-top:-6px">Arquivo: '+esc(M.arquivo)+'</p>'
+   +'<div class="kv"><span>Serão cadastrados</span><b>'+n+'</b></div><div class="kv"><span>Já existem (serão ignorados)</span><b>'+r.dups.length+'</b></div><div class="kv"><span>Linhas com problema (serão ignoradas)</span><b>'+r.inv.length+'</b></div>'
+   +(r.inv.length?'<div class="aviso" style="margin-top:10px">'+ic('alert')+'<div><b>Corrija na planilha se quiser incluir estas linhas</b><span class="small muted">'+r.inv.slice(0,8).map(x=>'Linha '+x.n+': '+esc(x.m)).join('<br>')+(r.inv.length>8?'<br>e mais '+(r.inv.length-8)+'.':'')+'</span></div></div>':'')
+   +(n?'<div class="small muted" style="margin:10px 0 4px">Primeiros a cadastrar:</div><div class="small">'+r.novos.slice(0,6).map(x=>esc(x.rot)).join('<br>')+(n>6?'<br>e mais '+(n-6)+'.':'')+'</div>':'<div class="empty" style="margin-top:10px">Nenhum cadastro novo neste arquivo.</div>')
+   +erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="impVoltar" type="button">Escolher outro arquivo</button>'+(n?'<button class="btn" data-act="impOk" type="button">'+ic('check','sm')+' Cadastrar '+n+'</button>':'')+'</div>');
+};
+async function impOk(){
+  const M=G.M,r=M.res;if(!r||!r.novos.length)return;
+  const linhas=r.novos.map(x=>M.tipo==='func'?{escola_id:M.eid,nome:x.nome,funcao:x.funcao}:{nome:x.nome,unidade:x.unidade,categoria:x.categoria});
+  try{
+    await q(sb.from(M.tipo==='func'?'funcionarios':'itens').insert(linhas));
+    await carregarBase();fecharM();
+    toast(linhas.length+(M.tipo==='func'?' funcionário(s) cadastrado(s).':' item(ns) cadastrado(s).'));render();
+  }catch(e){erroM(msgErro(e)+' Nada foi cadastrado; a planilha continua a mesma.')}
+}
+const ACT_IMP={
+  impAbrir(el){impAbrir(el.dataset.t,el.dataset.e)},
+  impModelo(){impModelo()},
+  impVoltar(){const M=G.M;M.etapa='escolher';M.res=null;M.erro='';$('#modal').innerHTML=vModal()},
+  async impOk(){await impOk()}
+};
 /* ---------- Cadastros (escola) ---------- */
 function vCadastros(eid,modo){
   const u=me(),F=S.funcs.filter(f=>f.escola_id===eid).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),SA=S.salas.filter(s=>s.escola_id===eid);
   const volta=modo==='sub'?'<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>':'';
   return volta+(modo==='sub'?'<h2>Cadastros da escola</h2>':'')
   +(u.perfil==='secretaria'?blocoLogo(eid):'')
-  +'<h3 class="sec-h">Funcionários (quem retira material)</h3>'+(F.length?F.map(f=>'<div class="tile" style="cursor:default;opacity:'+(f.ativo?1:.55)+'"><div><div class="nm">'+esc(f.nome)+'</div><div class="sd">'+esc(f.funcao)+'</div></div><div class="qt" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-act="editFunc" data-id="'+f.id+'" type="button">Editar</button><button class="btn sec sm" data-act="togFunc" data-id="'+f.id+'" type="button">'+(f.ativo?'Desativar':'Reativar')+'</button><button class="btn ghost sm" data-act="apagarAsk" data-t="func" data-id="'+f.id+'" type="button">Apagar</button></div></div>').join(''):'<div class="empty">Nenhum funcionário cadastrado.</div>')
-  +'<button class="btn sec" style="margin-top:8px" data-act="novoFunc" data-e="'+eid+'" type="button">'+ic('plus')+' Novo funcionário</button>'
-  +'<h3 class="sec-h">Salas e locais de guarda</h3>'+(SA.length?SA.map(s=>'<div class="tile" style="cursor:default;opacity:'+(s.ativa?1:.55)+'"><div class="nm">'+esc(s.nome)+(s.tipo==='integral'?' <span class="pill info">Tempo integral</span>':'')+'</div><div class="qt" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-act="tipoSala" data-id="'+s.id+'" type="button">'+(s.tipo==='integral'?'Passar para regular':'Passar para tempo integral')+'</button><button class="btn ghost sm" data-act="editSala" data-id="'+s.id+'" type="button">Editar</button><button class="btn sec sm" data-act="togSala" data-id="'+s.id+'" type="button">'+(s.ativa?'Desativar':'Reativar')+'</button><button class="btn ghost sm" data-act="apagarAsk" data-t="sala" data-id="'+s.id+'" type="button">Apagar</button></div></div>').join(''):'<div class="empty">Nenhuma sala cadastrada.</div>')
+  +'<h3 class="sec-h">Funcionários (quem retira material)</h3>'+(F.length?F.map(f=>'<div class="tile" style="cursor:default;opacity:'+(f.ativo?1:.55)+'"><div><div class="nm">'+esc(f.nome)+'</div><div class="sd">'+esc(f.funcao)+'</div></div><div class="qt acoes"><button class="btn sec sm" data-act="editFunc" data-id="'+f.id+'" type="button">Editar</button><button class="btn sec sm" data-act="togFunc" data-id="'+f.id+'" type="button">'+(f.ativo?'Desativar':'Reativar')+'</button><button class="btn sec sm perigo" data-act="apagarAsk" data-t="func" data-id="'+f.id+'" type="button">Apagar</button></div></div>').join(''):'<div class="empty">Nenhum funcionário cadastrado.</div>')
+  +'<button class="btn sec" style="margin-top:8px" data-act="novoFunc" data-e="'+eid+'" type="button">'+ic('plus')+' Novo funcionário</button> <button class="btn sec" data-act="impAbrir" data-t="func" data-e="'+eid+'" type="button">'+ic('download')+' Importar planilha</button>'
+  +'<h3 class="sec-h">Salas e locais de guarda</h3>'+(SA.length?SA.map(s=>'<div class="tile" style="cursor:default;opacity:'+(s.ativa?1:.55)+'"><div class="nm">'+esc(s.nome)+(s.tipo==='integral'?' <span class="pill info">Tempo integral</span>':'')+'</div><div class="qt acoes"><button class="btn sec sm" data-act="tipoSala" data-id="'+s.id+'" type="button">'+(s.tipo==='integral'?'Passar para regular':'Passar para tempo integral')+'</button><button class="btn sec sm" data-act="editSala" data-id="'+s.id+'" type="button">Editar</button><button class="btn sec sm" data-act="togSala" data-id="'+s.id+'" type="button">'+(s.ativa?'Desativar':'Reativar')+'</button><button class="btn sec sm perigo" data-act="apagarAsk" data-t="sala" data-id="'+s.id+'" type="button">Apagar</button></div></div>').join(''):'<div class="empty">Nenhuma sala cadastrada.</div>')
   +'<button class="btn sec" style="margin-top:8px" data-act="novaSala" data-e="'+eid+'" type="button">'+ic('plus')+' Nova sala</button>'
   +'<p class="small muted" style="margin-top:14px">Funcionários e salas desativados deixam de aparecer nas telas de lançamento, mas o histórico continua. Só é possível apagar o que nunca foi usado; com histórico, o sistema recusa e você usa Desativar.</p>';
 }
@@ -2960,7 +3094,7 @@ function csvMov(){baixar('movimentacoes-'+hojeISO()+'.csv',csvTxt([['Data','Esco
 /* ---------- Itens ---------- */
 function vItens(u){
   const pode=i=>u.perfil==='secretaria'||['alimentacao','limpeza'].includes(i.categoria);
-  return '<h2>Itens</h2><p class="lead">Cadastro de itens. Embalagens diferentes são itens diferentes (ex.: arroz 1 kg e arroz 5 kg).</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoItem" type="button">'+ic('plus')+' Novo item</button></div>'
+  return '<h2>Itens</h2><p class="lead">Cadastro de itens. Embalagens diferentes são itens diferentes (ex.: arroz 1 kg e arroz 5 kg).</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoItem" type="button">'+ic('plus')+' Novo item</button><button class="btn sec" data-act="impAbrir" data-t="item" type="button">'+ic('download')+' Importar planilha</button></div>'
   +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Unidade</th><th>Categoria</th><th>Situação</th><th></th></tr></thead><tbody>'
   +S.itens.map(i=>'<tr class="'+(i.ativo?'':'off')+'"><td><b>'+esc(i.nome)+'</b></td><td>'+esc(i.unidade)+'</td><td>'+esc(CATS[i.categoria])+'</td><td>'+(i.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Inativo</span>')+'</td><td class="num">'+(pode(i)?'<button class="btn sec sm" data-act="togItem" data-id="'+i.id+'" type="button">'+(i.ativo?'Desativar':'Reativar')+'</button>':'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
@@ -2978,7 +3112,7 @@ async function chamarUsuarios(body){
 function vUsuarios(u){
   return '<h2>Usuários</h2><p class="lead">Quem pode entrar no sistema. O acesso é pelo telefone ou número de usuário.</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoUsr" type="button">'+ic('plus')+' Novo usuário</button></div>'
   +'<div class="tw"><table class="tb"><thead><tr><th>Nome</th><th>Telefone / número</th><th>Perfil</th><th>Escola</th><th>Situação</th><th></th></tr></thead><tbody>'
-  +(S.usuarios||[]).map(x=>'<tr class="'+(x.ativo?'':'off')+'"><td><b>'+esc(x.nome)+'</b></td><td>'+esc(x.numero)+'</td><td>'+esc(PERFIS[x.perfil])+'</td><td>'+esc(x.escola_id?semTeste(nEscola(x.escola_id)).replace('Escola Municipal ',''):'—')+'</td><td>'+(x.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Desativado</span>')+'</td><td class="num" style="white-space:nowrap"><button class="btn sec sm" data-act="redefSenha" data-id="'+x.id+'" type="button">'+ic('key','sm')+' Nova senha</button> <button class="btn sec sm" data-act="editUsr" data-id="'+x.id+'" type="button">Editar</button> '+(x.id===u.id?'':'<button class="btn sec sm" data-act="togUsr" data-id="'+x.id+'" type="button">'+ic(x.ativo?'ban':'check','sm')+' '+(x.ativo?'Desativar':'Reativar')+'</button> <button class="btn ghost sm" data-act="apagarAsk" data-t="usr" data-id="'+x.id+'" type="button">Apagar</button>')+'</td></tr>').join('')+'</tbody></table></div>'
+  +(S.usuarios||[]).map(x=>'<tr class="'+(x.ativo?'':'off')+'"><td><b>'+esc(x.nome)+'</b></td><td>'+esc(x.numero)+'</td><td>'+esc(PERFIS[x.perfil])+'</td><td>'+esc(x.escola_id?semTeste(nEscola(x.escola_id)).replace('Escola Municipal ',''):'—')+'</td><td>'+(x.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Desativado</span>')+'</td><td class="num"><div class="acoes"><button class="btn sec sm" data-act="redefSenha" data-id="'+x.id+'" type="button">'+ic('key','sm')+' Nova senha</button><button class="btn sec sm" data-act="editUsr" data-id="'+x.id+'" type="button">Editar</button>'+(x.id===u.id?'':'<button class="btn sec sm" data-act="togUsr" data-id="'+x.id+'" type="button">'+ic(x.ativo?'ban':'check','sm')+' '+(x.ativo?'Desativar':'Reativar')+'</button><button class="btn sec sm perigo" data-act="apagarAsk" data-t="usr" data-id="'+x.id+'" type="button">'+ic('trash','sm')+' Apagar</button>')+'</div></td></tr>').join('')+'</tbody></table></div>'
   +'<p class="small muted" style="margin-top:12px">Desativar não apaga nada: o histórico continua e apenas o login é bloqueado.</p>';
 }
 function abrirNovoUsr(){abrirM({kind:'novousr',nome:'',numero:'',perfil:'direcao',escola:'',senha:'',erro:''})}
@@ -3029,7 +3163,7 @@ function vCadDesk(u){
   const c=G.ui.cEsc;
   return '<h2>Escolas e cadastros</h2><p class="lead">Escolas da rede, e os funcionários e salas de cada uma.</p>'
   +'<div class="bar noprint">'+sel('cd-e','ui.cEsc',S.escolas.map(x=>[x.id,x.nome+(x.ativa?'':' (inativa)')]),c,'data-re="1" aria-label="Escola"')
-  +'<button class="btn sec" data-act="novaEscola" type="button">'+ic('plus')+' Nova escola</button>'+(c&&u.perfil==='secretaria'?'<button class="btn sec" data-act="editEscola" data-id="'+c+'" type="button">Editar escola</button><button class="btn ghost" data-act="apagarAsk" data-t="escola" data-id="'+c+'" type="button">Apagar escola</button>':'')+(c?'<button class="btn sec" data-act="togEscola" data-id="'+c+'" type="button">'+((S.escolas.find(e=>e.id===c)||{}).ativa?'Desativar escola':'Reativar escola')+'</button>':'')+'</div>'
+  +'<button class="btn sec" data-act="novaEscola" type="button">'+ic('plus')+' Nova escola</button>'+(c&&u.perfil==='secretaria'?'<button class="btn sec" data-act="editEscola" data-id="'+c+'" type="button">Editar escola</button><button class="btn sec perigo" data-act="apagarAsk" data-t="escola" data-id="'+c+'" type="button">'+ic('trash')+' Apagar escola</button>':'')+(c?'<button class="btn sec" data-act="togEscola" data-id="'+c+'" type="button">'+((S.escolas.find(e=>e.id===c)||{}).ativa?'Desativar escola':'Reativar escola')+'</button>':'')+'</div>'
   +(c?vCadastros(c,'desk'):'<div class="empty">Nenhuma escola cadastrada.</div>');
 }
 function vCopiaD(u){return '<h2>Cópia de dados</h2><p class="lead">Guarde uma cópia de segurança dos dados de toda a rede, fora da internet. O sistema também gera uma cópia automática toda semana.</p>'+vCopiaCorpo()}
@@ -3321,6 +3455,11 @@ const DICAS={
   'avLidos':'Mostrar lidos|Mostra ou esconde os avisos que já foram lidos.',
 
   /* ----- cadastros e usuários ----- */
+  'impAbrir':'Importar planilha|Cadastra vários de uma vez: baixe a planilha modelo, preencha, salve como CSV e anexe.|Secretaria, direção, vice, nutricionista',
+  'impModelo':'Baixar planilha modelo|Baixa um arquivo em branco com as colunas certas para preencher.',
+  'impVoltar':'Escolher outro arquivo|Volta para anexar outra planilha. Nada foi cadastrado ainda.',
+  'impOk':'Cadastrar|Grava de uma vez todos os cadastros novos da conferência. Se algo falhar, nada é gravado.',
+  'file:implan':'Anexar planilha|Escolha o arquivo CSV preenchido. O sistema mostra uma conferência antes de cadastrar.',
   'novoItem':'Novo item|Cadastra um material ou alimento. Embalagens diferentes são itens diferentes.',
   'novaEscola':'Nova escola|Cadastra uma escola no sistema.|Secretaria',
   'novaSala':'Nova sala|Cadastra um local de estoque da escola, como merenda ou limpeza.|'+DIR_VICE,
@@ -3502,6 +3641,8 @@ const DICAS={
   '#ex-r':'Retirada|Data em que o item saiu.',
   '#ex-p':'Devolução prevista|Dia combinado para devolver. O atraso gera aviso.',
   '#exd-q':'Quantidade devolvida agora|Quanto voltou neste momento.',
+  '#b-tit':'Procurar pelo título|Digite parte do título ou do autor. A lista aparece logo abaixo; toque no livro para escolher.|Auxiliar de biblioteca',
+  'bpicklivro':'Escolher este livro|Usa este livro no empréstimo, sem precisar ler o código de barras.|Auxiliar de biblioteca',
   '#b-cod':'Código de barras|Digite o código do livro ou use o botão da câmera.',
   '#b-nome':'Nome do leitor|Comece a digitar: o sistema sugere os dados da última retirada.',
   '#b-prof':'Professor(a) responsável|Nome do professor ou da professora da turma.',
@@ -3580,7 +3721,7 @@ function textoDica(el){
     return DICAS[d.act+':'+v]||DICAS[d.act]||null;
   }
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){
-    if(el.type==='file'){const k=['notarem','nota','capa','logoesc','logo','exdevfoto','exfoto','atfoto','emfoto','emdevfoto'].find(x=>el.hasAttribute('data-'+x));return k?DICAS['file:'+k]:null}
+    if(el.type==='file'){const k=['notarem','nota','capa','logoesc','logo','exdevfoto','exfoto','atfoto','emfoto','emdevfoto','implan'].find(x=>el.hasAttribute('data-'+x));return k?DICAS['file:'+k]:null}
     if(el.type==='hidden'||el.type==='checkbox'&&!el.id)return null;
     if(el.id&&DICAS['#'+el.id])return DICAS['#'+el.id];
     if(el.id&&/^sme-(entrada|enviar)-it-/.test(el.id))return DICAS['#sme-linha-item'];
@@ -3700,7 +3841,7 @@ document.addEventListener('click',async ev=>{
     case 'okNovoUsr':await okNovoUsr();break;
     case 'redefSenha':await redefSenha(d.id);break;
     case 'togUsr':await togUsr(d.id);break;
-    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);else if(ACT_EXT[a])await ACT_EXT[a](el,u);else if(ACT_APAR[a])await ACT_APAR[a](el,u);else if(ACT_GR[a])await ACT_GR[a](el,u);break;
+    default:if(ACT_BIB[a])await ACT_BIB[a](el,u);else if(ACT_IMP[a])await ACT_IMP[a](el,u);else if(ACT_EQ[a])await ACT_EQ[a](el,u);else if(ACT_EXT[a])await ACT_EXT[a](el,u);else if(ACT_APAR[a])await ACT_APAR[a](el,u);else if(ACT_GR[a])await ACT_GR[a](el,u);break;
     case 'sugPick':{const it=G.M.sug[Number(d.i)];if(it){Object.assign(G.M.v,it.v);$('#modal').innerHTML=vModal()}break}
     case 'logoRm':{await q(sb.from('escolas').update({logo_path:null}).eq('id',d.e));await carregarBase();toast('Logo removida.');render();break}
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
@@ -3727,6 +3868,7 @@ document.addEventListener('change',async ev=>{
     else if(t.dataset.inv)await salvarInv(t.dataset.inv,t.dataset.f,t.value);
     else if(t.dataset.nota!=null){G.ui.rec.nota=t.files[0]||null;const n=$('#nf-nome');if(n)n.textContent=G.ui.rec.nota?G.ui.rec.nota.name:'Anexar arquivo'}
     else if(t.dataset.capa!==undefined&&t.files[0]){try{abrirCrop(await capaPadrao(t.files[0]))}catch(x){toast('Não foi possível ler a foto. Tente novamente.',true)}}
+    else if(t.dataset.implan!==undefined&&t.files[0])await impArquivo(t.files[0]);
     else if(t.dataset.logo!==undefined&&t.files[0]){G.M.logoFile=t.files[0];const n=$('#logo-nome');if(n)n.textContent=t.files[0].name}
     else if(t.dataset.logoesc!==undefined&&t.files[0]){await enviarLogo(t.dataset.logoesc,t.files[0]);await carregarBase();toast('Logo salva.');render()}
     else if(t.dataset.exfoto!==undefined&&t.files[0]){G.ui.exf.foto=await arquivoParaJpeg(t.files[0]);G.ui.exf.erro='';fecharM();render()}
