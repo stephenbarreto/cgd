@@ -227,7 +227,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
   .m-main .field,.m-main .in{max-width:560px}
   .m-main .chips{flex-wrap:wrap}
 }
-#folha-acervo,#folha-atest,#folha-graf{display:none}
+#folha-acervo,#folha-atest,#folha-graf{display:none}.capa-imp{width:30px;height:42px;object-fit:cover;border:1px solid #999;flex:none}.capa-imp.vazia{display:inline-block;background:#eee}
 @page{size:A4;margin:10mm}
 @media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important}body.imp-atest>*:not(#folha-atest),body.imp-graf>*:not(#folha-graf){display:none!important}body.imp-atest #folha-atest,body.imp-graf #folha-graf{display:block;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.imp-atest #folha-atest .printhead{margin-bottom:8px}body.imp-atest #folha-atest .printhead img{height:40px}body.imp-atest #folha-atest .tb{width:100%;border-collapse:collapse;font-size:12px}body.imp-atest #folha-atest th,body.imp-atest #folha-atest td{border-bottom:1px solid #999;padding:3px 8px;text-align:left}body.imp-atest #folha-atest th{width:34%}body.imp-atest #folha-atest #atf-img{max-height:175mm!important}body.imp-graf #folha-graf .printhead img{height:44px}body.imp-graf #folha-graf .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}body.imp-graf #folha-graf svg{max-width:100%!important;min-width:0!important}body.imp-graf #folha-graf .tb th,body.imp-graf #folha-graf .tb td{padding:3px 8px!important;font-size:12px}body.imp-graf #folha-graf .card{padding:8px 12px;margin:6px 0}body.imp-graf #folha-graf tr{break-inside:avoid}}
 @media print{body.imp-acervo>*:not(#folha-acervo){display:none!important}body.imp-acervo #folha-acervo{display:block}body.imp-acervo #folha-acervo .tb{width:100%;border-collapse:collapse;font-size:11px}body.imp-acervo #folha-acervo th,body.imp-acervo #folha-acervo td{border-bottom:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}body.imp-acervo #folha-acervo .num{text-align:right}body.imp-acervo #folha-acervo thead{display:table-header-group}body.imp-acervo #folha-acervo tr{break-inside:avoid}@page{margin:14mm}}
@@ -263,6 +263,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
 <symbol id="i-hist" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
 <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></symbol>
 <symbol id="i-attach" viewBox="0 0 24 24"><path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
@@ -957,7 +958,8 @@ function nextEtq(){const p=prefixoEtq();let max=0;S.livros.forEach(l=>{const m=S
 function leitoresRecentes(){const m={};S.emps.forEach(e=>{const k=norm(e.leitor_nome);if(!m[k]||e.retirado_em>=m[k].retirado_em)m[k]=e});return Object.entries(m).map(([k,e])=>Object.assign({},e,{k}))}
 function sugLeitor(){const B=G.ui.bem,n=norm((B.nome||'').trim());if(n.length<2)return[];return leitoresRecentes().filter(e=>norm(e.leitor_nome).includes(n)&&!(norm(e.leitor_nome)===n&&B.turno)).sort((a,b)=>a.retirado_em<b.retirado_em?1:-1).slice(0,4)}
 function htmlSug(){const L=sugLeitor();if(!L.length)return'';return'<div class="sug"><h4>Já pegaram livro antes. Toque para preencher.</h4>'+L.map(e=>'<button data-act="bpick" data-k="'+esc(e.k)+'" type="button"><b>'+esc(e.leitor_nome)+'</b><span class="small muted">'+esc(infoLeitor(e))+'</span><span class="small muted">Última retirada em '+br(e.retirado_em)+'</span></button>').join('')+'</div>'}
-function cardEmp(e,btn){const l=livro(e.livro_id);const s=statusEmp(e);return'<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+esc(l.titulo)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></div><div class="small muted">'+esc(e.leitor_nome)+' · '+esc(infoLeitor(e))+'</div><div class="small muted">Retirado em '+br(e.retirado_em)+' · devolução prevista '+br(e.prevista_em)+'</div>'+(btn||'')+'</div>'}
+const quemEmp=id=>(S.unome&&S.unome[id])||'';
+function cardEmp(e,btn){const l=livro(e.livro_id);const s=statusEmp(e);return'<div class="card pad" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>'+esc(l.titulo)+'</b><span class="pill '+s[1]+'">'+s[0]+'</span></div><div class="small muted">'+esc(e.leitor_nome)+' · '+esc(infoLeitor(e))+'</div><div class="small muted">Retirado em '+br(e.retirado_em)+' · devolução prevista '+br(e.prevista_em)+'</div>'+(quemEmp(e.registrado_por)?'<div class="small muted">Emprestado por '+esc(quemEmp(e.registrado_por))+(e.devolvido_em&&quemEmp(e.devolvido_por)?' · devolvido por '+esc(quemEmp(e.devolvido_por)):'')+'</div>':'')+(btn||'')+'</div>'}
 
 /* ---------- dados ---------- */
 async function assinarCapas(){
@@ -972,8 +974,10 @@ async function loadBib(eid){
   if(!eid){S.livros=[];S.emps=[];return}
   const [lv,em]=await Promise.all([
     lerTudo((a,b)=>sb.from('v_livros').select('id,escola_id,codigo_barras,titulo,autor,editora,assunto,exemplares,capa_path,ativo,disponiveis').eq('escola_id',eid).eq('ativo',true).order('titulo').order('id').range(a,b)),
-    lerTudo((a,b)=>sb.from('emprestimos').select('id,livro_id,leitor_nome,leitor_tipo,ano,professora,turno,retirado_em,prevista_em,devolvido_em').eq('escola_id',eid).or('devolvido_em.is.null,retirado_em.gte.'+D(-365)).order('retirado_em',{ascending:false}).order('id').range(a,b))]);
-  S.livros=lv;S.emps=em;await assinarCapas();
+    lerTudo((a,b)=>sb.from('emprestimos').select('id,livro_id,leitor_nome,leitor_tipo,ano,professora,turno,retirado_em,prevista_em,devolvido_em,registrado_por,devolvido_por').eq('escola_id',eid).or('devolvido_em.is.null,retirado_em.gte.'+D(-365)).order('retirado_em',{ascending:false}).order('id').range(a,b))]);
+  S.livros=lv;S.emps=em;
+  try{const nm=await q(sb.from('usuarios_nomes').select('id,nome').eq('escola_id',eid));S.unome={};nm.forEach(x=>{S.unome[x.id]=x.nome})}catch(e){S.unome=S.unome||{}}
+  await assinarCapas();
 }
 
 /* ---------- câmera e leitura de código ---------- */
@@ -1124,7 +1128,7 @@ function listaAcervo(){
   return L.slice(0,80).map(l=>{const s=statusLivro(l);
     return'<button class="tile" data-act="blivro" data-id="'+l.id+'" type="button">'+capaHtml(l)+'<div style="min-width:0"><div class="nm">'+esc(l.titulo)+'</div><div class="sd">'+esc(l.autor)+' · '+esc(l.codigo_barras)+(qtdL(l)>1?' · '+qtdL(l)+' exemplares':'')+'</div></div><div class="qt" style="font-size:14px"><span class="pill '+s[1]+'">'+s[0]+'</span></div></button>'}).join('')+(L.length>80?'<p class="small muted">Mostrando 80 de '+L.length+'. Refine a busca.</p>':'');
 }
-function imprimirAcervo(){
+async function imprimirAcervo(){
   const L=S.livros.slice().sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
   if(!L.length){toast('O acervo está vazio. Cadastre livros antes de imprimir.',true);return}
   const nome=(S.escola&&S.escola.nome)||'';const hoje=new Date().toLocaleDateString('pt-BR');
@@ -1132,7 +1136,8 @@ function imprimirAcervo(){
   let f=document.getElementById('folha-acervo');if(!f){f=document.createElement('div');f.id='folha-acervo';document.body.appendChild(f)}
   f.innerHTML='<div class="printhead"><img src="seduc.webp" alt=""><div><b>'+esc(nome)+'</b><br>Acervo da biblioteca · '+hoje+' · '+L.length+' títulos · '+exs+' exemplares</div></div>'
    +'<table class="tb"><thead><tr><th>Título</th><th>Autor</th><th>Assunto</th><th>Código</th><th class="num">Exemplares</th></tr></thead><tbody>'
-   +L.map(l=>'<tr><td>'+esc(l.titulo)+'</td><td>'+esc(l.autor||'')+'</td><td>'+esc(l.assunto||'')+'</td><td class="mono">'+esc(l.codigo_barras||'')+'</td><td class="num">'+qtdL(l)+'</td></tr>').join('')+'</tbody></table>';
+   +L.map(l=>'<tr><td><div style="display:flex;gap:8px;align-items:center">'+(l.capa_path&&S.capas&&S.capas[l.capa_path]?'<img class="capa-imp" src="'+esc(S.capas[l.capa_path])+'" alt="">':'<span class="capa-imp vazia"></span>')+'<span>'+esc(l.titulo)+'</span></div></td><td>'+esc(l.autor||'')+'</td><td>'+esc(l.assunto||'')+'</td><td class="mono">'+esc(l.codigo_barras||'')+'</td><td class="num">'+qtdL(l)+'</td></tr>').join('')+'</tbody></table>';
+  await Promise.all([...f.querySelectorAll('img.capa-imp')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,5000)})));
   const fim=()=>{document.body.classList.remove('imp-acervo');window.removeEventListener('afterprint',fim)};
   window.addEventListener('afterprint',fim);document.body.classList.add('imp-acervo');
   window.print();
@@ -1215,7 +1220,7 @@ MV.bscan=M=>bloco('Ler código de barras','<video id="scan-v" class="video" play
 MV.bdev=M=>{
   const e=S.emps.find(x=>x.id===M.id);if(!e)return'';const l=livro(e.livro_id);const s=statusEmp(e);
   return bloco('Devolução do livro','<div style="display:flex;gap:12px;align-items:center">'+capaHtml(l)+'<div style="min-width:0"><b>'+esc(l.titulo)+'</b><div class="small muted mono">'+esc(l.codigo_barras)+'</div></div></div>'
-  +'<div style="margin:12px 0"><div class="kv"><span class="muted">Quem pegou</span><b>'+esc(e.leitor_nome)+'</b></div><div class="kv"><span class="muted">Dados</span><span>'+esc(infoLeitor(e))+'</span></div><div class="kv"><span class="muted">Retirado em</span><span>'+br(e.retirado_em)+'</span></div><div class="kv"><span class="muted">Devolução prevista</span><span>'+br(e.prevista_em)+'</span></div><div class="kv"><span class="muted">Situação</span><span class="pill '+s[1]+'">'+s[0]+'</span></div></div>'
+  +'<div style="margin:12px 0"><div class="kv"><span class="muted">Quem pegou</span><b>'+esc(e.leitor_nome)+'</b></div><div class="kv"><span class="muted">Dados</span><span>'+esc(infoLeitor(e))+'</span></div><div class="kv"><span class="muted">Retirado em</span><span>'+br(e.retirado_em)+'</span></div>'+(quemEmp(e.registrado_por)?'<div class="kv"><span class="muted">Emprestado por</span><span>'+esc(quemEmp(e.registrado_por))+'</span></div>':'')+'<div class="kv"><span class="muted">Devolução prevista</span><span>'+br(e.prevista_em)+'</span></div><div class="kv"><span class="muted">Situação</span><span class="pill '+s[1]+'">'+s[0]+'</span></div></div>'
   +'<div class="card pad" style="margin-bottom:12px"><div class="field" style="margin-bottom:8px"><label for="b-nova">Novo prazo (se o leitor vai ficar mais tempo)</label><input class="in" id="b-nova" type="date" min="'+e.retirado_em+'" max="'+new Date(new Date(e.retirado_em+'T12:00:00Z').getTime()+60*864e5).toISOString().slice(0,10)+'" data-bind="M.nova" value="'+esc(M.nova||e.prevista_em)+'"></div><button class="btn sec sm" data-act="bprorrogar" type="button">Salvar novo prazo</button></div>'
   +erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="bdevolver" type="button">Registrar devolução</button></div>');
 };
@@ -1224,7 +1229,7 @@ MV.blivro=M=>{
   return bloco(esc(l.titulo),'<div style="display:flex;gap:14px;align-items:flex-start">'+capaHtml(l,1)+'<div style="min-width:0"><div>'+esc(l.autor)+'</div><div class="small muted">'+esc(l.editora||'Editora não informada')+(l.assunto?' · '+esc(l.assunto):'')+'</div><div class="mono small" style="margin-top:6px">'+esc(l.codigo_barras)+'</div><div style="margin-top:8px"><span class="pill '+st[1]+'">'+st[0]+'</span></div></div></div>'
   +'<div class="card pad" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>Exemplares no acervo</b><div class="small muted">Mudanças ficam registradas.</div></div><div class="step"><button data-act="bqtd" data-d="-1" type="button" aria-label="Dar baixa em um exemplar"'+(q<=1||q<=ab.length?' disabled':'')+'>'+ic('minus')+'</button><b style="min-width:28px;text-align:center;font-size:18px">'+q+'</b><button data-act="bqtd" data-d="1" type="button" aria-label="Somar um exemplar">'+ic('plus')+'</button></div></div></div>'
   +(ab.length?'<h3 class="sec-h" style="font-size:15px">Emprestados agora</h3>'+ab.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+esc(infoLeitor(e))+' · devolução '+br(e.prevista_em)+'</span></span><span class="pill '+statusEmp(e)[1]+'">'+statusEmp(e)[0]+'</span></div>').join(''):'')
-  +'<h3 class="sec-h" style="font-size:15px">Últimas devoluções</h3>'+(H.length?H.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+br(e.retirado_em)+' a '+br(e.devolvido_em)+'</span></span></div>').join(''):'<p class="muted small">Nenhuma devolução ainda.</p>')
+  +'<h3 class="sec-h" style="font-size:15px">Últimas devoluções</h3>'+(H.length?H.map(e=>'<div class="kv"><span>'+esc(e.leitor_nome)+'<br><span class="small muted">'+br(e.retirado_em)+' a '+br(e.devolvido_em)+(quemEmp(e.registrado_por)?' · emprestou: '+esc(quemEmp(e.registrado_por)):'')+(quemEmp(e.devolvido_por)?' · recebeu: '+esc(quemEmp(e.devolvido_por)):'')+'</span></span></div>').join(''):'<p class="muted small">Nenhuma devolução ainda.</p>')
   +erroHtml(M)+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn sec sm" data-act="bEditar" type="button">Corrigir dados</button><button class="btn ghost sm" data-act="bApagar" type="button">'+ic('x','sm')+' Apagar livro</button></div><div class="acts"><button class="btn" data-act="fechar" type="button">Fechar</button></div>');
 };
 MV.bfoto=M=>{
@@ -1350,7 +1355,7 @@ const ACT_BIB={
     abrirM({kind:'bokcad',titulo:'Livro cadastrado',linhas:[t,n+(n>1?' exemplares':' exemplar')+' · código '+cod]});
   },
   bcsv(){const L=abertos();
-    const rows=[['Livro','Código','Leitor','Dados do leitor','Retirada','Devolução prevista','Situação']].concat(L.map(e=>{const l=livro(e.livro_id);return[l.titulo,l.codigo_barras,e.leitor_nome,infoLeitor(e),br(e.retirado_em),br(e.prevista_em),statusEmp(e)[0]]}));
+    const rows=[['Livro','Código','Leitor','Dados do leitor','Retirada','Devolução prevista','Situação','Emprestado por']].concat(L.map(e=>{const l=livro(e.livro_id);return[l.titulo,l.codigo_barras,e.leitor_nome,infoLeitor(e),br(e.retirado_em),br(e.prevista_em),statusEmp(e)[0],quemEmp(e.registrado_por)]}));
     baixar('livros-emprestados-'+D(0)+'.csv',csvTxt(rows));toast('Planilha baixada.')},
   async modoBib(){G.ui.bib=true;G.ui.eqm=false;await abrirAba('b-emprestar')},
   async modoMat(){G.ui.bib=false;G.ui.eqm=false;await abrirAba('retirar')}
@@ -2695,11 +2700,11 @@ function vCadastros(eid,modo){
   const volta=modo==='sub'?'<button class="btn ghost" data-act="sub" data-s="" type="button">'+ic('back','sm')+' Voltar</button>':'';
   return volta+(modo==='sub'?'<h2>Cadastros da escola</h2>':'')
   +(u.perfil==='secretaria'?blocoLogo(eid):'')
-  +'<h3 class="sec-h">Funcionários (quem retira material)</h3>'+(F.length?F.map(f=>'<div class="tile" style="cursor:default;opacity:'+(f.ativo?1:.55)+'"><div><div class="nm">'+esc(f.nome)+'</div><div class="sd">'+esc(f.funcao)+'</div></div><div class="qt"><button class="btn sec sm" data-act="togFunc" data-id="'+f.id+'" type="button">'+(f.ativo?'Desativar':'Reativar')+'</button></div></div>').join(''):'<div class="empty">Nenhum funcionário cadastrado.</div>')
+  +'<h3 class="sec-h">Funcionários (quem retira material)</h3>'+(F.length?F.map(f=>'<div class="tile" style="cursor:default;opacity:'+(f.ativo?1:.55)+'"><div><div class="nm">'+esc(f.nome)+'</div><div class="sd">'+esc(f.funcao)+'</div></div><div class="qt" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-act="editFunc" data-id="'+f.id+'" type="button">Editar</button><button class="btn sec sm" data-act="togFunc" data-id="'+f.id+'" type="button">'+(f.ativo?'Desativar':'Reativar')+'</button><button class="btn ghost sm" data-act="apagarAsk" data-t="func" data-id="'+f.id+'" type="button">Apagar</button></div></div>').join(''):'<div class="empty">Nenhum funcionário cadastrado.</div>')
   +'<button class="btn sec" style="margin-top:8px" data-act="novoFunc" data-e="'+eid+'" type="button">'+ic('plus')+' Novo funcionário</button>'
-  +'<h3 class="sec-h">Salas e locais de guarda</h3>'+(SA.length?SA.map(s=>'<div class="tile" style="cursor:default;opacity:'+(s.ativa?1:.55)+'"><div class="nm">'+esc(s.nome)+(s.tipo==='integral'?' <span class="pill info">Tempo integral</span>':'')+'</div><div class="qt" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-act="tipoSala" data-id="'+s.id+'" type="button">'+(s.tipo==='integral'?'Passar para regular':'Passar para tempo integral')+'</button><button class="btn sec sm" data-act="togSala" data-id="'+s.id+'" type="button">'+(s.ativa?'Desativar':'Reativar')+'</button></div></div>').join(''):'<div class="empty">Nenhuma sala cadastrada.</div>')
+  +'<h3 class="sec-h">Salas e locais de guarda</h3>'+(SA.length?SA.map(s=>'<div class="tile" style="cursor:default;opacity:'+(s.ativa?1:.55)+'"><div class="nm">'+esc(s.nome)+(s.tipo==='integral'?' <span class="pill info">Tempo integral</span>':'')+'</div><div class="qt" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn ghost sm" data-act="tipoSala" data-id="'+s.id+'" type="button">'+(s.tipo==='integral'?'Passar para regular':'Passar para tempo integral')+'</button><button class="btn ghost sm" data-act="editSala" data-id="'+s.id+'" type="button">Editar</button><button class="btn sec sm" data-act="togSala" data-id="'+s.id+'" type="button">'+(s.ativa?'Desativar':'Reativar')+'</button><button class="btn ghost sm" data-act="apagarAsk" data-t="sala" data-id="'+s.id+'" type="button">Apagar</button></div></div>').join(''):'<div class="empty">Nenhuma sala cadastrada.</div>')
   +'<button class="btn sec" style="margin-top:8px" data-act="novaSala" data-e="'+eid+'" type="button">'+ic('plus')+' Nova sala</button>'
-  +'<p class="small muted" style="margin-top:14px">Funcionários e salas desativados deixam de aparecer nas telas de lançamento, mas o histórico continua.</p>';
+  +'<p class="small muted" style="margin-top:14px">Funcionários e salas desativados deixam de aparecer nas telas de lançamento, mas o histórico continua. Só é possível apagar o que nunca foi usado; com histórico, o sistema recusa e você usa Desativar.</p>';
 }
 const mesmoTipoEscola=(a,b)=>ehTeste(S.escolas.find(e=>e.id===a))===ehTeste(S.escolas.find(e=>e.id===b));
 function sugFunc(eid){
@@ -2754,8 +2759,37 @@ async function okTexto(){
     else if(M.acao==='sala')await q(sb.from('salas').insert(Object.assign({escola_id:M.eid,nome:v.nome.trim()},v.tipo==='integral'?{tipo:'integral'}:{})));
     else if(M.acao==='escola'){const r=await q(sb.from('escolas').insert({nome:v.nome.trim(),localidade:v.localidade}).select('id').single());
       if(M.logoFile){try{await enviarLogo(r.id,M.logoFile)}catch(x){aviso=' A escola foi criada, mas a logo não foi enviada ('+msgErro(x)+'). Envie depois em Cadastros.'}}}
+    else if(M.acao==='editfunc')await q(sb.from('funcionarios').update({nome:v.nome.trim(),funcao:v.funcao.trim()}).eq('id',M.id));
+    else if(M.acao==='editsala')await q(sb.from('salas').update({nome:v.nome.trim()}).eq('id',M.id));
+    else if(M.acao==='editescola')await q(sb.from('escolas').update({nome:v.nome.trim(),localidade:v.localidade}).eq('id',M.id));
     else if(M.acao==='item')await q(sb.from('itens').insert({nome:v.nome.trim(),unidade:v.unidade.trim(),categoria:v.categoria}));
     await carregarBase();fecharM();toast('Salvo.'+aviso,!!aviso);render();
+  }catch(e){erroM(msgErro(e))}
+}
+function editarCad(tipo,id){
+  if(tipo==='func'){const x=S.funcs.find(y=>y.id===id);if(!x)return;abrirTexto('editfunc','Editar funcionário',[{k:'nome',l:'Nome completo',def:x.nome},{k:'funcao',l:'Função',def:x.funcao}],x.escola_id);G.M.id=id}
+  else if(tipo==='sala'){const x=S.salas.find(y=>y.id===id);if(!x)return;abrirTexto('editsala','Editar sala',[{k:'nome',l:'Nome da sala ou local de guarda',def:x.nome}],x.escola_id);G.M.id=id}
+  else if(tipo==='escola'){const x=S.escolas.find(y=>y.id===id);if(!x)return;abrirTexto('editescola','Editar escola',[{k:'nome',l:'Nome da escola',def:x.nome},{k:'localidade',l:'Localidade',sel:LOCAIS.map(l=>[l,l]),def:x.localidade||LOCAIS[0]}],null);G.M.id=id}
+}
+/* apagar com confirmação dupla: 1) ler o aviso e continuar; 2) digitar APAGAR */
+const APAGAR={func:['funcionário','apagar_funcionario'],sala:['sala','apagar_sala'],escola:['escola','apagar_escola'],usr:['usuário','usuario_apagar']};
+function apagarAsk(tipo,id){
+  const L={func:S.funcs,sala:S.salas,escola:S.escolas,usr:S.usuarios||[]}[tipo]||[],x=L.find(y=>y.id===id);if(!x)return;
+  abrirM({kind:'apagar',tipo,id,nome:x.nome,etapa:1,txt:'',erro:''});
+}
+MV.apagar=M=>{const r=APAGAR[M.tipo][0];
+  return M.etapa===1
+   ?bloco('Apagar '+r,'<p>Você vai apagar: <b>'+esc(M.nome)+'</b>.</p><p class="muted small">Isso não pode ser desfeito. Se já houver histórico, o sistema recusa e preserva tudo; nesse caso use Desativar.</p>'+erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="apagarEtapa2" type="button">Continuar</button></div>')
+   :bloco('Confirmação final','<p>Para apagar <b>'+esc(M.nome)+'</b>, digite <b>APAGAR</b> na caixa abaixo.</p>'+campo('ap-txt','Confirmação',inp('ap-txt','M.txt',M.txt,'autocomplete="off" placeholder="APAGAR"'))+erroHtml(M)+'<div class="acts"><button class="btn sec" data-act="fechar" type="button">Cancelar</button><button class="btn" data-act="apagarOk" type="button">'+ic('trash','sm')+' Apagar definitivamente</button></div>')};
+async function apagarOk(){
+  const M=G.M;if(String(M.txt||'').trim().toUpperCase()!=='APAGAR')return erroM('Digite APAGAR para confirmar.');
+  const a=APAGAR[M.tipo],p={p_id:M.id};
+  try{
+    await q(sb.rpc(a[1],p));
+    if(M.tipo==='usr')S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));
+    await carregarBase();
+    if(M.tipo==='escola'&&G.ui.cEsc===M.id)G.ui.cEsc=(S.escolas[0]||{}).id||'';
+    fecharM();toast(a[0][0].toUpperCase()+a[0].slice(1)+' apagado(a).');render();
   }catch(e){erroM(msgErro(e))}
 }
 async function trocarTipoSala(id){
@@ -2944,7 +2978,7 @@ async function chamarUsuarios(body){
 function vUsuarios(u){
   return '<h2>Usuários</h2><p class="lead">Quem pode entrar no sistema. O acesso é pelo telefone ou número de usuário.</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoUsr" type="button">'+ic('plus')+' Novo usuário</button></div>'
   +'<div class="tw"><table class="tb"><thead><tr><th>Nome</th><th>Telefone / número</th><th>Perfil</th><th>Escola</th><th>Situação</th><th></th></tr></thead><tbody>'
-  +(S.usuarios||[]).map(x=>'<tr class="'+(x.ativo?'':'off')+'"><td><b>'+esc(x.nome)+'</b></td><td>'+esc(x.numero)+'</td><td>'+esc(PERFIS[x.perfil])+'</td><td>'+esc(x.escola_id?semTeste(nEscola(x.escola_id)).replace('Escola Municipal ',''):'—')+'</td><td>'+(x.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Desativado</span>')+'</td><td class="num" style="white-space:nowrap"><button class="btn sec sm" data-act="redefSenha" data-id="'+x.id+'" type="button">'+ic('key','sm')+' Nova senha</button> '+(x.id===u.id?'':'<button class="btn sec sm" data-act="togUsr" data-id="'+x.id+'" type="button">'+ic(x.ativo?'ban':'check','sm')+' '+(x.ativo?'Desativar':'Reativar')+'</button>')+'</td></tr>').join('')+'</tbody></table></div>'
+  +(S.usuarios||[]).map(x=>'<tr class="'+(x.ativo?'':'off')+'"><td><b>'+esc(x.nome)+'</b></td><td>'+esc(x.numero)+'</td><td>'+esc(PERFIS[x.perfil])+'</td><td>'+esc(x.escola_id?semTeste(nEscola(x.escola_id)).replace('Escola Municipal ',''):'—')+'</td><td>'+(x.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Desativado</span>')+'</td><td class="num" style="white-space:nowrap"><button class="btn sec sm" data-act="redefSenha" data-id="'+x.id+'" type="button">'+ic('key','sm')+' Nova senha</button> <button class="btn sec sm" data-act="editUsr" data-id="'+x.id+'" type="button">Editar</button> '+(x.id===u.id?'':'<button class="btn sec sm" data-act="togUsr" data-id="'+x.id+'" type="button">'+ic(x.ativo?'ban':'check','sm')+' '+(x.ativo?'Desativar':'Reativar')+'</button> <button class="btn ghost sm" data-act="apagarAsk" data-t="usr" data-id="'+x.id+'" type="button">Apagar</button>')+'</td></tr>').join('')+'</tbody></table></div>'
   +'<p class="small muted" style="margin-top:12px">Desativar não apaga nada: o histórico continua e apenas o login é bloqueado.</p>';
 }
 function abrirNovoUsr(){abrirM({kind:'novousr',nome:'',numero:'',perfil:'direcao',escola:'',senha:'',erro:''})}
@@ -2955,6 +2989,20 @@ MV.novousr=M=>{const sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme'
   +(sem?'':campo('nu-e','Escola',sel('nu-e','M.escola',[['','Selecione']].concat(S.escolas.filter(e=>e.ativa).map(e=>[e.id,e.nome])),M.escola)))
   +campo('nu-s','Senha (opcional)',inp('nu-s','M.senha',M.senha,'placeholder="Em branco: o sistema cria uma senha temporária"'))+erroHtml(M)+botoesM('okNovoUsr','Criar usuário'))};
 MV.usrok=M=>bloco('','<div class="ok-big"><div class="c">'+ic('check')+'</div><h3 style="margin:0">'+esc(M.titulo)+'</h3></div><p style="text-align:center;margin:8px 0 0">'+esc(M.nome)+'<br><span class="muted small">Login: '+esc(M.numero)+'</span></p><div class="small muted" style="text-align:center;margin-top:10px">Senha (aparece só agora; peça para trocar depois)</div><div class="pw">'+esc(M.senha)+'</div><div class="acts"><button class="btn sec" data-act="copiar" data-v="'+esc(M.senha)+'" type="button">'+ic('copy')+' Copiar senha</button><button class="btn" data-act="fechar" type="button">Pronto</button></div>');
+MV.editusr=M=>{const sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme';
+  return bloco('Editar usuário','<p class="muted small" style="margin-top:-6px">Login (não muda): '+esc(M.numero)+'</p>'+campo('eu-n','Nome completo',inp('eu-n','M.nome',M.nome))
+  +(M.proprio?'':campo('eu-p','Perfil',sel('eu-p','M.perfil',Object.entries(PERFIS),M.perfil,'data-re="1"')))
+  +(sem?'':campo('eu-e','Escola',sel('eu-e','M.escola',[['','Selecione']].concat(S.escolas.filter(e=>e.ativa).map(e=>[e.id,e.nome])),M.escola)))
+  +erroHtml(M)+botoesM('okEditUsr','Salvar'))};
+function editUsr(id){const x=(S.usuarios||[]).find(y=>y.id===id);if(!x)return;abrirM({kind:'editusr',id,numero:x.numero,nome:x.nome,perfil:x.perfil,escola:x.escola_id||'',proprio:x.id===me().id,erro:''})}
+async function okEditUsr(){
+  const M=G.M,sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme';
+  if(M.nome.trim().length<3)return erroM('Informe o nome completo.');
+  if(!sem&&!M.escola)return erroM('Escolha a escola deste perfil.');
+  try{await q(sb.rpc('usuario_editar',{p_id:M.id,p_nome:M.nome.trim(),p_perfil:M.perfil,p_escola:sem?null:M.escola}));
+    S.usuarios=await q(sb.from('usuarios').select('id,nome,numero,perfil,escola_id,ativo').order('nome'));await carregarBase();fecharM();toast('Usuário atualizado.');render()}
+  catch(e){erroM(msgErro(e))}
+}
 async function okNovoUsr(){
   const M=G.M,n=M.numero.replace(/\D/g,''),sem=DESK.includes(M.perfil)||M.perfil==='recepcionista_sme';
   if(M.nome.trim().length<3)return erroM('Informe o nome completo.');
@@ -2981,7 +3029,7 @@ function vCadDesk(u){
   const c=G.ui.cEsc;
   return '<h2>Escolas e cadastros</h2><p class="lead">Escolas da rede, e os funcionários e salas de cada uma.</p>'
   +'<div class="bar noprint">'+sel('cd-e','ui.cEsc',S.escolas.map(x=>[x.id,x.nome+(x.ativa?'':' (inativa)')]),c,'data-re="1" aria-label="Escola"')
-  +'<button class="btn sec" data-act="novaEscola" type="button">'+ic('plus')+' Nova escola</button>'+(c?'<button class="btn sec" data-act="togEscola" data-id="'+c+'" type="button">'+((S.escolas.find(e=>e.id===c)||{}).ativa?'Desativar escola':'Reativar escola')+'</button>':'')+'</div>'
+  +'<button class="btn sec" data-act="novaEscola" type="button">'+ic('plus')+' Nova escola</button>'+(c&&u.perfil==='secretaria'?'<button class="btn sec" data-act="editEscola" data-id="'+c+'" type="button">Editar escola</button><button class="btn ghost" data-act="apagarAsk" data-t="escola" data-id="'+c+'" type="button">Apagar escola</button>':'')+(c?'<button class="btn sec" data-act="togEscola" data-id="'+c+'" type="button">'+((S.escolas.find(e=>e.id===c)||{}).ativa?'Desativar escola':'Reativar escola')+'</button>':'')+'</div>'
   +(c?vCadastros(c,'desk'):'<div class="empty">Nenhuma escola cadastrada.</div>');
 }
 function vCopiaD(u){return '<h2>Cópia de dados</h2><p class="lead">Guarde uma cópia de segurança dos dados de toda a rede, fora da internet. O sistema também gera uma cópia automática toda semana.</p>'+vCopiaCorpo()}
@@ -3076,6 +3124,18 @@ const DICAS={
   'smeSub:graf':'Gráficos|Entradas, saídas e saldo do almoxarifado da SME, por categoria, item e período.',
   'grPdf':'Imprimir ou salvar em PDF|Abre a impressão com o gráfico colorido, como na tela. Para PDF, escolha "Salvar como PDF" no lugar da impressora.',
   'rkPdf':'Imprimir ou salvar em PDF|Abre a impressão do ranking com as barras coloridas. Para PDF, escolha "Salvar como PDF" no lugar da impressora.',
+  'editFunc':'Editar funcionário|Corrige o nome ou a função desta pessoa. O histórico não muda.|Direção, Vice, Secretaria',
+  'editSala':'Editar sala|Corrige o nome da sala ou local de guarda. O estoque e o histórico não mudam.|Direção, Vice, Secretaria',
+  'editEscola':'Editar escola|Corrige o nome ou a localidade da escola.|Secretaria',
+  'apagarAsk':'Apagar|Remove o cadastro de vez, com duas confirmações. Se já tiver histórico, o sistema recusa; use Desativar.|Direção, Vice, Secretaria',
+  'apagarEtapa2':'Continuar|Vai para a confirmação final, onde é preciso digitar APAGAR.',
+  'apagarOk':'Apagar definitivamente|Apaga o cadastro. Não dá para desfazer.',
+  '#ap-txt':'Confirmação|Digite a palavra APAGAR para liberar a exclusão.',
+  'editUsr':'Editar usuário|Corrige o nome, o perfil ou a escola do acesso. O número de login não muda.|Secretaria',
+  'okEditUsr':'Salvar|Grava as mudanças deste usuário.',
+  '#eu-n':'Nome completo|Nome da pessoa que usa este acesso. Aparece nos registros.',
+  '#eu-p':'Perfil|Define o que a pessoa vê e pode fazer.',
+  '#eu-e':'Escola|Escola onde a pessoa trabalha.',
   'smeGPdf':'Imprimir ou salvar em PDF|Abre a impressão com o gráfico colorido, como na tela. Para PDF, escolha "Salvar como PDF" no lugar da impressora.',
   'smeGCsv':'Planilha (CSV)|Baixa os números desta tela para abrir no Excel.',
   '#sme-g-cat':'Categoria|Mostra só os itens desta categoria.',
@@ -3612,6 +3672,14 @@ document.addEventListener('click',async ev=>{
     case 'novaEscola':abrirTexto('escola','Nova escola',[{k:'nome',l:'Nome da escola'},{k:'localidade',l:'Localidade',sel:LOCAIS.map(l=>[l,l]),def:LOCAIS[0]},{k:'logo',l:'Logo da escola (opcional)',file:true}],null);break;
     case 'novoItem':abrirNovoItem();break;
     case 'okTexto':await okTexto();break;
+    case 'editFunc':editarCad('func',d.id);break;
+    case 'editSala':editarCad('sala',d.id);break;
+    case 'editEscola':editarCad('escola',d.id);break;
+    case 'apagarAsk':apagarAsk(d.t,d.id);break;
+    case 'apagarEtapa2':G.M.etapa=2;G.M.erro='';$('#modal').innerHTML=vModal();refocar('#ap-txt');break;
+    case 'apagarOk':await apagarOk();break;
+    case 'editUsr':editUsr(d.id);break;
+    case 'okEditUsr':await okEditUsr();break;
     case 'togFunc':await alternar('funcionarios',d.id,'ativo');break;
     case 'togSala':await alternar('salas',d.id,'ativa');break;
     case 'togEscola':await alternar('escolas',d.id,'ativa');break;
