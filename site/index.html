@@ -67,6 +67,8 @@ textarea.in{min-height:76px;resize:vertical}
 .btn.warn{background:var(--erro-s);color:#fff}
 .btn.ghost{background:transparent;color:var(--head);padding:8px 10px;min-height:38px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.zap{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.zap:hover,.zap:focus-visible{text-decoration-thickness:2px}
 .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .tb td .acoes{display:grid;grid-template-columns:repeat(2,max-content);justify-content:end}
 .tb td .acoes .btn{justify-content:center}
@@ -326,7 +328,8 @@ const csvTxt=rows=>'﻿'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/
 function baixar(nome,txt,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime||'text/csv;charset=utf-8'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
 const senhaTemp=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';crypto.getRandomValues(new Uint8Array(10)).forEach(x=>s+=a[x%a.length]);return s};
 const LOGOS='<img src="brasao.webp" alt="Brasão da Prefeitura de Curral de Dentro"><img src="seduc.webp" alt="Secretaria Municipal de Educação"><img src="emear.webp" alt="Escola Municipal Epaminondas Alves da Rocha">';
-const CREDITO='Sistema desenvolvido por <b>Stephen Barreto</b>';
+const ZAP_DEV='<a class="zap" href="https://wa.me/5538999259308" target="_blank" rel="noopener"><b>Stephen Barreto</b></a>';
+const CREDITO='Sistema desenvolvido por '+ZAP_DEV;
 
 const temLib=typeof supabase!=='undefined';
 const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
@@ -539,7 +542,7 @@ function vMobile(u){
   const tb=G.ui.tab;
   const body=modoBib(u)?vBib(u):modoEq(u)?vEq(u):tb==='retirar'?vRetirar(u):tb==='receber'?vReceber(u):tb==='estoque'?vEstoqueM(u):tb==='avisos'?vAvisosM(u):vMais(u);
   return '<div class="m-shell"><header class="m-top"><div class="lg"><img src="brasao.webp" alt="">'+logoEscola()+'</div><div><div class="t1">Caderno de Gestão Digital</div><div class="t2">'+esc(semTeste((S.escola||{}).nome))+' · '+esc(PERFIS[u.perfil])+'</div></div>'+chaveDicas()+'</header>'
-  +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por <b>Stephen Barreto</b></p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'<div class="m-who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div><button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button></div></nav></div>';
+  +'<main class="m-main">'+body+'<p class="foot">Desenvolvido por '+ZAP_DEV+'</p></main><nav class="m-tabs" aria-label="Menu principal">'+tabs+'<div class="m-who"><b>'+esc(u.nome)+'</b><div class="muted small">'+esc(PERFIS[u.perfil])+'</div><button class="btn sec sm" style="margin-top:10px;width:100%" data-act="sair" type="button">'+ic('logout','sm')+' Sair</button></div></nav></div>';
 }
 /* ---------- Retirar / devolver / perda ---------- */
 function tiposRet(u){

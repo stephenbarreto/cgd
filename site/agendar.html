@@ -177,7 +177,7 @@ function render(){
     if(n)b.innerHTML='<div class="barra"><div class="in-bar"><button class="btn big" data-a="confirmar" data-dica="Confirmar horários|Reserva todos os horários que você marcou. Se algum já tiver sido ocupado, o sistema avisa."'+(st.busy?' disabled':'')+'>'+(st.busy?'Agendando...':'Confirmar '+n+(n===1?' horário':' horários'))+'</button></div></div>';
   }
 }
-const foot=()=>'<p class="foot">Sistema desenvolvido por <b>Stephen Barreto</b></p>';
+const foot=()=>'<p class="foot">Sistema desenvolvido por <a class="zap" href="https://wa.me/5538999259308" target="_blank" rel="noopener"><b>Stephen Barreto</b></a></p>';
 
 function telaId(){
   const f=st.filtro.trim().toLowerCase();
