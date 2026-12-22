@@ -334,7 +334,7 @@ const sb=temLib?supabase.createClient(CGD_URL,CGD_CHAVE,{auth:{persistSession:tr
 /* ---------- estado ---------- */
 const S={user:null,sme:null,escola:null,escolas:[],itens:[],salas:[],funcs:[],nomes:[],est:[],estItem:[],avisos:[],mov:[],saidas:[],remessas:[],pend:[],livros:[],emps:[],capas:{},logos:{},loading:false};
 const novoUi=()=>({tab:null,sub:null,ret:{tipo:'retirada',cart:[],func:'',data:D(0),obs:'',q:'',cat:'todos',erro:''},est:{q:'',cat:'todos',baixo:false,exp:{},loc:''},
-  rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
+  rec:{id:null,itens:[],vals:{},data:D(0),acomp:'',nota:null,erro:''},inv:{id:null,linhas:[]},itf:{q:'',cat:'todas',sit:'todos'},hf:{func:'todos',tipo:'todos',de:D(-30),ate:D(0),q:''},
   fil:{escola:'todas',tipo:'todos',de:D(-30),ate:D(0),func:'todos',q:'',merenda:false},eEsc:null,eLoc:'',eq:'',cEsc:null,login:{num:'',pw:'',erro:''},avLidos:false,rq:'',...bibUi(),...agUi(),...exUi(),...grUi()});
 const G={ui:novoUi(),M:null,sme:null};
 const me=()=>S.user;
@@ -3165,11 +3165,25 @@ function vMov(u){
 }
 function csvMov(){baixar('movimentacoes-'+hojeISO()+'.csv',csvTxt([['Data','Escola','Item','Unidade','Tipo','Quantidade','Funcionário','Registrado por','Motivo']].concat(movFiltrados().map(m=>[br(m.data_fato),semTeste(nEscola(m.escola_id)),nItem(m.item_id).nome,nItem(m.item_id).unidade,TIPOS[m.tipo],(m.sinal>0?'':'-')+m.quantidade,m.funcionario_id?nFunc(m.funcionario_id):'',nUser(m.registrado_por),m.motivo||'']))))}
 /* ---------- Itens ---------- */
-function vItens(u){
-  const pode=i=>u.perfil==='secretaria'||['alimentacao','limpeza'].includes(i.categoria);
-  return '<h2>Itens</h2><p class="lead">Cadastro de itens. Embalagens diferentes são itens diferentes (ex.: arroz 1 kg e arroz 5 kg).</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoItem" type="button">'+ic('plus')+' Novo item</button><button class="btn sec" data-act="impAbrir" data-t="item" type="button">'+ic('download')+' Importar planilha</button></div>'
+function itensFiltrados(){
+  const F=G.ui.itf,n=norm(F.q||'');
+  return S.itens.filter(i=>(F.cat==='todas'||i.categoria===F.cat)&&(F.sit==='todos'||(F.sit==='ativos')===!!i.ativo)&&(!n||norm(i.nome+' '+i.unidade).includes(n)));
+}
+function linhasItens(){
+  const u=me(),pode=i=>u.perfil==='secretaria'||['alimentacao','limpeza'].includes(i.categoria),L=itensFiltrados();
+  return '<div class="small muted" style="margin:0 0 8px">'+L.length+' de '+S.itens.length+' item(ns)</div>'
   +'<div class="tw"><table class="tb"><thead><tr><th>Item</th><th>Unidade</th><th>Categoria</th><th>Situação</th><th></th></tr></thead><tbody>'
-  +S.itens.map(i=>'<tr class="'+(i.ativo?'':'off')+'"><td><b>'+esc(i.nome)+'</b></td><td>'+esc(i.unidade)+'</td><td>'+esc(CATS[i.categoria])+'</td><td>'+(i.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Inativo</span>')+'</td><td class="num">'+(pode(i)?'<div class="acoes"><button class="btn sec sm" data-act="togItem" data-id="'+i.id+'" type="button">'+(i.ativo?'Desativar':'Reativar')+'</button><button class="btn sec sm perigo" data-act="apagarAsk" data-t="item" data-id="'+i.id+'" type="button">'+ic('trash','sm')+' Apagar</button></div>':'')+'</td></tr>').join('')+'</tbody></table></div>';
+  +(L.length?L.map(i=>'<tr class="'+(i.ativo?'':'off')+'"><td><b>'+esc(i.nome)+'</b></td><td>'+esc(i.unidade)+'</td><td>'+esc(CATS[i.categoria])+'</td><td>'+(i.ativo?'<span class="pill ok">Ativo</span>':'<span class="pill">Inativo</span>')+'</td><td class="num">'+(pode(i)?'<div class="acoes"><button class="btn sec sm" data-act="togItem" data-id="'+i.id+'" type="button">'+(i.ativo?'Desativar':'Reativar')+'</button><button class="btn sec sm perigo" data-act="apagarAsk" data-t="item" data-id="'+i.id+'" type="button">'+ic('trash','sm')+' Apagar</button></div>':'')+'</td></tr>').join(''):'<tr><td colspan="5"><div class="empty">Nenhum item com esses filtros.</div></td></tr>')
+  +'</tbody></table></div>';
+}
+function vItens(u){
+  const F=G.ui.itf,opt=(v,t,c)=>'<option value="'+v+'"'+(c===v?' selected':'')+'>'+t+'</option>';
+  return '<h2>Itens</h2><p class="lead">Cadastro de itens. Embalagens diferentes são itens diferentes (ex.: arroz 1 kg e arroz 5 kg).</p><div class="bar"><span class="grow"></span><button class="btn" data-act="novoItem" type="button">'+ic('plus')+' Novo item</button><button class="btn sec" data-act="impAbrir" data-t="item" type="button">'+ic('download')+' Importar planilha</button></div>'
+  +'<div class="bar" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0">'
+  +'<div class="field" style="margin:0;flex:1;min-width:200px"><label for="it-q">Buscar</label><input class="in" id="it-q" type="search" autocomplete="off" placeholder="Nome ou unidade" data-search="itq" value="'+esc(F.q||'')+'"></div>'
+  +'<div class="field" style="margin:0"><label for="it-cat">Categoria</label><select class="in" id="it-cat" data-bind="ui.itf.cat" data-re="1">'+opt('todas','Todas',F.cat)+Object.entries(CATS).map(c=>opt(c[0],c[1],F.cat)).join('')+'</select></div>'
+  +'<div class="field" style="margin:0"><label for="it-sit">Situação</label><select class="in" id="it-sit" data-bind="ui.itf.sit" data-re="1">'+opt('todos','Todas',F.sit)+opt('ativos','Ativos',F.sit)+opt('inativos','Inativos',F.sit)+'</select></div></div>'
+  +'<div id="res-itens">'+linhasItens()+'</div>';
 }
 function abrirNovoItem(){
   const cats=Object.entries(CATS).filter(c=>me().perfil==='secretaria'||['alimentacao','limpeza'].includes(c[0]));
@@ -3534,6 +3548,9 @@ const DICAS={
   'impVoltar':'Escolher outro arquivo|Volta para anexar outra planilha. Nada foi cadastrado ainda.',
   'impOk':'Cadastrar|Grava de uma vez todos os cadastros novos da conferência. Se algo falhar, nada é gravado.',
   'file:implan':'Anexar planilha|Escolha o arquivo CSV preenchido. O sistema mostra uma conferência antes de cadastrar.',
+  '#it-q':'Buscar item|Digite parte do nome ou da unidade. A lista filtra enquanto você digita.|Secretaria, Nutricionista',
+  '#it-cat':'Filtrar por categoria|Mostra só os itens de uma categoria.|Secretaria, Nutricionista',
+  '#it-sit':'Filtrar por situação|Mostra só os itens ativos ou só os inativos.|Secretaria, Nutricionista',
   'novoItem':'Novo item|Cadastra um material ou alimento. Embalagens diferentes são itens diferentes.',
   'novaEscola':'Nova escola|Cadastra uma escola no sistema.|Secretaria',
   'novaSala':'Nova sala|Cadastra um local de estoque da escola, como merenda ou limpeza.|'+DIR_VICE,
@@ -3921,7 +3938,7 @@ document.addEventListener('click',async ev=>{
     case 'copiar':try{await navigator.clipboard.writeText(d.v);toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.',true)}break;
   }}catch(e){toast(msgErro(e),true);if(el)el.disabled=false}
 });
-const buscas={ret:v=>{G.ui.ret.q=v;const r=$('#res-ret');if(r)r.innerHTML=listaRetirar()},est:v=>{G.ui.est.q=v;const r=$('#res-est');if(r)r.innerHTML=listaEst(me())},
+const buscas={itq:v=>{G.ui.itf.q=v;const r=$('#res-itens');if(r)r.innerHTML=linhasItens()},ret:v=>{G.ui.ret.q=v;const r=$('#res-ret');if(r)r.innerHTML=listaRetirar()},est:v=>{G.ui.est.q=v;const r=$('#res-est');if(r)r.innerHTML=listaEst(me())},
   hq:v=>{G.ui.hf.q=v},eq:v=>{G.ui.eq=v;render();refocar('[data-search=eq]')},mq:v=>{G.ui.fil.q=v;const r=$('#res-mov');if(r){const L=movFiltrados();r.innerHTML=linhasMov(L,me());$('#cnt-mov').textContent=L.length+' registro(s) (até 200 mais recentes)'}},
   rq:v=>{G.ui.rq=v;render();refocar('[data-search=rq]')},
   sugq:v=>{if(G.M){G.M.sugq=v;const r=$('#res-sug');if(r)r.innerHTML=listaSug(G.M)}}};
